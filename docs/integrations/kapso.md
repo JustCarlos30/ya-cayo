@@ -4,11 +4,12 @@ Investigado el 2026-12-07 contra `https://docs.kapso.ai`. **[V]** verificado en 
 
 ## Decisiones
 
-- Demo: número **sandbox** compartido (incluido en todos los planes). Coexistencia queda para producto.
+- Demo 1:1: número **sandbox** compartido (incluido en todos los planes). **[V]** Requiere una sesión activada por el probador. Admite texto, interactivos y webhooks, pero **no** envío de plantillas, sincronización desde WhatsApp ni múltiples destinatarios. El paso con plantilla o varios pacientes del guion requiere un número de producción; la coexistencia queda como opción de producto. ([guía del sandbox](https://docs.kapso.ai/docs/how-to/whatsapp/use-sandbox-for-testing.md))
 - Servidor: SDK `@kapso/whatsapp-cloud-api`, no el MCP. El MCP (`https://api.kapso.ai/mcp`) es para operar el proyecto.
+- La [primera prueba de plantillas](../prueba-plantillas.md) usa el REST documentado en lugar del SDK para controlar que cada prueba haga un solo intento; solo el worker envía mensajes.
 - Webhook tipo `kapso`, payload v2, **sin buffering**.
 - Responder 200 en < 10 s y procesar el agente después (cola). Dedupe por `X-Idempotency-Key`.
-- Orden con pacientes: plantilla de recordatorio (UTILITY, quick reply) → el paciente toca → se abre la ventana de 24 h → mensajes libres + cobro CoDi.
+- Orden con pacientes en producción: plantilla de recordatorio (UTILITY, quick reply) → el paciente toca → se abre la ventana de 24 h → mensajes libres + cobro CoDi.
 
 ## Coexistencia
 

@@ -16,7 +16,7 @@ Investigado el 2026-12-07. **[V]** verificado, **[I]** inferido. Regla de uso en
 
 - **[V]** CoDi opera 24x7 y liquida en segundos. Las operaciones entre cuentas del mismo banco se procesan en el banco. ([Banxico CoDi](https://www.banxico.org.mx/sistemas-de-pago/codi-cobro-digital-banco-me.html))
 - **[I]** Mismo banco → no pasa por SPEI → **sin CEP**. Interbancario → CEP normal (no confirmado por fuente oficial).
-- **[V]** El webhook documentado de pey trae `amount, numRef, transactionId, datePaid, concept`; no muestra clave de rastreo ni banco del pagador. Fuente no oficial menciona `trackingKey`.
+- **[V]** El [ejemplo oficial del webhook push de pey](https://docs.pey.mx/docs/webhooks/codi/pn/) sí muestra `metadata.trackingKey` y `metadata.bankCode` (banco del pagador). **Pendiente:** que esa clave sea la que acepta el formulario CEP para el pago interbancario concreto; la CLABE en `metadata` es del pagador, no la beneficiaria. Ver [preguntas para pey](verificacion-pagos.md#preguntas-para-pey).
 
 ## Librerías
 
