@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "lint": "biome check playwright.config.ts",
+    "lint": "biome check playwright.config.ts *.mjs support ../../scripts/e2e",
     "typecheck": "tsc --noEmit -p ."
   },
   "devDependencies": {
