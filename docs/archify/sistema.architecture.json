@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "En Corto · Arquitectura implementada",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": "docs/archify/sistema.html",
+    "parentHref": "index.html"
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    { "id": "portal", "type": "frontend", "label": "Web de acceso", "sublabel": "Solo autenticación", "href": "mariana.html", "explanation": "Mariana canjea con clic un enlace de un uso (10 min), obtiene sesión/grant de hasta 8 h y regresa al chat. Solo /acceso, /auth/me, /auth/exchange y /auth/logout; sin métricas ni botones operativos. Las rutas operativas de empresa responden 404 incluso con cookie." },
+    { "id": "canal", "type": "external", "label": "WhatsApp · Kapso", "sublabel": "Canal externo", "href": "plantillas.html", "explanation": "Una operadora autorizada puede pedir acceso. El paciente de prueba puede responder sin convertirse en operador. El envío real de plantillas exige un número de producción y plantillas aprobadas." },
+    { "id": "api", "type": "backend", "label": "API", "sublabel": "Autentica y encola", "href": "acceso.html", "explanation": "Verifica Kapso firmado y directorio; Entrar solicita enlace. Uso, Recordatorio, Confirmación, Última respuesta, Ayuda y Salir se encolan en operator_chat_commands con messageKey único y grant del mismo operador/empresa/modo o null. El laboratorio HTTP preview sin empresa permanece separado." },
+    { "id": "mongo", "type": "database", "label": "MongoDB", "sublabel": "Estado y cola", "href": "datos.html", "explanation": "Almacena solicitudes de acceso, trabajos de plantilla y respuestas únicas. El conteo se deriva de los registros de la empresa y del modo seleccionados por el servidor." },
+    { "id": "worker", "type": "backend", "label": "Worker", "sublabel": "Ejecuta y responde", "explanation": "Revalida grant y directorio antes de ejecutar o divulgar. Sin grant pide Entrar y repetir: un acceso posterior nunca habilita el comando anterior. Envía texto a la operadora y plantilla live solo al paciente configurado. Preview genera salida local sin red; envío ambiguo sin reintento automático." }
+  ],
+  "connections": [
+    { "id": "portal-api", "from": "portal", "to": "api", "label": "Canje y sesión", "variant": "security" },
+    { "id": "webhook", "from": "canal", "to": "api", "label": "Webhook firmado", "variant": "security" },
+    { "id": "estado-api", "from": "api", "to": "mongo", "label": "Encola + fija grant", "variant": "emphasis" },
+    { "id": "estado-worker", "from": "worker", "to": "mongo", "label": "Reclama y actualiza" },
+    { "id": "envio", "from": "worker", "to": "canal", "label": "Texto / plantilla live", "variant": "dashed" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Cómo leer el mapa", "items": ["Las flechas indican quién inicia la operación. API y worker son procesos distintos; ambos acceden a Mongo por la red interna.", "Web autentica; WhatsApp opera. Mongo calcula usage interno y el worker devuelve el resumen al chat autorizado.", "Paciente responde sin sesión y no cobra. Laboratorio preview sin empresa separado del recorrido de operadora."] },
+    { "dot": "emerald", "title": "Clean Architecture", "items": ["Domain define estados y plantillas. Application define casos de uso y los puertos de almacenamiento y envío.", "Los puntos de composición de API y worker inyectan los adaptadores; el núcleo no depende de HTTP, Mongo ni Kapso."] },
+    { "dot": "amber", "title": "Alcance actual", "items": ["Los E2E locales usan datos sintéticos. La aceptación por Kapso no demuestra entrega ni pago.", "La cita, el push CoDi de pey y su conciliación están en el recorrido propuesto. No forman parte de esta arquitectura ejecutable."] }
+  ]
+}

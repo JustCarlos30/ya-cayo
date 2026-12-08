@@ -4,6 +4,8 @@ Decisión del 2026-12-07. Objetivo: que el agente autentique cada pago por sí m
 
 ## Regla
 
+Alcance: push creado con pey. La transferencia SPEI enviada por fuera no genera ese webhook; su criterio de conciliación sigue abierto en el [registro del hackatón](../dudas-hackaton.md#evidencia-de-pago).
+
 1. **Webhook firmado:** `codi.pn.payment_received` con firma Standard Webhooks válida y timestamp dentro de tolerancia. Dedupe por `webhook-id` y `transactionId`.
 2. **Confirmación activa:** `GET /transaction/{transactionId}` devuelve `status=PAID` y `amount`, `payableType=API_CODI_PN` y `transactionId` coinciden con el cobro guardado al crearlo. Con 1 + 2 el cobro pasa a `verificado`.
 3. **CEP (solo interbancario):** con `metadata.trackingKey`, `metadata.bankCode` (emisor), nuestra CLABE, monto y fecha se adjunta el CEP. No es requisito: los pagos del mismo banco no generan CEP.

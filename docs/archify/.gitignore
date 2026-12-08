@@ -1,0 +1,7 @@
+# Archify genera recibos locales con rutas de esta máquina junto al HTML.
+*.delivery.json
+*.finalize.json
+*.finalize-summary.json
+*.browser-check.json
+# Evidencia local de finalize y capturas, en directorios temporales únicos.
+.verify-*/

@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
 const root = process.cwd();
-const files = ["README.md"];
+const files = ["README.md", "SECURITY.md"];
 
 const walk = (dir) => {
   for (const name of readdirSync(dir)) {
