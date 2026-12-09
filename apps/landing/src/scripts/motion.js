@@ -23,7 +23,13 @@ export function rotateVerbs() {
   setInterval(() => {
     v = (v + 1) % VERBS.length;
     const [text, icon] = VERBS[v];
-    rot.innerHTML = `<span>${text}</span><svg><use href="#i-${icon}"/></svg>`;
+    const label = document.createElement("span");
+    label.textContent = text;
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+    use.setAttribute("href", `#i-${icon}`);
+    svg.append(use);
+    rot.replaceChildren(label, svg);
     rot.classList.remove("swap");
     void rot.offsetWidth;
     rot.classList.add("swap");
@@ -34,13 +40,17 @@ export function rotateVerbs() {
 function splitWords(h) {
   const text = h.textContent.trim();
   h.setAttribute("aria-label", text);
-  h.innerHTML = text
-    .split(/\s+/)
-    .map(
-      (w, i) =>
-        `<span class="w" aria-hidden="true"><span style="--i:${i}">${w}</span></span>`,
-    )
-    .join(" ");
+  const words = text.split(/\s+/).flatMap((word, i) => {
+    const mask = document.createElement("span");
+    mask.className = "w";
+    mask.setAttribute("aria-hidden", "true");
+    const inner = document.createElement("span");
+    inner.style.setProperty("--i", String(i));
+    inner.textContent = word;
+    mask.append(inner);
+    return i === 0 ? [mask] : [" ", mask];
+  });
+  h.replaceChildren(...words);
 }
 
 /** El texto sube a su lugar; los titulares entran palabra por palabra. */
