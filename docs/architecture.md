@@ -16,6 +16,20 @@ Un monorepo TypeScript con pnpm y Turbo, API y worker Node desplegables y MongoD
 
 **Regla para cada servicio:** las dependencias de código apuntan hacia dentro. `domain` no importa otras capas; `application` usa el dominio y define los puertos que necesita. HTTP, bases de datos y SDK de proveedores quedan fuera de ambas capas. Los adaptadores implementan los puertos y cada `apps/*/src/main.ts` elige qué adaptadores inyectar. Así se puede probar el caso de uso sin arrancar Docker.
 
+### Estructura de cada paquete
+
+Un archivo por responsabilidad (orientativo: menos de 200 líneas) y `index.ts` solo reexporta.
+
+| Paquete | Carpetas |
+| --- | --- |
+| `domain` | `templates.ts`, `access.ts`, `time.ts`, `payments/` (cargo, evento, dinero, regla de coincidencia). Sin E/S ni `node:`. |
+| `application` | `ports/` (una interfaz por puerto), `use-cases/` (un caso de uso por archivo), `operations/` (tipo, `parse`, `help`, `execute` y `handlers/`). Reexporta los tipos de dominio que usan los adapters. |
+| `adapters/*` | Un archivo por pieza: cliente HTTP, firma de webhook, mapeo, decodificadores; en Mongo, `documents`, `indexes` y operaciones por agregado bajo `payments/`, `business-access/`, `operator-chat/`, `templates/`. |
+| `apps/api` | `http/` (cuerpo, respuestas, bearer) y `http/routes/` (una ruta o grupo por archivo); `main.ts` es el único punto de composición. |
+| `apps/worker` | `tasks/` y `payments/` por flujo; `main.ts` es el único punto de composición. |
+
+Las reglas de negocio que aún viven fuera de su capa están en [deuda de arquitectura](deuda-arquitectura.md).
+
 `BusinessAuthStore` gestiona enlace, sesión y grant; `OperatorChatStore` persiste la cola `operator_chat_commands`. El [flujo de acceso](acceso-empresa.md#flujo-técnico) vincula número preautorizado, empresa y operadora. Cada mensaje captura el grant vigente **al recibirlo**: sin grant solo se invita a escribir Entrar y repetir, no se autoriza retroactivamente tras login. [Modelos](modelos.md) detalla índices, TTL y transiciones. La cookie nunca sale del navegador hacia el chat. `BUSINESS_CHAT_PHONE` es el teléfono público internacional opcional del negocio para volver, distinto del `phone_number_id` y del paciente; [acceso](acceso-empresa.md#probar-y-conectar) documenta el fallback manual actual.
 
 ## Flujo técnico de plantillas
@@ -54,7 +68,7 @@ En [Compose](../compose.yaml) solo se publica la API en `127.0.0.1`; Mongo 7 y e
 
 ## Respuesta del chat de prueba
 
-**Implementado.** [Kapso](../packages/adapters/kapso/src/receiver.ts) adapta los bytes de entrada al [caso de uso](../packages/application/src/test-replies.ts). El E2E `kapso-replies` ensaya el callback con datos sintéticos y persistencia real. Una respuesta no se atribuye a la última plantilla ni confirma por sí sola una cita o un pago.
+**Implementado.** [Kapso](../packages/adapters/kapso/src/receiver.ts) adapta los bytes de entrada al [caso de uso](../packages/application/src/use-cases/record-test-reply.ts). El E2E `kapso-replies` ensaya el callback con datos sintéticos y persistencia real. Una respuesta no se atribuye a la última plantilla ni confirma por sí sola una cita o un pago.
 
 ```mermaid
 flowchart TD
