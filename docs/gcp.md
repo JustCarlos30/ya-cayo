@@ -1,4 +1,4 @@
-# GCP y Terraform para Ya Cayó
+# GCP y Terraform para En Corto
 
 La infraestructura está definida en [`infra/gcp`](../infra/gcp). Los cuatro
 stacks se aplican en orden: **bootstrap → foundation → atlas → runtime**.
@@ -35,8 +35,7 @@ Mongo cada segundo; no es un Job finito. `worker_instances=0` pausa el trabajo.
 El código maneja SIGTERM pero las operaciones ambiguas tras un corte requieren
 revisión; Terraform no las reencola.
 
-La API incluye la web de acceso. El Dockerfile de `apps/web` no es necesario
-para este recorrido. PEY dispone de integración opcional mediante `payments` (ver al final);
+La API incluye la web de acceso; no hay frontend aparte que desplegar. PEY dispone de integración opcional mediante `payments` (ver al final);
 permanece apagada si no se configura. No hacen falta App Engine, Pub/Sub ni Cloud Tasks
 para la cola actual en Mongo.
 

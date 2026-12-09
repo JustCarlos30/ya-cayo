@@ -1,32 +1,70 @@
-# Yacayo
+# En Corto
 
-**Decisión de producto:** la empresa opera por WhatsApp; la web solo autentica. La operadora preautorizada escribe **Entrar → abre la web → pulsa Entrar → vuelve al chat → Ayuda → Uso → Recordatorio → Confirmación → Última respuesta → Salir**. Espera el resultado de cada paso. «Confirmo» del paciente registra una respuesta; no acredita un pago ni autoriza un cobro CoDi.
+Cobros CoDi a toda tu agenda, desde WhatsApp. En Corto recuerda citas, propone cobros, los manda con pey cuando la profesional los aprueba y avisa «¡Ya cayó!» solo cuando el banco confirma el pago.
 
-La web ofrece `/acceso` y sus recursos, `POST /auth/exchange`, `GET /auth/me` y `POST /auth/logout`. En empresa, `/empresa/uso`, `/templates`, `/template-tests` y `/test-chat/replies/latest` no son rutas operativas, **incluso con cookie**. `/health` y `/webhooks/kapso` son interfaces técnicas. Solo el laboratorio `preview` sin empresa conserva diagnósticos HTTP. Las cookies nunca se copian a WhatsApp.
+**Decisión de producto:** la empresa opera por WhatsApp; la web solo autentica. «Confirmo» del paciente registra una respuesta; no acredita un pago ni autoriza un cobro CoDi.
 
-`BUSINESS_CHAT_PHONE` es opcional: teléfono público internacional del negocio para volver al chat; no es `phone_number_id` ni el teléfono del paciente. Sin enlace, vuelve manualmente a la conversación; consulta el detalle actual en [acceso de empresa](docs/acceso-empresa.md#probar-y-conectar).
+## Estructura
 
-Monorepo TypeScript pnpm/Turbo, API + worker + MongoDB. La base YC-01 partió de un taller con anticipo y saldo; ese relato es histórico.
+Monorepo TypeScript con pnpm y Turbo, en capas (Clean Architecture): las dependencias apuntan hacia `domain`.
 
-**[Guía visual en Archify](docs/archify/README.md)** · [Recorrido de Mariana](docs/archify/mariana.svg) · [Mapa técnico](docs/archify/sistema.svg).
-
-- Arquitectura: [docs/architecture.md](docs/architecture.md); roadmap: [docs/roadmap.md](docs/roadmap.md); flujo Git: [docs/git-workflow.md](docs/git-workflow.md).
-- Hackatón En Corto (consultorio): [dudas del plan, respuestas de las integraciones y decisiones para la demo](docs/dudas-hackaton.md).
-- Primera prueba ejecutable: [ver las dos plantillas y enviarlas a un solo chat](docs/prueba-plantillas.md).
-- [Acceso de empresa por WhatsApp](docs/acceso-empresa.md) y [estándar de modelos, índices y seguridad](docs/modelos.md).
-- [E2E por impacto](docs/e2e.md): `pnpm e2e:plan` explica qué recorridos selecciona el diff; `pnpm e2e` los ejecuta.
-- [CybOps: controles del PR, cuota de acceso y respuesta a incidentes](SECURITY.md).
-- [GCP y Terraform: Cloud Run, Atlas, red, monitoreo y despliegues](docs/gcp.md).
-- [Alcance implementado y pendiente](docs/alcance-pendiente.md) · [Validador de XML CEP](docs/integrations/cep.md#implementación-disponible).
-
-Desde la raíz, demo sintética CLI sin credenciales de proveedores (Node ≥20, pnpm 9 y Docker Compose):
-
-```sh
-pnpm e2e --all
+```text
+apps/
+  api/            HTTP: acceso por enlace, webhooks firmados de Kapso y pey, /health
+  worker/         Cola en Mongo: comandos de la operadora, plantillas, cobros y verificación
+  landing/        Landing estática (un solo index.html, sin build)
+packages/
+  domain/         Tipos y reglas puras, sin E/S
+  application/    Casos de uso y puertos
+  config/         Lectura y validación del entorno
+  adapters/
+    kapso/        WhatsApp (envío, receptor, medios)
+    pey/          Cobros CoDi
+    cep/          Validación de XML CEP de Banxico
+    llm/          Propuestas de cobro desde texto, voz o imagen
+    mongo/        Persistencia, índices y colas
+testing/e2e/      Recorridos E2E sobre Docker Compose
+scripts/          Runner E2E por impacto, CybOps, GCP y utilidades
+infra/gcp/        Terraform: bootstrap, foundation, runtime y Atlas
+docs/             Documentación (índice en docs/README.md)
 ```
 
-El runner usa un solo stack aislado para acceso, plantillas y respuestas, simula WhatsApp firmado en `preview` y lo elimina al terminar. No acredita envíos reales. Para probar un único chat real sin portal, sigue [la guía de plantillas](docs/prueba-plantillas.md). Una orden sin grant solo invita a escribir «Entrar» y repetir la solicitud en el chat después del login; nunca se ejecuta retroactivamente.
+## Empezar
 
-Comandos: `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm test`, `pnpm docs:check`.
+Requisitos: Node 22 (`.node-version`), pnpm 9 y Docker Compose.
 
-Los flujos operativos y la prueba sintética completa están en [Flujos WhatsApp](docs/flujos-whatsapp.md).
+```sh
+pnpm install
+cp .env.example .env   # sin credenciales basta para el modo preview
+pnpm check             # lint, typecheck, build, tests y enlaces de docs
+pnpm e2e --all         # demo sintética completa en un stack aislado
+pnpm landing           # landing en http://127.0.0.1:4173
+```
+
+El runner E2E simula WhatsApp firmado en `preview` y elimina el stack al terminar; no acredita envíos reales. Para probar un chat real sigue [la guía de plantillas](docs/prueba-plantillas.md).
+
+## Comandos
+
+| Comando | Qué hace |
+| --- | --- |
+| `pnpm build` / `typecheck` / `lint` / `test` | Tareas de Turbo en todos los paquetes |
+| `pnpm format` | Formatea con Biome |
+| `pnpm check` | Las verificaciones de código del CI de PR |
+| `pnpm e2e:plan` | Explica qué recorridos E2E selecciona el diff |
+| `pnpm e2e` | Ejecuta esos recorridos |
+| `pnpm docs:check` | Verifica enlaces internos de la documentación |
+| `pnpm clean` | Borra `dist` y cachés de Turbo |
+
+## Interfaces HTTP
+
+La web ofrece `/acceso` y sus recursos, `POST /auth/exchange`, `GET /auth/me` y `POST /auth/logout`. En empresa, `/empresa/uso`, `/templates`, `/template-tests` y `/test-chat/replies/latest` no son rutas operativas, **incluso con cookie**. `/health`, `/webhooks/kapso` y el webhook de pey son interfaces técnicas. Solo el laboratorio `preview` sin empresa conserva diagnósticos HTTP. Las cookies nunca se copian a WhatsApp.
+
+`BUSINESS_CHAT_PHONE` es opcional: teléfono público internacional del negocio para volver al chat; no es `phone_number_id` ni el teléfono del paciente. Detalle en [acceso de empresa](docs/acceso-empresa.md#probar-y-conectar).
+
+## Documentación
+
+- [Índice completo](docs/README.md)
+- [Arquitectura](docs/architecture.md) · [Flujos WhatsApp](docs/flujos-whatsapp.md) · [Alcance pendiente](docs/alcance-pendiente.md)
+- [GCP y Terraform](docs/gcp.md) · [E2E por impacto](docs/e2e.md) · [Flujo Git](docs/git-workflow.md)
+- [Seguridad y CybOps](SECURITY.md) · [Producto](PRODUCT.md)
+- [Guía visual en Archify](docs/archify/README.md)

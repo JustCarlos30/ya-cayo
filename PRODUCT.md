@@ -8,13 +8,13 @@ web
 
 ## Users
 
-- **Primary (current surface audience): professionals who charge by WhatsApp** (the landing presents YaCayo as a complete product; user decision 2026-12-08). The hackathon is the context, not the audience.
+- **Primary (current surface audience): professionals who charge by WhatsApp** (the landing presents En Corto as a complete product; user decision 2026-12-08). The hackathon is the context, not the audience.
 - **The product's user: an independent professional who charges by WhatsApp** (the demo persona is Mariana, a nutritionist with a list of appointments for the day). She dictates her appointments, approves whom to charge, and wants to know who actually paid without chasing anyone.
 - **The paying patient:** receives a WhatsApp reminder and pays from their own banking app with CoDi.
 
 ## Product Purpose
 
-YaCayo lets a professional run appointment reminders and payment collection entirely from WhatsApp, and tells her «¡Ya cayó!» only when a payment is verified on the server. Success means one verified real payment shown end to end, without screenshots or a "ya te pagué" counting as proof.
+En Corto lets a professional run appointment reminders and payment collection entirely from WhatsApp, and tells her «¡Ya cayó!» only when a payment is verified on the server. Success means one verified real payment shown end to end, without screenshots or a "ya te pagué" counting as proof.
 
 ## Positioning
 
@@ -43,7 +43,7 @@ Refinement lens (user research «Landing humana — referencias de diseño», 8 
 
 ## Brand Commitments
 
-- Name: **YaCayo**. The notification phrase is **«¡Ya cayó!»**. The hackathon plan is called «En Corto».
+- Name: **En Corto** (user decision, 2026-12-09). The notification phrase is **«¡Ya cayó!»**. The code scope stays `@yacayo/*`.
 - Not an official WhatsApp product: never use WhatsApp's logo or claim affiliation.
 - Copy in Mexican Spanish, direct and short.
 - Standing visual preference (user, 2026-12-08): sit alongside current AI/startup product sites — Anthropic, Claude, OpenAI Codex/ChatGPT, Muse, Deskathon — at their craft level. Rejected: vernacular/folk costume (hand-painted signage), Phantom Workspace ADE look, and generic "AI slop" templates. The simulated WhatsApp conversations are the hero material.
