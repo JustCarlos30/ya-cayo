@@ -33,10 +33,11 @@ Variables en [`.env.example`](../.env.example), distribución en
   `https://TU_ORIGEN/webhooks/pey` para `codi.pn.payment_received` en esa API key.
 - Worker: `PEY_API_KEY`; credenciales Kapso del número y plantilla aprobada
   `KAPSO_TEMPLATE_RECORDATORIO`, sin parámetros, con el idioma configurado.
-- Opcional: `LLM_API_KEY`, `LLM_MODEL` compatible con chat completions JSON y
-  visión, y `LLM_AUDIO_MODEL` compatible con transcripción multipart. Los modelos
-  se eligen explícitamente; no se activan con solo la key. El audio y las imágenes
-  de operadores autorizados se envían al proveedor únicamente en live.
+- Opcional: `LLM_API_KEY` (API key de Anthropic) y `LLM_MODEL` (un modelo de
+  Claude, por ejemplo `claude-opus-5-5`). El modelo se elige explícitamente; no se
+  activa con solo la key. Los audios no se descargan ni salen de Kapso: se usa la
+  transcripción que Kapso adjunta (`message.kapso.transcript.text`). Texto e
+  imágenes de operadores autorizados se envían a Claude únicamente en live.
 - Opcional CEP: `PAYMENT_RECEIVER_CLABE`, `PAYMENT_RECEIVER_BANK_CODE`,
   `PAYMENT_RECEIVER_BANK_NAME`, `CEP_BANK_NAMES` (objeto JSON código emisor → nombre
   exacto del banco). Usar datos de la cuenta receptora configurada en PEY.
