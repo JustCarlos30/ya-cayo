@@ -1,0 +1,14 @@
+---
+// Un carril del tablero; la copia oculta permite el desplazamiento sin cortes.
+interface Props {
+  asks: string[];
+  reverse?: boolean;
+}
+const { asks, reverse = false } = Astro.props;
+---
+<div class:list={["lane", { rev: reverse }]}>
+  {asks.map((t) => <span class="chip"><i></i>{t}</span>)}
+  <span aria-hidden="true" style="display:contents">
+    {asks.map((t) => <span class="chip"><i></i>{t}</span>)}
+  </span>
+</div>

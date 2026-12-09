@@ -1,0 +1,38 @@
+---
+import Lane from "../Lane.astro";
+
+// Muchos ejemplos, pocas palabras. Cada carril se duplica para el desplazamiento infinito.
+const asks = [
+  "Cóbrales la consulta a los 11 de hoy",
+  "¿Quién me debe de esta semana?",
+  "Confírmales a mis 12 citas de mañana",
+  "Ana no tiene CoDi, enséñale",
+  "Cóbrales a los que confirmaron",
+  "Agéndame a Ana el martes a las 4",
+  "Mueve a Pablo al viernes",
+  "¿Quién confirmó para mañana?",
+  "Cóbrales la mensualidad a mis 8 alumnas",
+  "Mándale recordatorio a Rocío",
+  "Cóbrale $300 de anticipo a Ana",
+  "Recuérdales a los que faltan",
+  "Al que cancele no le cobres",
+  "Avísame cuando pague Luis",
+  "Cóbrale la consulta a Sofía, $550",
+  "¿Cuánto me cayó hoy?",
+  "Reagenda a Tere para el jueves",
+  "Luis dice que ya pagó, revísalo",
+];
+const top = asks.slice(0, 9);
+const bottom = asks.slice(9);
+---
+<section class="prompts" id="que-hace" aria-labelledby="h-prompts">
+  <div class="wrap">
+    <h2 id="h-prompts">Una línea y listo.</h2>
+    <p class="lede">Consultas, clases, gimnasios, talleres.</p>
+  </div>
+  <div class="board" aria-label="Ejemplos de lo que le puedes pedir">
+    <Lane asks={top} />
+    <div class="board-mark" aria-hidden="true"><svg><use href="#i-mark"/></svg></div>
+    <Lane asks={bottom} reverse />
+  </div>
+</section>

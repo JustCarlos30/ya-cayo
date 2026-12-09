@@ -127,9 +127,7 @@ function classify(path) {
       reason: "documentación visual de Archify, fuera de los servicios",
     };
   }
-  if (
-    /^apps\/landing\/[^/]+\.(?:html|css|svg|png|webp|jpe?g|woff2)$/.test(path)
-  ) {
+  if (/^apps\/landing\/(?!package\.json$)/.test(path)) {
     return { ids: [], reason: "landing estática, fuera de los servicios" };
   }
   if (

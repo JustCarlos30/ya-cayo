@@ -1,0 +1,29 @@
+---
+// PUBLIC_REPO_URL (p. ej. https://github.com/org/repo) activa los enlaces a la documentación.
+const repo = (import.meta.env.PUBLIC_REPO_URL ?? "").replace(/\/$/, "");
+const docs = repo
+  ? [
+      ["Probar con un teléfono real", "docs/prueba-plantillas.md"],
+      ["Cómo se confirma un pago", "docs/integrations/verificacion-pagos.md"],
+      ["Arquitectura", "docs/architecture.md"],
+    ].map(([label, path]) => ({ label, href: `${repo}/blob/main/${path}` }))
+  : [];
+const year = new Date().getFullYear();
+---
+<footer class="foot">
+  <div class="wrap">
+    <div class="in">
+      <div class="row">
+        <a class="brand" href="#inicio"><svg aria-hidden="true"><use href="#i-mark"/></svg>en corto</a>
+        <span class="mono">Hackatón México CoDi · diciembre {year}</span>
+      </div>
+      <p>¿Eres del jurado? La demo local corre con <code>pnpm e2e --all</code> desde la raíz del repo (Node 22, pnpm 9 y Docker Compose). No manda mensajes ni mueve dinero.</p>
+      {docs.length > 0 && (
+        <div class="row">
+          {docs.map((d) => <a href={d.href} target="_blank" rel="noopener">{d.label}</a>)}
+        </div>
+      )}
+      <p>Cobros CoDi vía pey. WhatsApp vía Kapso. En Corto no es un producto oficial de WhatsApp ni está afiliado a WhatsApp. Conversaciones, personas y montos de ejemplo.</p>
+    </div>
+  </div>
+</footer>
