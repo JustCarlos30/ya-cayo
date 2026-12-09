@@ -58,15 +58,6 @@ test("acceso de empresa específico, incluido config extra y nuevos archivos", (
 
 test("dependencias compartidas incluyen acceso sin ampliar a flujos ajenos", () => {
   for (const path of [
-    "packages/contracts/src/send.ts",
-    "packages/contracts/src/templates.test.ts",
-  ])
-    assert.deepEqual(
-      paths(path).selected,
-      ["business-access", "templates"],
-      path,
-    );
-  for (const path of [
     "packages/application/src/test-replies.ts",
     "packages/application/src/test-replies.test.ts",
     "packages/adapters/mongo/src/test-replies.ts",
@@ -78,6 +69,11 @@ test("dependencias compartidas incluyen acceso sin ampliar a flujos ajenos", () 
       ["business-access", "kapso-replies"],
       path,
     );
+});
+
+test("la landing estática no levanta servicios; su package.json sí", () => {
+  assert.deepEqual(paths("apps/landing/index.html").selected, []);
+  assert.deepEqual(paths("apps/landing/package.json").selected, all);
 });
 
 test("infra, puntos compartidos y código nuevo desconocido cubren todos", () => {
@@ -98,7 +94,6 @@ test("infra, puntos compartidos y código nuevo desconocido cubren todos", () =>
     "packages/adapters/mongo/src/index.ts",
     "packages/adapters/kapso/src/index.ts",
     "packages/config/src/index.ts",
-    "packages/contracts/src/index.ts",
     "pnpm-lock.yaml",
     "package.json",
     "apps/worker/package.json",
@@ -112,7 +107,6 @@ test("infra, puntos compartidos y código nuevo desconocido cubren todos", () =>
     "scripts/endpoints.mjs",
     "scripts/e2e/run.mjs",
     "testing/e2e/playwright.config.ts",
-    "testing/mocks/src/index.ts",
     "docs/executable.ts",
     "packages/domain/src/new.ts",
     "new-code.ts",

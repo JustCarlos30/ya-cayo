@@ -5,8 +5,8 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runBusinessAccess } from "../../testing/e2e/business-access.mjs";
 import { runKapsoReplies } from "../../testing/e2e/kapso-replies.mjs";
-import { runPayments } from "../../testing/e2e/payments.mjs";
 import { runPreviewTemplates } from "../../testing/e2e/preview-templates.mjs";
+import { runPayments } from "../../testing/e2e/support/payments.mjs";
 import { flows, getPlan } from "./impact.mjs";
 
 const cwd = fileURLToPath(new URL("../../", import.meta.url));

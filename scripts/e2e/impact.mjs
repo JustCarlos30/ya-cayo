@@ -128,6 +128,11 @@ function classify(path) {
     };
   }
   if (
+    /^apps\/landing\/[^/]+\.(?:html|css|svg|png|webp|jpe?g|woff2)$/.test(path)
+  ) {
+    return { ids: [], reason: "landing estática, fuera de los servicios" };
+  }
+  if (
     /(^|\/)(?:business-(?:access|exchange-limit)|operator-chat)[^/]*$/.test(
       path,
     ) &&
@@ -183,16 +188,6 @@ function classify(path) {
   }
   if (path === "testing/e2e/preview-templates.mjs") {
     return { ids: ["templates"], reason: "recorrido de plantillas" };
-  }
-  if (
-    /^packages\/contracts\/src\/(?:send|template|templates)(?:\.test)?\.ts$/.test(
-      path,
-    )
-  ) {
-    return {
-      ids: ["business-access", "templates"],
-      reason: "contrato de plantillas compartido con acceso de empresa",
-    };
   }
   return {
     ids: flowIds,
