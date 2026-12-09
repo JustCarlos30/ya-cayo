@@ -44,13 +44,15 @@
 /* Teléfonos: entran desde abajo con un leve giro que se asienta. */
 .js .stage .wa {
   opacity: 0;
-  transform: translateY(48px) rotate(-2.5deg) scale(0.96);
+  transform: translateY(3rem) rotate(-2.5deg) scale(0.96);
   transition: opacity .8s var(--ease), transform 1.1s var(--ease);
 }
 .js .feat.flip .stage .wa {
-  transform: translateY(48px) rotate(2.5deg) scale(0.96);
+  transform: translateY(3rem) rotate(2.5deg) scale(0.96);
 }
-.js .stage.lit .wa {
+/* .flip pesa más que .lit: sin el segundo selector el teléfono se quedaba inclinado. */
+.js .stage.lit .wa,
+.js .feat.flip .stage.lit .wa {
   opacity: 1;
   transform: none;
 }
@@ -58,26 +60,6 @@
   transition-delay: .15s;
 }
 
-/* Hero: las pruebas aparecen en cadena y sus íconos laten una vez. */
-.js .hero .proof li {
-  animation: rise .8s var(--ease) both;
-}
-.js .hero .proof li:nth-child(1) {
-  animation-delay: .65s;
-}
-.js .hero .proof li:nth-child(2) {
-  animation-delay: .73s;
-}
-.js .hero .proof li:nth-child(3) {
-  animation-delay: .81s;
-}
-.js .hero .proof li:nth-child(4) {
-  animation-delay: .89s;
-}
-.js .hero .proof svg {
-  animation: pop .6s var(--ease) both;
-  animation-delay: inherit;
-}
 @keyframes pop {
   0% {
     transform: scale(0);
@@ -146,14 +128,14 @@
   font-size: clamp(2.75rem, 1.4rem + 5vw, 6rem);
 }
 .lost .lede {
-  margin: 20px auto 0;
+  margin: 1.25rem auto 0;
 }
 .lost .ctas {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 0.75rem;
   justify-content: center;
-  margin-top: 36px;
+  margin-top: 2.25rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -165,10 +147,6 @@
     opacity: 1;
     transform: none;
     transition: none;
-  }
-  .js .hero .proof li,
-  .js .hero .proof svg {
-    animation: none;
   }
   .btn-p::after {
     display: none;

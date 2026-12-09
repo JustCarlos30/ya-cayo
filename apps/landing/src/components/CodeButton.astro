@@ -1,0 +1,9 @@
+---
+import { repoUrl } from "../site";
+
+interface Props {
+  label?: string;
+}
+const { label = "Ver el código" } = Astro.props;
+---
+<a class="btn btn-s" href={repoUrl} target="_blank" rel="noopener">{label}</a>

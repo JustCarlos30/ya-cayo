@@ -1,0 +1,19 @@
+---
+// Banda de prueba: solo existe con un cobro real (monto y folio en variables de build).
+import { hasProof, proof } from "../../site";
+---
+{hasProof && (
+  <section class="proofband" aria-labelledby="h-proof">
+    <div class="wrap">
+      <p class="amt">{proof.amount}</p>
+      <div class="txt">
+        <h2 id="h-proof">Un cobro real, con folio y comprobante.</h2>
+        <p>Cobro real por WhatsApp con CoDi vía pey, confirmado por el banco.</p>
+        <p class="mono">
+          Folio {proof.folio}{proof.date && ` · ${proof.date}`}
+          {proof.cepUrl && <span> · <a href={proof.cepUrl} target="_blank" rel="noopener">Ver CEP de Banxico</a></span>}
+        </p>
+      </div>
+    </div>
+  </section>
+)}
