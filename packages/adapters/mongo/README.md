@@ -1,20 +1,23 @@
-# Mongo template store
+# @yacayo/adapter-mongo
 
-`connectTemplateStore(uri)` uses the database named in the Mongo URI (driver
-default if omitted), collection `template_jobs`, and returns `{store, close}`.
-Production dependency: `mongodb` pinned to `6.12.0` (compatible with Node 20).
+> Persistencia, índices y colas de todas las colecciones, con ámbito `businessId` + `mode` fijado por el servidor.
 
-Job IDs are also Mongo `_id`, so the built-in unique index rejects duplicates.
-Public results explicitly expose only application fields. Claim is one atomic
-`findOneAndUpdate`, selecting only `queued` jobs of the requested mode, ordered
-by `createdAt`, then `_id` for deterministic ties. Dates must be canonical UTC
-ISO strings from the application so lexical order matches time order.
-Finish only updates `processing` jobs, preventing terminal results from being
-overwritten. Retryable writes are disabled.
+**Capa:** adaptador · **Depende de:** `application`, `mongodb` · **Vista:** [datos](../../../docs/diagramas/datos.svg) · **Modelo:** [Datos](../../../docs/sistema/datos.md)
 
-There is deliberately no lease expiration or automatic recovery/requeue. A
-process crash or uncertain database write can leave a job in `processing`
-indefinitely, requiring explicit operator review. Treat it as potentially sent;
-do not requeue it. `unknown` is terminal and never claimable. This favors avoiding
-duplicate messages over automatic progress; it does not promise exactly-once
-delivery across process/network failures.
+`connectTemplateStore(uri, tenant?)` abre la base del URI y devuelve el store de plantillas y los constructores de los demás stores (`openBusinessAuthStore`, `openOperatorChatStore`, `openReplyStore`, `openPaymentStore`), más `usage()` y `close()`. Sin `tenant` se usan las colecciones del laboratorio.
+
+| Archivo | Colecciones |
+| --- | --- |
+| [`src/connect.ts`](src/connect.ts) · [`src/templates/`](src/templates) | Conexión y `tenant_template_jobs` / `template_jobs` (laboratorio) |
+| [`src/business-access/`](src/business-access) | `business_auth_requests` (`store`, `login`, `session`) y `business_exchange_limits` (`exchange-limit`) |
+| [`src/operator-chat/`](src/operator-chat) | `operator_chat_commands` |
+| [`src/test-replies.ts`](src/test-replies.ts) | `tenant_test_replies` / `test_replies` (laboratorio) |
+| [`src/payments/`](src/payments) | `payment_charges` (`charges`, `lifecycle`, `reminders`, `notifications`, `evidence`), `payment_events` (`events`), `payment_patients` (`patients`) |
+| [`src/live-mongo.ts`](src/live-mongo.ts) | En `live` exige TLS verificado y SCRAM |
+
+## Garantías
+
+- Reclamos con un `findOneAndUpdate` atómico; las transiciones terminales no se sobrescriben; escrituras sin reintento.
+- Sin vencimiento de reclamo ni reencolado: un trabajo en `processing` tras una caída requiere revisión ([0004](../../../docs/decisiones/0004-un-intento-sin-reintento.md)).
+- Fechas BSON `Date` en colecciones de empresa.
+- Las suites `*.test.ts` de acceso, cuota y comandos corren contra Mongo real en CybOps (`MONGO_AUTH_TEST_URI`).

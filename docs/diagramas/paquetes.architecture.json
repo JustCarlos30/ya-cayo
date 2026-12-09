@@ -1,0 +1,454 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "En Corto · Dependencias entre paquetes del monorepo",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": "docs/diagramas/paquetes.html",
+    "parentHref": "index.html",
+    "repository": {
+      "url": "https://example.invalid/en-corto.git",
+      "link_mode": "local-only",
+      "revision": "60e034c0a4bb3704c974108119231a28986793a5"
+    },
+    "legend": {
+      "entries": {
+        "backend": {
+          "label": "App desplegable"
+        },
+        "frontend": {
+          "label": "Estático o pruebas"
+        },
+        "security": {
+          "label": "Núcleo"
+        },
+        "external": {
+          "label": "Adaptador"
+        },
+        "database": {
+          "label": "Adaptador de datos"
+        },
+        "cloud": {
+          "label": "Configuración"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "apps/api",
+      "sublabel": "@yacayo/api",
+      "href": "sistema.html",
+      "explanation": "Punto de composición HTTP: instancia adaptadores de Kapso, Mongo y pey y los inyecta en los casos de uso. No depende de cep ni llm.",
+      "sources": [
+        {
+          "path": "apps/api/package.json",
+          "line": 16,
+          "end_line": 22,
+          "label": "dependencies"
+        }
+      ],
+      "pos": [
+        150,
+        170
+      ],
+      "size": [
+        180,
+        60
+      ]
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "apps/worker",
+      "sublabel": "@yacayo/worker",
+      "href": "sistema.html",
+      "explanation": "Punto de composición del proceso en segundo plano: el único que usa los cinco adaptadores, incluidos cep y llm.",
+      "sources": [
+        {
+          "path": "apps/worker/package.json",
+          "line": 16,
+          "end_line": 24,
+          "label": "dependencies"
+        }
+      ],
+      "pos": [
+        610,
+        170
+      ],
+      "size": [
+        180,
+        60
+      ]
+    },
+    {
+      "id": "landing",
+      "type": "frontend",
+      "label": "apps/landing",
+      "sublabel": "HTML estático, sin deps",
+      "explanation": "Un solo index.html sin build ni dependencias de workspace; se sirve con scripts/serve-static.mjs.",
+      "sources": [
+        {
+          "path": "apps/landing/package.json",
+          "line": 1,
+          "end_line": 9
+        }
+      ],
+      "pos": [
+        1000,
+        170
+      ],
+      "size": [
+        180,
+        60
+      ]
+    },
+    {
+      "id": "application",
+      "type": "security",
+      "label": "packages/application",
+      "sublabel": "Casos de uso + puertos",
+      "explanation": "Define los puertos (almacenamiento, envío, pago) que implementan los adaptadores. Solo depende de domain.",
+      "sources": [
+        {
+          "path": "packages/application/package.json",
+          "line": 15,
+          "end_line": 17,
+          "label": "dependencies"
+        },
+        {
+          "path": "packages/application/src/index.ts",
+          "line": 1,
+          "end_line": 28
+        }
+      ],
+      "pos": [
+        40,
+        520
+      ],
+      "size": [
+        800,
+        64
+      ]
+    },
+    {
+      "id": "domain",
+      "type": "security",
+      "label": "packages/domain",
+      "sublabel": "Reglas puras, sin deps",
+      "explanation": "Estados, plantillas y reglas de negocio. Sin dependencias de runtime: es el centro hacia el que apuntan todas las flechas.",
+      "sources": [
+        {
+          "path": "packages/domain/package.json",
+          "line": 1,
+          "end_line": 20
+        }
+      ],
+      "pos": [
+        980,
+        520
+      ],
+      "size": [
+        190,
+        64
+      ]
+    },
+    {
+      "id": "config",
+      "type": "cloud",
+      "label": "packages/config",
+      "sublabel": "Lee env, sin deps",
+      "explanation": "Valida variables de entorno de API y worker (empresa, pagos, LLM). Solo la usan las apps; el núcleo no la importa.",
+      "sources": [
+        {
+          "path": "packages/config/package.json",
+          "line": 1,
+          "end_line": 20
+        },
+        {
+          "path": "packages/config/src/index.ts",
+          "line": 1,
+          "end_line": 2
+        }
+      ],
+      "pos": [
+        480,
+        40
+      ],
+      "size": [
+        180,
+        60
+      ]
+    },
+    {
+      "id": "kapso",
+      "type": "external",
+      "label": "adapters/kapso",
+      "sublabel": "Webhooks, envío, media",
+      "sources": [
+        {
+          "path": "packages/adapters/kapso/package.json",
+          "line": 15,
+          "end_line": 17,
+          "label": "dependencies"
+        }
+      ],
+      "pos": [
+        40,
+        330
+      ],
+      "size": [
+        170,
+        60
+      ]
+    },
+    {
+      "id": "mongo",
+      "type": "database",
+      "label": "adapters/mongo",
+      "sublabel": "Stores + driver mongodb",
+      "sources": [
+        {
+          "path": "packages/adapters/mongo/package.json",
+          "line": 15,
+          "end_line": 18,
+          "label": "dependencies"
+        }
+      ],
+      "pos": [
+        270,
+        330
+      ],
+      "size": [
+        170,
+        60
+      ]
+    },
+    {
+      "id": "pey",
+      "type": "external",
+      "label": "adapters/pey",
+      "sublabel": "CoDi push + webhook",
+      "sources": [
+        {
+          "path": "packages/adapters/pey/package.json",
+          "line": 15,
+          "end_line": 17,
+          "label": "dependencies"
+        }
+      ],
+      "pos": [
+        500,
+        330
+      ],
+      "size": [
+        170,
+        60
+      ]
+    },
+    {
+      "id": "llm",
+      "type": "external",
+      "label": "adapters/llm",
+      "sublabel": "OpenAI: propuestas",
+      "sources": [
+        {
+          "path": "packages/adapters/llm/package.json",
+          "line": 15,
+          "end_line": 17,
+          "label": "dependencies"
+        }
+      ],
+      "pos": [
+        730,
+        330
+      ],
+      "size": [
+        170,
+        60
+      ]
+    },
+    {
+      "id": "cep",
+      "type": "external",
+      "label": "adapters/cep",
+      "sublabel": "XML Banxico, sin @yacayo",
+      "explanation": "Autónomo: solo parse5 y saxes. No importa application; el worker adapta su resultado.",
+      "sources": [
+        {
+          "path": "packages/adapters/cep/package.json",
+          "line": 15,
+          "end_line": 18,
+          "label": "dependencies"
+        }
+      ],
+      "pos": [
+        960,
+        330
+      ],
+      "size": [
+        170,
+        60
+      ]
+    },
+    {
+      "id": "e2e",
+      "type": "frontend",
+      "label": "testing/e2e",
+      "sublabel": "Sin deps @yacayo",
+      "href": "e2e.html",
+      "explanation": "No declara paquetes del workspace: prueba los contenedores construidos por HTTP. payment-store.mjs importa adapter-mongo, pero se ejecuta dentro del contenedor del worker.",
+      "sources": [
+        {
+          "path": "testing/e2e/package.json",
+          "line": 1,
+          "end_line": 15
+        },
+        {
+          "path": "scripts/e2e/run.mjs",
+          "line": 202,
+          "end_line": 213,
+          "label": "Ejecuta en el worker"
+        }
+      ],
+      "pos": [
+        1000,
+        40
+      ],
+      "size": [
+        180,
+        60
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Apps (composición)",
+      "wraps": [
+        "api",
+        "worker",
+        "landing"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Adaptadores",
+      "wraps": [
+        "kapso",
+        "mongo",
+        "pey",
+        "llm",
+        "cep"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Núcleo",
+      "wraps": [
+        "application",
+        "domain"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "api",
+      "to": "kapso"
+    },
+    {
+      "from": "api",
+      "to": "mongo"
+    },
+    {
+      "from": "api",
+      "to": "pey"
+    },
+    {
+      "from": "api",
+      "to": "application",
+      "variant": "emphasis"
+    },
+    {
+      "from": "api",
+      "to": "config",
+      "variant": "dashed"
+    },
+    {
+      "from": "worker",
+      "to": "kapso"
+    },
+    {
+      "from": "worker",
+      "to": "mongo"
+    },
+    {
+      "from": "worker",
+      "to": "pey"
+    },
+    {
+      "from": "worker",
+      "to": "llm"
+    },
+    {
+      "from": "worker",
+      "to": "cep"
+    },
+    {
+      "from": "worker",
+      "to": "application",
+      "variant": "emphasis"
+    },
+    {
+      "from": "worker",
+      "to": "config",
+      "variant": "dashed"
+    },
+    {
+      "from": "kapso",
+      "to": "application"
+    },
+    {
+      "from": "mongo",
+      "to": "application"
+    },
+    {
+      "from": "pey",
+      "to": "application"
+    },
+    {
+      "from": "llm",
+      "to": "application"
+    },
+    {
+      "from": "application",
+      "to": "domain",
+      "label": "única dependencia",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Regla de dependencias",
+      "items": [
+        "Cada flecha es una dependencia @yacayo/* declarada en package.json y apunta hacia dentro: apps → adaptadores → application → domain.",
+        "domain y config no dependen de nada; ningún adaptador depende de otro ni de una app."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Fuera del grafo",
+      "items": [
+        "apps/landing es HTML estático sin dependencias.",
+        "testing/e2e no importa paquetes del workspace: arranca API y worker con Docker Compose y los prueba por HTTP."
+      ]
+    }
+  ]
+}

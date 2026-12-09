@@ -1,0 +1,153 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Estados de un cobro CoDi · Implementado",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": "docs/diagramas/cobro-estados.html",
+    "parentHref": "index.html",
+    "repository": {
+      "url": "https://example.invalid/en-corto.git",
+      "link_mode": "local-only",
+      "revision": "60e034c0a4bb3704c974108119231a28986793a5"
+    }
+  },
+  "mainPath": ["draft", "sending", "pending", "verified"],
+  "states": [
+    {
+      "id": "draft",
+      "type": "start",
+      "label": "draft",
+      "sublabel": "Propuesta sin enviar",
+      "tag": "vence en 10 min",
+      "step": "01",
+      "href": "cobro.html",
+      "explanation": "Cobrar, Cita o una propuesta del intérprete crean hasta 15 borradores. Cada paciente debe coincidir con un único registro y tener consentimiento; si uno falla no se crea ninguno. Un borrador vencido sigue guardado como draft, pero ya no se puede aprobar.",
+      "sources": [
+        { "path": "packages/application/src/operations.ts", "line": 179, "end_line": 218, "label": "borradores" },
+        { "path": "packages/adapters/mongo/src/payments.ts", "line": 116, "end_line": 125, "label": "insertar draft" }
+      ]
+    },
+    {
+      "id": "sending",
+      "type": "active",
+      "label": "sending",
+      "sublabel": "Aprobado; antes del POST",
+      "tag": "atómico",
+      "step": "02",
+      "explanation": "Aprobar ID cambia draft a sending en una sola escritura condicionada: mismo operador, estado draft y draftExpiresAt futuro. Fija approvedAt y expiresAt (+10 min). Antes del POST se revalida la sesión; si venció, el cobro pasa a rejected sin llamar a pey.",
+      "sources": [
+        { "path": "packages/adapters/mongo/src/payments.ts", "line": 144, "end_line": 162, "label": "approve" },
+        { "path": "packages/application/src/operations.ts", "line": 219, "end_line": 251, "label": "Aprobar" }
+      ]
+    },
+    {
+      "id": "pending",
+      "type": "waiting",
+      "label": "pending",
+      "sublabel": "Push aceptado por pey",
+      "tag": "espera pago",
+      "step": "03",
+      "explanation": "pey respondió 200 con transactionId y codiId válidos; se guardan con transactionKey único. Aceptar el push no prueba dinero. Los recordatorios opcionales solo salen en este estado. Si el evento firmado no coincide con el cobro, el cobro sigue igual y el evento queda en review.",
+      "sources": [
+        { "path": "packages/adapters/pey/src/index.ts", "line": 64, "end_line": 103, "label": "POST /codi/pn" },
+        { "path": "packages/adapters/mongo/src/payments.ts", "line": 174, "end_line": 191, "label": "creationResult" }
+      ]
+    },
+    {
+      "id": "verified",
+      "type": "success",
+      "label": "verified",
+      "sublabel": "Webhook firmado + GET PAID",
+      "tag": "«¡Ya cayó!»",
+      "step": "04",
+      "explanation": "El worker toma un evento firmado y consulta GET /transaction. Solo si es PAID, MXN, CODI, API_CODI_PN y coinciden importe, transactionId y chargeId, settle marca verified y encola un único aviso a la operadora con sesión activa. Un CEP posterior solo se adjunta como evidencia adicional.",
+      "sources": [
+        { "path": "packages/application/src/payments.ts", "line": 125, "end_line": 180, "label": "paymentMatches" },
+        { "path": "packages/adapters/mongo/src/payments.ts", "line": 266, "end_line": 293, "label": "settle" },
+        { "path": "packages/application/src/payments.ts", "line": 199, "end_line": 217, "label": "aviso único" }
+      ]
+    },
+    {
+      "id": "cancelled",
+      "type": "neutral",
+      "label": "cancelled",
+      "sublabel": "Cancelar ID antes de aprobar",
+      "tag": "final",
+      "explanation": "Solo el mismo operador puede cancelar y solo desde draft. Un push ya enviado no se revoca desde el chat.",
+      "sources": [
+        { "path": "packages/adapters/mongo/src/payments.ts", "line": 163, "end_line": 173, "label": "cancel" },
+        { "path": "packages/application/src/operations.ts", "line": 253, "end_line": 261, "label": "Cancelar" }
+      ]
+    },
+    {
+      "id": "rejected",
+      "type": "failure",
+      "label": "rejected",
+      "sublabel": "pey rechazó o sesión vencida",
+      "tag": "final",
+      "explanation": "pey devolvió 400, 401, 403 o 429, o el cobro no pasó la validación local del adaptador. También termina aquí si la sesión de la operadora venció entre aprobar y enviar.",
+      "sources": [
+        { "path": "packages/adapters/pey/src/index.ts", "line": 64, "end_line": 87, "label": "rechazo" },
+        { "path": "packages/application/src/operations.ts", "line": 235, "end_line": 239, "label": "sesión vencida" }
+      ]
+    },
+    {
+      "id": "unknown",
+      "type": "decision",
+      "label": "unknown",
+      "sublabel": "5xx, timeout o respuesta inválida",
+      "tag": "nunca se reenvía",
+      "explanation": "El resultado del POST es incierto: el push pudo existir. No se repite el cobro. Puede pasar a verified si llega un webhook firmado con el chargeId y GET confirma el mismo chargeId y PAID.",
+      "sources": [
+        { "path": "packages/adapters/pey/src/index.ts", "line": 88, "end_line": 102, "label": "unknown" },
+        { "path": "packages/application/src/operations.ts", "line": 240, "end_line": 249, "label": "no repetir" },
+        { "path": "packages/adapters/mongo/src/payments.ts", "line": 235, "end_line": 249, "label": "findEventCharge" }
+      ]
+    },
+    {
+      "id": "expired",
+      "type": "neutral",
+      "label": "expired",
+      "sublabel": "pey seguía PENDING",
+      "tag": "decisión local",
+      "explanation": "Tras expiresAt + 60 s, el worker consulta GET /transaction. Solo si pey sigue en PENDING se marca expired; PAID sin webhook firmado no acredita. Expirado no es final: una evidencia completa tardía todavía puede verificarlo.",
+      "sources": [
+        { "path": "packages/application/src/payments.ts", "line": 191, "end_line": 198, "label": "decidir expiración" },
+        { "path": "packages/adapters/mongo/src/payments.ts", "line": 294, "end_line": 323, "label": "expiring / expire" }
+      ]
+    }
+  ],
+  "transitions": [
+    { "id": "aprobar", "from": "draft", "to": "sending", "label": "Aprobar ID < 10 min", "variant": "security" },
+    { "id": "aceptado", "from": "sending", "to": "pending", "label": "pey 200 + IDs" },
+    { "id": "conciliado", "from": "pending", "to": "verified", "label": "firma + GET PAID", "variant": "emphasis" },
+    { "id": "cancelar", "from": "draft", "to": "cancelled", "label": "Cancelar ID" },
+    { "id": "rechazo", "from": "sending", "to": "rejected", "label": "4xx o sin sesión", "variant": "security" },
+    { "id": "incierto", "from": "sending", "to": "unknown", "label": "5xx / timeout", "variant": "dashed" },
+    { "id": "recuperado", "from": "unknown", "to": "verified", "label": "evento con chargeId", "variant": "security" },
+    { "id": "vencer", "from": "pending", "to": "expired", "label": "+60 s y PENDING", "variant": "dashed" },
+    { "id": "tardio", "from": "expired", "to": "verified", "label": "evidencia tardía", "variant": "security" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Estados reales de PaymentStatus",
+      "items": [
+        "draft, sending, pending, verified, expired, rejected, unknown y cancelled. No existe un estado review para el cobro.",
+        "review y retry son estados del evento firmado en payment_events: retry si aún no hay cobro, GET falla o sigue PENDING; review si la evidencia no coincide o tras 20 intentos.",
+        "Verificar ID reencola esos eventos para conciliar otra vez; no crea ni repite un cobro."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Qué no acredita un pago",
+      "items": [
+        "El 200 del push, un PAID sin webhook firmado o un «Confirmo» del paciente no cambian el cobro a verified.",
+        "Un cobro en unknown nunca se reenvía; la operadora revisa con el proveedor.",
+        "Un CEP solo se adjunta a un cobro que ya está verified; no lo verifica."
+      ]
+    }
+  ]
+}

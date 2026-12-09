@@ -10,7 +10,7 @@
       "dist",
       "node_modules",
       ".turbo",
-      "docs/archify",
+      "docs/diagramas",
       "infra",
       "apps/landing/dist",
       "apps/landing/.astro",

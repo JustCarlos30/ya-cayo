@@ -1,0 +1,368 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Recorrido de Mariana · Implementado",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": "docs/diagramas/recorrido.html",
+    "parentHref": "index.html",
+    "legend": {
+      "mode": "hidden"
+    },
+    "repository": {
+      "url": "https://example.invalid/en-corto.git",
+      "link_mode": "local-only",
+      "revision": "60e034c0a4bb3704c974108119231a28986793a5"
+    }
+  },
+  "lanes": [
+    {
+      "id": "mariana",
+      "label": "Mariana · WhatsApp"
+    },
+    {
+      "id": "cobros",
+      "label": "Mariana · cobros por chat"
+    },
+    {
+      "id": "web",
+      "label": "Navegador · solo autentica"
+    },
+    {
+      "id": "excepcion",
+      "label": "Sin acceso nuevo",
+      "variant": "exception"
+    },
+    {
+      "id": "paciente",
+      "label": "Paciente · sin sesión"
+    }
+  ],
+  "mainPath": [
+    "entrar",
+    "recibir",
+    "clic",
+    "web",
+    "acceso",
+    "responder",
+    "salir"
+  ],
+  "nodes": [
+    {
+      "id": "entrar",
+      "lane": "mariana",
+      "col": 0,
+      "type": "external",
+      "icon": "person",
+      "label": "Escribe «Entrar»",
+      "sublabel": "Chat del negocio",
+      "explanation": "Solo números del directorio configurado. La API verifica la firma de Kapso y encola la solicitud de acceso; el ACK no contiene enlace.",
+      "href": "acceso.html",
+      "sources": [
+        {
+          "path": "apps/api/src/index.ts",
+          "line": 304,
+          "end_line": 321,
+          "label": "queueLogin"
+        },
+        {
+          "path": "packages/adapters/kapso/src/business-access.ts",
+          "line": 102,
+          "end_line": 113,
+          "label": "comandos de texto"
+        }
+      ]
+    },
+    {
+      "id": "recibir",
+      "lane": "mariana",
+      "col": 1,
+      "type": "messagebus",
+      "label": "Recibe su enlace",
+      "sublabel": "Un uso · vence en 10 min",
+      "explanation": "El worker guarda el hash del enlace antes de enviarlo al mismo chat y no reintenta un envío incierto.",
+      "sources": [
+        {
+          "path": "apps/worker/src/business-access.ts",
+          "line": 119,
+          "end_line": 143,
+          "label": "emitir y enviar"
+        },
+        {
+          "path": "packages/application/src/business-access.ts",
+          "line": 1,
+          "end_line": 2,
+          "label": "10 min / 8 h"
+        }
+      ]
+    },
+    {
+      "id": "clic",
+      "lane": "web",
+      "col": 2,
+      "type": "security",
+      "label": "Pulsa «Entrar»",
+      "sublabel": "Abrir la página no lo consume",
+      "explanation": "El token viaja en el fragmento; el canje es un POST del mismo origen. Debe estar vigente, sin usar y la operadora seguir en el directorio.",
+      "sources": [
+        {
+          "path": "apps/api/src/index.ts",
+          "line": 223,
+          "end_line": 262,
+          "label": "POST /auth/exchange"
+        },
+        {
+          "path": "packages/adapters/mongo/src/business-access.ts",
+          "line": 169,
+          "end_line": 205,
+          "label": "canje único"
+        }
+      ]
+    },
+    {
+      "id": "otro",
+      "lane": "excepcion",
+      "col": 2,
+      "type": "external",
+      "icon": "waiting",
+      "label": "Espera o pide otro",
+      "sublabel": "429 sin consumir · 401 vencido",
+      "explanation": "Si se agota el cupo por minuto, la API responde 429 con Retry-After antes de tocar el enlace. Si el enlace venció o ya se usó, responde 401: Mariana escribe Entrar otra vez.",
+      "sources": [
+        {
+          "path": "apps/api/src/index.ts",
+          "line": 236,
+          "end_line": 255,
+          "label": "cupo y 401"
+        }
+      ]
+    },
+    {
+      "id": "web",
+      "lane": "web",
+      "col": 3,
+      "type": "security",
+      "label": "Sesión y grant",
+      "sublabel": "Hasta 8 horas",
+      "explanation": "La web solo ofrece /acceso, /auth/me, /auth/exchange y /auth/logout. Cookie HttpOnly y SameSite=Strict; Mongo guarda solo hashes. Mariana regresa al chat para operar.",
+      "sources": [
+        {
+          "path": "apps/api/src/index.ts",
+          "line": 189,
+          "end_line": 277,
+          "label": "rutas de acceso"
+        },
+        {
+          "path": "apps/api/src/business-access.ts",
+          "line": 103,
+          "end_line": 118,
+          "label": "cookie"
+        }
+      ]
+    },
+    {
+      "id": "acceso",
+      "lane": "mariana",
+      "col": 4,
+      "type": "messagebus",
+      "label": "Comandos de chat",
+      "sublabel": "Uso · plantillas · Ayuda",
+      "explanation": "Kapso firmado → la API encola con messageKey único y el grant vigente al recibirlo → el worker revalida grant y directorio antes de ejecutar y antes de responder. Recordatorio y Confirmación envían la plantilla solo al paciente de prueba configurado.",
+      "href": "mensajeria.html",
+      "sources": [
+        {
+          "path": "packages/adapters/kapso/src/business-access.ts",
+          "line": 102,
+          "end_line": 125,
+          "label": "decodificar"
+        },
+        {
+          "path": "packages/application/src/operator-chat.ts",
+          "line": 101,
+          "end_line": 198,
+          "label": "ejecutar"
+        },
+        {
+          "path": "packages/adapters/mongo/src/operator-chat.ts",
+          "line": 70,
+          "end_line": 130,
+          "label": "encolar + grant"
+        }
+      ]
+    },
+    {
+      "id": "operaciones",
+      "lane": "cobros",
+      "col": 4,
+      "type": "backend",
+      "label": "Operaciones de cobro",
+      "sublabel": "Cobrar · Aprobar · Agenda…",
+      "tag": "con pagos configurados",
+      "explanation": "También Cita, Cancelar, Estado, Verificar, Agenda, Historial, Recordar, Asistencia y Proponer, más audio, imagen o XML con pie CEP ID. Sin grant al recibir el mensaje no se guarda la operación y el worker responde Entrar.",
+      "href": "cobro.html",
+      "sources": [
+        {
+          "path": "packages/application/src/operations.ts",
+          "line": 41,
+          "end_line": 128,
+          "label": "parseOperation"
+        },
+        {
+          "path": "packages/adapters/kapso/src/business-access.ts",
+          "line": 78,
+          "end_line": 95,
+          "label": "media"
+        },
+        {
+          "path": "packages/application/src/operator-chat.ts",
+          "line": 122,
+          "end_line": 127,
+          "label": "operacion"
+        }
+      ]
+    },
+    {
+      "id": "responder",
+      "lane": "paciente",
+      "col": 5,
+      "type": "external",
+      "icon": "person",
+      "label": "Paciente responde",
+      "sublabel": "Confirmo · Reprogramar · otra",
+      "explanation": "Responde sin sesión en el chat de prueba configurado; se guarda solo la opción, fechas y claves derivadas. No obtiene permisos de operadora y un «Confirmo» nunca acredita un pago. BAJA retira su consentimiento de cobros y recordatorios.",
+      "sources": [
+        {
+          "path": "apps/api/src/index.ts",
+          "line": 337,
+          "end_line": 348,
+          "label": "receptor"
+        },
+        {
+          "path": "packages/application/src/test-replies.ts",
+          "line": 28,
+          "end_line": 42,
+          "label": "clasificar"
+        },
+        {
+          "path": "packages/adapters/kapso/src/business-access.ts",
+          "line": 209,
+          "end_line": 248,
+          "label": "BAJA"
+        }
+      ]
+    },
+    {
+      "id": "salir",
+      "lane": "mariana",
+      "col": 5,
+      "type": "security",
+      "label": "Última respuesta · Salir",
+      "sublabel": "Texto de vuelta a Mariana",
+      "explanation": "Salir revoca los grants activos de la operadora; también existe logout web. Si no hay grant válido, el worker pide Entrar y repetir: autenticarse después nunca ejecuta el comando pendiente.",
+      "sources": [
+        {
+          "path": "packages/application/src/operator-chat.ts",
+          "line": 128,
+          "end_line": 135,
+          "label": "Salir"
+        },
+        {
+          "path": "packages/adapters/mongo/src/operator-chat.ts",
+          "line": 189,
+          "end_line": 199,
+          "label": "revocar"
+        },
+        {
+          "path": "packages/application/src/operator-chat.ts",
+          "line": 106,
+          "end_line": 119,
+          "label": "sin grant"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "solicitud",
+      "from": "entrar",
+      "to": "recibir",
+      "label": "Autorizada",
+      "variant": "emphasis"
+    },
+    {
+      "id": "abrir",
+      "from": "recibir",
+      "to": "clic",
+      "label": "Abre /acceso"
+    },
+    {
+      "id": "valido",
+      "from": "clic",
+      "to": "web",
+      "label": "Vigente y sin usar",
+      "variant": "security"
+    },
+    {
+      "id": "rechazado",
+      "from": "clic",
+      "to": "otro",
+      "label": "Sin cupo o inválido",
+      "role": "branch",
+      "variant": "dashed"
+    },
+    {
+      "id": "volver",
+      "from": "web",
+      "to": "acceso",
+      "label": "Vuelve al mismo chat"
+    },
+    {
+      "id": "cobrar",
+      "from": "web",
+      "to": "operaciones",
+      "label": "Cobros",
+      "role": "branch"
+    },
+    {
+      "id": "plantilla",
+      "from": "acceso",
+      "to": "responder",
+      "label": "Plantilla al paciente",
+      "variant": "emphasis"
+    },
+    {
+      "id": "consultar",
+      "from": "responder",
+      "to": "salir",
+      "label": "Mariana consulta"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "La web solo autentica",
+      "items": [
+        "El enlace llega al mismo chat de Entrar; abrir o previsualizar no lo consume.",
+        "Sin métricas ni botones operativos: todo se opera por WhatsApp."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Paciente y operadora tienen roles distintos",
+      "items": [
+        "El paciente responde sin sesión y no obtiene permisos de operadora.",
+        "Ni «Confirmo» ni una captura acreditan un pago: solo webhook firmado + GET PAID de pey (ver cobro.html)."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Vigencia y repetición explícita",
+      "items": [
+        "Enlace: un uso y 10 minutos; sesión/grant: hasta 8 horas.",
+        "Sin grant: Entrar, autenticar y repetir; nunca se ejecuta una solicitud anterior al acceso.",
+        "Un envío incierto no se repite automáticamente; revisa el chat antes de repetir."
+      ]
+    }
+  ]
+}

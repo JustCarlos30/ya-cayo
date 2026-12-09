@@ -1,0 +1,341 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "En Corto · E2E por impacto (implementado)",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": "docs/diagramas/e2e.html",
+    "parentHref": "index.html",
+    "repository": {
+      "url": "https://example.invalid/en-corto.git",
+      "link_mode": "local-only",
+      "revision": "60e034c0a4bb3704c974108119231a28986793a5"
+    },
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "lanes": [
+    {
+      "id": "ejecucion",
+      "label": "Del cambio a la evidencia local"
+    }
+  ],
+  "mainPath": [
+    "diff",
+    "selector",
+    "seleccion",
+    "stack",
+    "recorridos",
+    "limpieza",
+    "resultado"
+  ],
+  "nodes": [
+    {
+      "id": "diff",
+      "lane": "ejecucion",
+      "col": 0,
+      "yOffset": -430,
+      "type": "backend",
+      "label": "Diff de Git",
+      "sublabel": "base + staged + local + nuevos",
+      "explanation": "Incluye borrados y, al desactivar renombres, ambos nombres de un archivo movido. Con --base compara desde el ancestro común. Si Git no puede calcularlo, falla explícitamente: nunca produce una selección vacía de éxito.",
+      "sources": [
+        {
+          "path": "scripts/e2e/impact.mjs",
+          "line": 79,
+          "end_line": 114,
+          "label": "changedPaths"
+        }
+      ]
+    },
+    {
+      "id": "selector",
+      "lane": "ejecucion",
+      "col": 0,
+      "yOffset": -300,
+      "type": "security",
+      "label": "Selector + razones",
+      "sublabel": "Mapear rutas a recorridos",
+      "explanation": "Cada ruta aporta recorridos y una razón. Una ruta compartida o desconocida selecciona todos. --plan imprime la selección sin arrancar contenedores; --flow fuerza un recorrido concreto.",
+      "sources": [
+        {
+          "path": "scripts/e2e/impact.mjs",
+          "line": 116,
+          "end_line": 196,
+          "label": "classify"
+        },
+        {
+          "path": "scripts/e2e/impact.mjs",
+          "line": 198,
+          "end_line": 231,
+          "label": "getPlan"
+        }
+      ]
+    },
+    {
+      "id": "docs",
+      "lane": "ejecucion",
+      "col": 1,
+      "yOffset": -300,
+      "type": "backend",
+      "label": "Sin Docker",
+      "sublabel": "Docs, diagramas o landing",
+      "tag": "o sin cambios",
+      "explanation": "Markdown, las vistas de docs/diagramas y los archivos estáticos de apps/landing no seleccionan ningún recorrido: la landing no forma parte de API ni worker. Sin cambios tampoco se arranca Docker.",
+      "sources": [
+        {
+          "path": "scripts/e2e/impact.mjs",
+          "line": 116,
+          "end_line": 134,
+          "label": "Exclusiones"
+        },
+        {
+          "path": "scripts/e2e/impact.mjs",
+          "line": 218,
+          "end_line": 223,
+          "label": "Sin cambios"
+        }
+      ]
+    },
+    {
+      "id": "seleccion",
+      "lane": "ejecucion",
+      "col": 0,
+      "yOffset": -150,
+      "type": "backend",
+      "label": "Flujos afectados",
+      "sublabel": "templates · kapso-replies",
+      "tag": "+ business-access",
+      "explanation": "Los cambios específicos seleccionan la unión de recorridos afectados; lo compartido o desconocido, todos.",
+      "sources": [
+        {
+          "path": "scripts/e2e/impact.mjs",
+          "line": 3,
+          "end_line": 16,
+          "label": "Flujos y servicios"
+        }
+      ]
+    },
+    {
+      "id": "todos",
+      "lane": "ejecucion",
+      "col": 1,
+      "yOffset": -150,
+      "type": "backend",
+      "label": "Todos los flujos",
+      "sublabel": "Nightly / manual / --all",
+      "explanation": "En CI, nightly y la ejecución manual pasan --all; un PR pasa --base con el SHA base.",
+      "sources": [
+        {
+          "path": ".github/workflows/e2e.yml",
+          "line": 34,
+          "end_line": 43,
+          "label": "Plan"
+        },
+        {
+          "path": ".github/workflows/e2e.yml",
+          "line": 58,
+          "end_line": 68,
+          "label": "Ejecución"
+        }
+      ]
+    },
+    {
+      "id": "stack",
+      "lane": "ejecucion",
+      "col": 0,
+      "yOffset": 0,
+      "type": "cloud",
+      "label": "Un stack Compose",
+      "sublabel": "Unión de servicios + Mongo",
+      "tag": "Proyecto y secretos efímeros",
+      "explanation": "Un único proyecto Compose con nombre aleatorio reúne los servicios de todos los recorridos elegidos. El entorno parte de cero: no hereda credenciales, genera secretos al vuelo y deja vacías las API keys de Kapso y pey. Con business-access activa PAYMENTS_ENABLED=1.",
+      "sources": [
+        {
+          "path": "scripts/e2e/run.mjs",
+          "line": 36,
+          "end_line": 100,
+          "label": "Servicios y entorno"
+        },
+        {
+          "path": "scripts/e2e/run.mjs",
+          "line": 143,
+          "end_line": 162,
+          "label": "Arranque"
+        }
+      ]
+    },
+    {
+      "id": "recorridos",
+      "lane": "ejecucion",
+      "col": 0,
+      "yOffset": 150,
+      "type": "security",
+      "label": "Probar en preview",
+      "sublabel": "API lista + aserciones de usuario",
+      "tag": "Sin envíos a WhatsApp ni pey",
+      "explanation": "Los recorridos elegidos corren sobre el mismo stack y se cronometran por separado del arranque. Con business-access, templates y kapso-replies reutilizan la sesión de chat autorizada. Los datos son sintéticos: no acreditan proveedores de producción.",
+      "sources": [
+        {
+          "path": "scripts/e2e/run.mjs",
+          "line": 163,
+          "end_line": 226,
+          "label": "Bucle de recorridos"
+        },
+        {
+          "path": "testing/e2e/business-access.mjs",
+          "line": 1,
+          "end_line": 139
+        }
+      ]
+    },
+    {
+      "id": "pagos",
+      "lane": "ejecucion",
+      "col": 1,
+      "yOffset": 150,
+      "type": "security",
+      "label": "Pagos simulados",
+      "sublabel": "Tras business-access",
+      "tag": "Webhook pey firmado",
+      "explanation": "Por chat: paciente, Cobrar, cancelar, aprobar una vez, recordatorio y estado. Luego webhook pey con firma inválida (401), válida y repetida (duplicate), aviso ¡Ya cayó!, agenda, historial, asistencia y BAJA firmada del paciente. Después ejecuta payment-store dentro del contenedor worker contra Mongo: aislamiento por empresa, aprobación única, conciliación, evidencia, recordatorios y expiración.",
+      "sources": [
+        {
+          "path": "scripts/e2e/run.mjs",
+          "line": 201,
+          "end_line": 213,
+          "label": "Invocación"
+        },
+        {
+          "path": "testing/e2e/support/payments.mjs",
+          "line": 5,
+          "end_line": 100,
+          "label": "Por chat y webhook"
+        },
+        {
+          "path": "testing/e2e/support/payment-store.mjs",
+          "line": 1,
+          "end_line": 128,
+          "label": "Store en el worker"
+        }
+      ]
+    },
+    {
+      "id": "limpieza",
+      "lane": "ejecucion",
+      "col": 0,
+      "yOffset": 300,
+      "type": "backend",
+      "label": "Limpiar siempre",
+      "sublabel": "Logout + down + volúmenes",
+      "explanation": "El bloque finally cierra la sesión y baja el proyecto con volúmenes e imágenes locales aun si el arranque o una aserción fallan. SIGINT y SIGTERM conservan el código de error y permiten la limpieza.",
+      "sources": [
+        {
+          "path": "scripts/e2e/run.mjs",
+          "line": 227,
+          "end_line": 252,
+          "label": "finally"
+        },
+        {
+          "path": "scripts/e2e/run.mjs",
+          "line": 104,
+          "end_line": 112,
+          "label": "Señales"
+        }
+      ]
+    },
+    {
+      "id": "resultado",
+      "lane": "ejecucion",
+      "col": 0,
+      "yOffset": 430,
+      "type": "security",
+      "label": "Resultado del comando",
+      "sublabel": "Falla si servicios o checks fallan",
+      "sources": [
+        {
+          "path": "scripts/e2e/run.mjs",
+          "line": 27,
+          "end_line": 34,
+          "label": "exitCode"
+        },
+        {
+          "path": "scripts/e2e/run.mjs",
+          "line": 129,
+          "end_line": 134,
+          "label": "Fallo de comando"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "diff",
+      "to": "selector"
+    },
+    {
+      "from": "selector",
+      "to": "docs",
+      "label": "Ningún flujo",
+      "role": "branch"
+    },
+    {
+      "from": "selector",
+      "to": "seleccion",
+      "label": "Hay impacto"
+    },
+    {
+      "from": "todos",
+      "to": "seleccion",
+      "label": "Forzar todos"
+    },
+    {
+      "from": "seleccion",
+      "to": "stack"
+    },
+    {
+      "from": "stack",
+      "to": "recorridos"
+    },
+    {
+      "from": "recorridos",
+      "to": "pagos",
+      "label": "business-access",
+      "role": "branch"
+    },
+    {
+      "from": "pagos",
+      "to": "limpieza"
+    },
+    {
+      "from": "recorridos",
+      "to": "limpieza",
+      "label": "Éxito o error"
+    },
+    {
+      "from": "limpieza",
+      "to": "resultado"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Qué prueba cada recorrido",
+      "items": [
+        "business-access: Entrar firmado → canje único y 429 → /auth/me → Uso y Ayuda en chat → Salir y logout web revocan; después, el flujo de pagos simulado.",
+        "Con business-access, templates y kapso-replies usan comandos WhatsApp firmados → Mongo → worker → textos preview sin red. Sin él, ejercitan el laboratorio HTTP preview sin empresa.",
+        "Verifica 404 de rutas operativas aun con cookie y que un acceso nuevo no habilita comandos anteriores. Describe cobertura; no acredita una ejecución concreta."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Cobertura conservadora",
+      "items": [
+        "Compartido o desconocido → todos; nightly y manual → todos.",
+        "Solo documentación, diagramas, landing estática o sin cambios → ningún E2E; --plan nunca arranca Docker."
+      ]
+    }
+  ]
+}

@@ -15,7 +15,7 @@
 **/secrets
 # La documentación y el runner de pruebas se ejecutan en el host, no en api/worker.
 **/*.md
-docs/archify
+docs/diagramas
 .github
 scripts/e2e
 scripts/cybops

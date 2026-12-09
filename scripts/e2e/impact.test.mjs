@@ -141,14 +141,14 @@ test("solo documentación no requiere Docker; no oculta código mezclado", () =>
   assert.deepEqual(paths("README.md", "new.ts").selected, all);
   assert.deepEqual(
     paths(
-      "docs/archify/mariana.workflow.json",
-      "docs/archify/sistema.html",
-      "docs/archify/sistema.svg",
+      "docs/diagramas/recorrido.workflow.json",
+      "docs/diagramas/sistema.html",
+      "docs/diagramas/sistema.svg",
     ).selected,
     [],
   );
   assert.deepEqual(
-    paths("docs/archify/sistema.html", "docs/archify/nuevo.mjs").selected,
+    paths("docs/diagramas/sistema.html", "docs/diagramas/nuevo.mjs").selected,
     all,
   );
 });

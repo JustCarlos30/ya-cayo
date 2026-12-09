@@ -1,0 +1,345 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Mensajería por WhatsApp · Implementado",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": "docs/diagramas/mensajeria.html",
+    "parentHref": "index.html",
+    "repository": {
+      "url": "https://example.invalid/en-corto.git",
+      "link_mode": "local-only",
+      "revision": "60e034c0a4bb3704c974108119231a28986793a5"
+    }
+  },
+  "participants": [
+    {
+      "id": "operadora",
+      "type": "external",
+      "label": "Operadora",
+      "sublabel": "WhatsApp + grant",
+      "sources": [
+        {
+          "path": "packages/adapters/kapso/src/business-access.ts",
+          "line": 38,
+          "end_line": 129,
+          "label": "decodificar operadora"
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API",
+      "sublabel": "autoriza y clasifica",
+      "sources": [
+        {
+          "path": "apps/api/src/index.ts",
+          "line": 296,
+          "end_line": 349,
+          "label": "POST /webhooks/kapso"
+        },
+        {
+          "path": "apps/api/src/main.ts",
+          "line": 41,
+          "end_line": 50,
+          "label": "BAJA"
+        }
+      ]
+    },
+    {
+      "id": "mongo",
+      "type": "database",
+      "label": "Mongo",
+      "sublabel": "empresa + modo",
+      "href": "datos.html",
+      "sources": [
+        {
+          "path": "packages/adapters/mongo/src/operator-chat.ts",
+          "line": 70,
+          "end_line": 130,
+          "label": "encolar"
+        },
+        {
+          "path": "packages/adapters/mongo/src/test-replies.ts",
+          "line": 20,
+          "end_line": 50,
+          "label": "respuestas"
+        },
+        {
+          "path": "packages/adapters/mongo/src/payments.ts",
+          "line": 109,
+          "end_line": 115,
+          "label": "optOut"
+        }
+      ]
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "Worker",
+      "sublabel": "preview o live",
+      "sources": [
+        {
+          "path": "packages/application/src/operator-chat.ts",
+          "line": 101,
+          "end_line": 203,
+          "label": "procesar comando"
+        },
+        {
+          "path": "apps/worker/src/business-access.ts",
+          "line": 51,
+          "end_line": 87,
+          "label": "texto a operadora"
+        }
+      ]
+    },
+    {
+      "id": "kapso",
+      "type": "cloud",
+      "label": "Kapso",
+      "sublabel": "proveedor externo",
+      "sources": [
+        {
+          "path": "packages/adapters/kapso/src/receiver.ts",
+          "line": 41,
+          "end_line": 53,
+          "label": "firma HMAC"
+        },
+        {
+          "path": "packages/adapters/kapso/src/index.ts",
+          "line": 31,
+          "end_line": 92,
+          "label": "enviar plantilla"
+        }
+      ]
+    },
+    {
+      "id": "chat",
+      "type": "external",
+      "label": "Chat de prueba",
+      "sublabel": "paciente de prueba",
+      "sources": [
+        {
+          "path": "packages/config/src/index.ts",
+          "line": 113,
+          "end_line": 117,
+          "label": "KAPSO_TEST_TO"
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 145,
+      "to": 430,
+      "label": "1 · Despacho del webhook en la API"
+    },
+    {
+      "from": 445,
+      "to": 830,
+      "label": "2 · Worker: preview o live"
+    },
+    {
+      "from": 845,
+      "to": 1090,
+      "label": "3 · Respuesta eventual del paciente"
+    },
+    {
+      "from": 1105,
+      "to": 1350,
+      "label": "4 · Última respuesta por WhatsApp"
+    }
+  ],
+  "messages": [
+    {
+      "id": "solicitar",
+      "from": "operadora",
+      "to": "api",
+      "y": 175,
+      "label": "POST /webhooks/kapso · vía Kapso",
+      "variant": "security",
+      "note": "Cuerpo crudo ≤ 64 KiB; cada decodificador verifica HMAC-SHA256."
+    },
+    {
+      "id": "baja",
+      "from": "api",
+      "to": "mongo",
+      "y": 250,
+      "label": "1 · BAJA de paciente → optOut",
+      "variant": "security",
+      "note": "Primero; solo con pagos. Consentimiento y recordatorios en false; 200 opted_out."
+    },
+    {
+      "id": "encolar",
+      "from": "api",
+      "to": "mongo",
+      "y": 335,
+      "label": "2 · Operadora: operator_chat_commands",
+      "variant": "emphasis",
+      "note": "messageKey único; grant vigente al recibir o null; operation solo con grant."
+    },
+    {
+      "id": "aceptar-cola",
+      "from": "api",
+      "to": "kapso",
+      "y": 415,
+      "label": "200 · queued o duplicate",
+      "variant": "return"
+    },
+    {
+      "id": "reclamar",
+      "from": "worker",
+      "to": "mongo",
+      "y": 475,
+      "label": "Claim y revalidar grant + directorio",
+      "variant": "security"
+    },
+    {
+      "id": "preview",
+      "from": "worker",
+      "to": "mongo",
+      "y": 515,
+      "label": "preview: previewed + texto local",
+      "note": "Solo vista previa; no hay envío a Kapso."
+    },
+    {
+      "id": "enviar",
+      "from": "worker",
+      "to": "kapso",
+      "y": 590,
+      "label": "live: enviar plantilla",
+      "variant": "emphasis",
+      "note": "Un destino configurado; el comando no elige teléfono."
+    },
+    {
+      "id": "resultado",
+      "from": "kapso",
+      "to": "worker",
+      "y": 665,
+      "label": "accepted / failed / unknown",
+      "variant": "return"
+    },
+    {
+      "id": "persistir",
+      "from": "worker",
+      "to": "mongo",
+      "y": 710,
+      "label": "Guardar resultado y revalidar",
+      "note": "Texto de resultado a operadora; plantilla solo al paciente configurado."
+    },
+    {
+      "id": "resultado-operadora",
+      "from": "worker",
+      "to": "operadora",
+      "y": 795,
+      "label": "Texto de resultado vía Kapso · live",
+      "variant": "return",
+      "note": "Preview: texto local sin red."
+    },
+    {
+      "id": "entrega-eventual",
+      "from": "kapso",
+      "to": "chat",
+      "y": 875,
+      "label": "Si se entrega: plantilla",
+      "variant": "dashed",
+      "note": "accepted no acredita entrega ni lectura."
+    },
+    {
+      "id": "responder",
+      "from": "chat",
+      "to": "kapso",
+      "y": 945,
+      "label": "Respuesta eventual del paciente",
+      "variant": "dashed"
+    },
+    {
+      "id": "webhook",
+      "from": "kapso",
+      "to": "api",
+      "y": 990,
+      "label": "3 · No es BAJA ni operadora",
+      "variant": "security",
+      "note": "Receptor del chat de prueba: HMAC y filtro de canal."
+    },
+    {
+      "id": "registrar",
+      "from": "api",
+      "to": "mongo",
+      "y": 1060,
+      "label": "clasificar + insertar o duplicate",
+      "note": "Solo opción, fechas y claves derivadas; no texto libre."
+    },
+    {
+      "id": "consultar",
+      "from": "operadora",
+      "to": "api",
+      "y": 1135,
+      "label": "Última respuesta · Kapso firmado",
+      "variant": "security"
+    },
+    {
+      "id": "encolar-consulta",
+      "from": "api",
+      "to": "mongo",
+      "y": 1180,
+      "label": "Encolar comando con grant fijado"
+    },
+    {
+      "id": "leer",
+      "from": "worker",
+      "to": "mongo",
+      "y": 1225,
+      "label": "Claim + validar + latest(scope)",
+      "variant": "security"
+    },
+    {
+      "id": "mostrar",
+      "from": "worker",
+      "to": "operadora",
+      "y": 1305,
+      "label": "Texto vía Kapso · opción o sin respuestas",
+      "variant": "return",
+      "note": "Revalida grant y directorio antes de divulgar."
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Orden de despacho en POST /webhooks/kapso",
+      "items": [
+        "1 · BAJA de un paciente (52 + 10 dígitos, firma y antigüedad válidas) se atiende antes que nada.",
+        "2 · Mensaje de una operadora del directorio: Entrar va a business_auth_requests; el resto a operator_chat_commands.",
+        "3 · Si no, el receptor del chat de prueba registra la respuesta; sin receptor solo se acepta una firma válida como ignored."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "El grant se fija al recibir",
+      "items": [
+        "El ACK 200 llega tras persistir; no es respuesta de negocio ni ejecución.",
+        "El worker revalida grant y directorio antes de ejecutar y antes de divulgar. Sin grant pide Entrar y repetir, sin ejecución retroactiva.",
+        "Las operaciones de cobro siguen el mismo camino: ver cobro.html."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Dos modos; ninguna promesa de entrega",
+      "items": [
+        "preview genera textos locales sin red. live envía la plantilla aprobada solo al paciente configurado.",
+        "accepted requiere éxito del proveedor e identificador de mensaje; no significa entregado, leído, cita confirmada ni pago.",
+        "failed indica rechazo; unknown, resultado ambiguo. No se reencola automáticamente."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Respuesta observada, sin correlación de negocio",
+      "items": [
+        "Clasifica confirmo, reprogramar u otra; deduplica deliveryKey y messageKey por empresa, modo y scope.",
+        "Última respuesta no la vincula a trabajo, cita ni pago. El paciente responde sin sesión y su respuesta nunca acredita un pago."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,354 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Acceso de empresa · Secuencia implementada",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": "docs/diagramas/acceso.html",
+    "parentHref": "index.html",
+    "repository": {
+      "url": "https://example.invalid/en-corto.git",
+      "link_mode": "local-only",
+      "revision": "60e034c0a4bb3704c974108119231a28986793a5"
+    }
+  },
+  "participants": [
+    {
+      "id": "chat",
+      "type": "external",
+      "label": "WhatsApp",
+      "sublabel": "Vía Kapso · live",
+      "explanation": "Chat de Mariana preautorizada. Kapso entrega el webhook firmado y recibe el envío del enlace al mismo chat.",
+      "sources": [
+        {
+          "path": "packages/adapters/kapso/src/receiver.ts",
+          "line": 41,
+          "end_line": 53,
+          "label": "firma HMAC"
+        },
+        {
+          "path": "packages/adapters/kapso/src/business-access.ts",
+          "line": 147,
+          "end_line": 163,
+          "label": "enviar enlace"
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API",
+      "sublabel": "Firma y sesión",
+      "sources": [
+        {
+          "path": "apps/api/src/index.ts",
+          "line": 189,
+          "end_line": 277,
+          "label": "rutas de acceso"
+        },
+        {
+          "path": "apps/api/src/index.ts",
+          "line": 304,
+          "end_line": 321,
+          "label": "Entrar"
+        },
+        {
+          "path": "apps/api/src/business-access.ts",
+          "line": 61,
+          "end_line": 124,
+          "label": "cookie y canje"
+        }
+      ]
+    },
+    {
+      "id": "mongo",
+      "type": "database",
+      "label": "Mongo",
+      "sublabel": "Empresa + modo",
+      "sources": [
+        {
+          "path": "packages/adapters/mongo/src/business-access.ts",
+          "line": 54,
+          "end_line": 94,
+          "label": "índices"
+        },
+        {
+          "path": "packages/adapters/mongo/src/business-access.ts",
+          "line": 169,
+          "end_line": 234,
+          "label": "canje, sesión, revocar"
+        },
+        {
+          "path": "packages/adapters/mongo/src/business-exchange-limit.ts",
+          "line": 17,
+          "end_line": 32,
+          "label": "cupo"
+        }
+      ]
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "Worker",
+      "sublabel": "Emite y envía",
+      "sources": [
+        {
+          "path": "apps/worker/src/business-access.ts",
+          "line": 89,
+          "end_line": 150,
+          "label": "emitir y enviar"
+        }
+      ]
+    },
+    {
+      "id": "browser",
+      "type": "frontend",
+      "label": "Navegador",
+      "sublabel": "Mariana",
+      "sources": [
+        {
+          "path": "apps/api/src/index.ts",
+          "line": 190,
+          "end_line": 215,
+          "label": "página /acceso"
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 142,
+      "to": 390,
+      "label": "1 · Webhook y persistencia"
+    },
+    {
+      "from": 410,
+      "to": 700,
+      "label": "2 · Reclamo y envío"
+    },
+    {
+      "from": 720,
+      "to": 1090,
+      "label": "3 · Apertura y canje explícito"
+    },
+    {
+      "from": 1110,
+      "to": 1450,
+      "label": "4 · Identidad y vuelta al chat"
+    }
+  ],
+  "messages": [
+    {
+      "id": "webhook",
+      "from": "chat",
+      "to": "api",
+      "y": 175,
+      "label": "POST /webhooks/kapso · Entrar",
+      "variant": "security",
+      "note": "HMAC-SHA256; negocio, remitente y antigüedad válidos"
+    },
+    {
+      "id": "encolar",
+      "from": "api",
+      "to": "mongo",
+      "y": 265,
+      "label": "queueLogin",
+      "note": "Índices únicos: mensaje y operadora/minuto; businessId + modo"
+    },
+    {
+      "id": "persistido",
+      "from": "mongo",
+      "to": "api",
+      "y": 340,
+      "label": "Persistido o duplicado ignorado",
+      "variant": "return"
+    },
+    {
+      "id": "ack",
+      "from": "api",
+      "to": "chat",
+      "y": 375,
+      "label": "200 · sin enlace",
+      "variant": "return"
+    },
+    {
+      "id": "reclamo",
+      "from": "worker",
+      "to": "mongo",
+      "y": 445,
+      "label": "claimLogin · atómico",
+      "variant": "emphasis"
+    },
+    {
+      "id": "trabajo",
+      "from": "mongo",
+      "to": "worker",
+      "y": 480,
+      "label": "Solicitud reclamada",
+      "variant": "return"
+    },
+    {
+      "id": "emitir",
+      "from": "worker",
+      "to": "mongo",
+      "y": 520,
+      "label": "issueLink · hash SHA-256",
+      "variant": "security",
+      "note": "Revalida operadora; token aleatorio; vencimiento 10 min"
+    },
+    {
+      "id": "emitido",
+      "from": "mongo",
+      "to": "worker",
+      "y": 600,
+      "label": "Emisión persistida",
+      "variant": "return"
+    },
+    {
+      "id": "enviar",
+      "from": "worker",
+      "to": "chat",
+      "y": 645,
+      "label": "Enviar enlace al mismo chat",
+      "variant": "dashed",
+      "note": "Solo live; sin reintentar un envío incierto"
+    },
+    {
+      "id": "abrir",
+      "from": "browser",
+      "to": "api",
+      "y": 755,
+      "label": "GET /acceso",
+      "note": "Token en fragmento; GET y vista previa no lo consumen"
+    },
+    {
+      "id": "pagina",
+      "from": "api",
+      "to": "browser",
+      "y": 835,
+      "label": "Página de acceso",
+      "variant": "return"
+    },
+    {
+      "id": "canjear",
+      "from": "browser",
+      "to": "api",
+      "y": 880,
+      "label": "Clic → POST /auth/exchange",
+      "variant": "security",
+      "note": "Mismo origen; token en cuerpo del POST"
+    },
+    {
+      "id": "cuota",
+      "from": "api",
+      "to": "mongo",
+      "y": 945,
+      "label": "Reservar cupo de canje",
+      "variant": "security"
+    },
+    {
+      "id": "hash",
+      "from": "api",
+      "to": "mongo",
+      "y": 980,
+      "label": "Con cupo: canje único",
+      "variant": "security",
+      "note": "Vigente y sin usar → sesión 8 h"
+    },
+    {
+      "id": "cookie",
+      "from": "api",
+      "to": "browser",
+      "y": 1045,
+      "label": "200 + cookie de sesión",
+      "variant": "return",
+      "note": "Revalida operadora; HttpOnly, Secure, SameSite=Strict"
+    },
+    {
+      "id": "me",
+      "from": "browser",
+      "to": "api",
+      "y": 1150,
+      "label": "GET /auth/me + cookie"
+    },
+    {
+      "id": "validar-sesion",
+      "from": "api",
+      "to": "mongo",
+      "y": 1195,
+      "label": "Validar sesión y pertenencia",
+      "note": "Grant activo: mismo operador, empresa y modo"
+    },
+    {
+      "id": "identidad",
+      "from": "api",
+      "to": "browser",
+      "y": 1280,
+      "label": "Identidad · regresar a WhatsApp",
+      "variant": "return"
+    },
+    {
+      "id": "logout",
+      "from": "browser",
+      "to": "api",
+      "y": 1320,
+      "label": "POST /auth/logout · mismo origen",
+      "variant": "security"
+    },
+    {
+      "id": "revocar",
+      "from": "api",
+      "to": "mongo",
+      "y": 1365,
+      "label": "Revocar hash de sesión",
+      "variant": "security"
+    },
+    {
+      "id": "borrar",
+      "from": "api",
+      "to": "browser",
+      "y": 1410,
+      "label": "200 · cookie Max-Age=0",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Idempotencia y persistencia",
+      "items": [
+        "Solicitud e índices únicos aislados por businessId + modo.",
+        "El mensaje del proveedor se persiste como hash.",
+        "El worker reclama una solicitud; guarda el hash antes del envío."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Canje y límite de acceso",
+      "items": [
+        "Cuota atómica por par TCP y empresa, antes de consumir el enlace. Al agotarse: 429, Retry-After y ningún canje. Si falla la reserva: 503 sin cookie.",
+        "Enlace: 10 min; un enlace consumido o vencido no abre sesión.",
+        "Sesión: 8 h; se guardan hashes, no tokens en claro."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "El navegador solo autentica",
+      "items": [
+        "/acceso y /auth/me, /auth/exchange, /auth/logout: sin métricas ni botones operativos.",
+        "En empresa: GET /empresa/uso, /templates, /template-tests y /test-chat/replies/latest devuelven 404 incluso con cookie; tampoco hay POST operativo.",
+        "Regresa al chat: Uso, Recordatorio, Confirmación, Última respuesta, Ayuda o Salir, y operaciones de cobro si están configuradas. Logout web y Salir revocan acceso."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "El grant no autoriza retroactivamente",
+      "items": [
+        "API encola comandos firmados en operator_chat_commands con messageKey único y el grant existente al enviarlos.",
+        "Worker revalida grant y directorio antes de ejecutar/divulgar. Sin grant pide Entrar y repetir; nunca ejecuta el pendiente tras el canje.",
+        "El paciente responde por webhook sin sesión; no obtiene permisos operativos y su respuesta nunca acredita un pago."
+      ]
+    }
+  ]
+}

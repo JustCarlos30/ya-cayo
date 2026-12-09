@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>En Corto · Diagramas</title>
+  <style>
+    :root{color-scheme:light dark;--bg:#f1f6f3;--paper:#fff;--fg:#15352e;--muted:#49675d;--line:#b8cdc2;--link:#005843}
+    @media(prefers-color-scheme:dark){:root{--bg:#101d1a;--paper:#172a24;--fg:#e6f3ec;--muted:#adc8b9;--line:#395249;--link:#89ebbc}}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.6 system-ui,sans-serif}main{max-width:65rem;margin:auto;padding:clamp(1.3rem,5vw,4rem)}h1{font-size:clamp(2.2rem,6vw,4rem);line-height:1.05;margin:.3em 0}h2{margin:2rem 0 .6rem}p{max-width:66ch;color:var(--muted)}.eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;font-weight:700}ol{padding-left:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.65rem}li{background:var(--paper);padding:1rem 1.2rem;border:1px solid var(--line);border-radius:.5rem}li p{margin:.35rem 0 0}a{color:var(--link);font-weight:650;text-underline-offset:.16em}a:focus-visible{outline:3px solid currentColor;outline-offset:.15em}footer{margin-top:2rem;color:var(--muted);font-size:.9rem}
+  </style>
+</head>
+<body><main>
+  <header><span class="eyebrow">En Corto · Diagramas</span>
+    <h1>Del WhatsApp de Mariana al backend</h1>
+    <p>WhatsApp opera; la web solo autentica. Cada vista es interactiva, funciona sin conexión y cita el código que la respalda.</p>
+  </header>
+  <section aria-labelledby="producto"><h2 id="producto">Producto</h2><ol>
+    <li><a href="recorrido.html">Recorrido de Mariana</a><p>Entrar, operar por chat, cobrar y recibir «¡Ya cayó!».</p></li>
+    <li><a href="cobro.html">Flujo de cobro</a><p>Propuesta, aprobación, push CoDi, conciliación, aviso y CEP.</p></li>
+    <li><a href="cobro-estados.html">Estados del cobro</a><p>De draft a verified, expired o unknown, y qué los dispara.</p></li>
+  </ol></section>
+  <section aria-labelledby="sistema"><h2 id="sistema">Sistema</h2><ol>
+    <li><a href="sistema.html">Mapa del sistema</a><p>API, worker, Mongo y proveedores.</p></li>
+    <li><a href="paquetes.html">Paquetes</a><p>Capas y dependencias del monorepo.</p></li>
+    <li><a href="acceso.html">Acceso</a><p>Enlace de un uso, sesión y grant.</p></li>
+    <li><a href="mensajeria.html">Mensajería</a><p>Webhook firmado, cola y respuesta del worker.</p></li>
+    <li><a href="datos.html">Datos</a><p>Colecciones, índices y aislamiento por empresa.</p></li>
+  </ol></section>
+  <section aria-labelledby="operacion"><h2 id="operacion">Operación</h2><ol>
+    <li><a href="gcp.html">GCP</a><p>Cloud Run, Worker Pool, NAT, Atlas y secretos.</p></li>
+    <li><a href="ci.html">CI</a><p>Qué corre en cada PR.</p></li>
+    <li><a href="e2e.html">E2E por impacto</a><p>Qué recorrido elige el diff.</p></li>
+  </ol></section>
+  <footer>Fuentes editables y cómo regenerarlas en <a href="README.md">la guía de diagramas</a>.</footer>
+</main></body></html>
