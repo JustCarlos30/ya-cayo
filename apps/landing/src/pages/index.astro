@@ -8,7 +8,9 @@ import Close from "../components/sections/Close.astro";
 import Codi from "../components/sections/Codi.astro";
 import Connect from "../components/sections/Connect.astro";
 import Hero from "../components/sections/Hero.astro";
+import Next from "../components/sections/Next.astro";
 import Prompts from "../components/sections/Prompts.astro";
+import Proof from "../components/sections/Proof.astro";
 import Reschedule from "../components/sections/Reschedule.astro";
 import Verified from "../components/sections/Verified.astro";
 import Base from "../layouts/Base.astro";
@@ -20,13 +22,22 @@ import Base from "../layouts/Base.astro";
   <ChatTemplates />
   <Header />
   <main id="contenido">
+    <!-- Producto primero: el hero es la simulación → nada sale sin tu sí → verificación → prueba. -->
     <Hero />
+    <!-- Un día de consulta: las secciones son las horas de su agenda. -->
+    <div class="day">
+      <header class="day-head">
+        <div class="wrap"><h2>Un día de consulta, hora por hora.</h2></div>
+      </header>
+      <Connect />
+      <Agenda />
+      <Verified />
+      <Reschedule />
+      <Codi />
+    </div>
+    <Proof />
     <Prompts />
-    <Connect />
-    <Codi />
-    <Agenda />
-    <Verified />
-    <Reschedule />
+    <Next />
     <Close />
   </main>
   <Footer />

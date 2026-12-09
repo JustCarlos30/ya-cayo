@@ -1,0 +1,19 @@
+---
+import { repoUrl } from "../../site";
+
+// Lo que todavía no está construido, dicho como tal.
+const next = [
+  "La factura (CFDI) de cada cobro confirmado",
+  "Conectar tu sistema: ERP o punto de venta",
+  "El mismo asistente para clases, gimnasios y talleres",
+];
+---
+<section class="next" aria-labelledby="h-next">
+  <div class="wrap">
+    <h2 id="h-next">Lo que todavía no hace.</h2>
+    <p class="lede">Está pensado, no construido. Lo demás ya funciona y lo puedes <a href={`${repoUrl}/blob/main/docs/prueba-plantillas.md`} target="_blank" rel="noopener">probar con un teléfono real</a>.</p>
+    <ul>
+      {next.map((t) => <li class="chip"><i></i>{t}</li>)}
+    </ul>
+  </div>
+</section>
