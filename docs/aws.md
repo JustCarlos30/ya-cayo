@@ -22,7 +22,9 @@ Infraestructura mínima para correr la API y el worker en AWS con Atlas M0. Todo
   - Salida: API y worker solo abren TCP 443 (Kapso, pey, LLM, ECR, Secrets Manager, logs) y 27017 (Atlas).
 - **Sin VPC propia ni NAT.** Se usa la VPC por defecto; las tareas tienen IP pública para salir, pero ningún puerto de entrada.
 - **Atlas abierto a internet (`0.0.0.0/0`).** Sin IP fija de salida no hay lista útil. La protección es un usuario por servicio con permisos mínimos, contraseñas de al menos 32 caracteres y TLS. Si más adelante hace falta IP fija: NAT Gateway + Elastic IP (unos 35 USD/mes).
-- **HTTPS obligatorio.** La app rechaza un `BUSINESS_PUBLIC_ORIGIN` sin HTTPS en modo live, y Kapso/pey envían webhooks a esa URL. Por eso foundation pide un dominio en una zona de Route 53; HTTP solo redirige.
+- **HTTPS obligatorio, con o sin dominio.** La app rechaza un `BUSINESS_PUBLIC_ORIGIN` sin HTTPS en modo live, y Kapso/pey envían webhooks a esa URL.
+  - **Sin dominio (por defecto):** CloudFront da la URL HTTPS (`https://dxxxx.cloudfront.net`) sin caché. El ALB solo acepta HTTP desde las IPs de origen de CloudFront y cada regla exige una cabecera secreta que solo CloudFront envía; lo demás recibe 404. Una CloudFront Function escribe la IP real del visitante en `x-viewer-ip` y el WAF cuenta los límites por esa IP. Límites conocidos: el tramo CloudFront → ALB va por HTTP dentro de la red de AWS, y la regla de reputación de IP del WAF solo ve IPs de CloudFront.
+  - **Con dominio:** `domain_name` + `hosted_zone_id` en foundation. El ALB sirve HTTPS con certificado ACM y CloudFront no se crea. Route 53 no vende dominios en esta cuenta (su API vive en us-east-1): se compran en otro registrador y se delegan a una zona de Route 53.
 - **Sin alarmas ni presupuesto.** El monitoreo de `/health` queda del lado del operador. Solo hay logs de contenedores y el chequeo de salud del ALB, que decide a qué tarea enrutar.
 - **Secretos.** Terraform crea los contenedores; los valores se cargan con la consola o `aws secretsmanager put-secret-value`. Cada servicio lee solo los suyos: la API verifica firmas (Kapso, pey) y el worker crea cobros, envía mensajes y llama al modelo. ECS lee los valores al arrancar cada tarea: tras cambiar uno, incrementa `secrets_revision` en runtime y aplica.
 
@@ -86,13 +88,15 @@ tf=.tools/bin/terraform
 # Una vez, como administrador con MFA: estado, OIDC y roles.
 $tf -chdir=infra/aws/bootstrap init && $tf -chdir=infra/aws/bootstrap apply
 
-export AWS_PROFILE=encorto-infra && bash scripts/aws/assert-temporary-credentials.sh
+# Terraform no sabe asumir un rol desde una sesión de `aws login`;
+# scripts/aws/as.sh deja que la CLI resuelva el perfil y le pasa las
+# credenciales temporales: scripts/aws/as.sh encorto-infra <comando>.
 
 for stack in foundation atlas runtime; do
-  $tf -chdir=infra/aws/$stack init -backend-config=backend.tfbackend
+  scripts/aws/as.sh encorto-infra $tf -chdir=infra/aws/$stack init -backend-config=backend.tfbackend
 done
 
-$tf -chdir=infra/aws/foundation apply          # espera a que ACM valide el certificado
+scripts/aws/as.sh encorto-infra $tf -chdir=infra/aws/foundation apply   # con dominio, espera a ACM
 # Con AWS_PROFILE=encorto-secrets: carga los secretos de Kapso, pey y LLM.
 export TF_VAR_mongo_passwords='{"api":"…","worker":"…"}'
 $tf -chdir=infra/aws/atlas apply
