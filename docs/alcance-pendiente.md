@@ -13,7 +13,7 @@ con dinero real. La guía ejecutable está en [flujos WhatsApp](flujos-whatsapp.
 | «¡Ya cayó!» | Aviso persistido atómicamente; claim único y autorización antes del envío. | Entrega real Kapso; inciertos no se reenvían. |
 | Agenda y memoria | Citas, contador verificado, historial y asistencia separada. | Aceptación del recorrido por operadora. |
 | Recordatorios | Fecha con zona, plantilla a destinatario dinámico, relectura de pago/consentimiento y baja. | Plantilla aprobada y entrega real. |
-| Texto/voz/imagen | Intérprete OpenAI opcional, descarga acotada y verificada, solo propuestas. | Modelos elegidos y muestras autorizadas. |
+| Texto/voz/imagen | Intérprete opcional con Claude; audio por la transcripción de Kapso, imágenes con descarga acotada y verificada; solo propuestas. | Modelos elegidos y muestras autorizadas. |
 | CEP | XML por WhatsApp, cruce con pago conciliado, sello Banxico, huellas y cadena única. | CEP positivo de perfil admitido. |
 | Infra | Terraform, secretos separados PEY/LLM, roles Mongo de ocho colecciones y configuración runtime. | Credenciales, apply, red, alertas y recuperación. |
 | E2E | Stack aislado, Mongo real y proveedores sintéticos; incluye cobro/conciliación y casos concurrentes. | Ensayo real autorizado con Kapso/PEY. |
