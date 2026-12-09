@@ -1,20 +1,37 @@
 ---
-import TryButton from "../TryButton.astro";
+// Hero: una conversación a tamaño de página. El titular promete «con un mensaje»
+// y el mensaje está ahí, escrito: se envía con Enter y En Corto contesta debajo.
+// Si nadie lo toca, se reproduce solo (scripts/sim.js).
+import { whatsappHref } from "../../site";
+
+const ORDER = "Revisa mi agenda y manda el cobro a mis pacientes de hoy";
 ---
-<section class="hero" id="inicio" aria-labelledby="h1">
-  <div class="wrap">
-    <div class="hero-mark" aria-hidden="true"><svg><use href="#i-mark"/></svg></div>
-    <h1 id="h1"><span class="h1-l1">En Corto, tu asistente</span><span class="h1-l2">que <span class="sr">cobra tu agenda con CoDi, verifica cada pago, recuerda citas y reagenda.</span><span class="rot" id="rot" aria-hidden="true"><span>cobra tu agenda</span><svg><use href="#i-cal"/></svg></span></span></h1>
-    <p class="lede">Cobros <b>CoDi</b> a toda tu agenda, desde <b>WhatsApp</b>.</p>
-    <div class="ctas">
-      <TryButton />
+<section class="hero hx" id="inicio" aria-labelledby="h1">
+  <div class="wrap hx-conv sim" data-sim data-order={ORDER}>
+    <h1 id="h1">Cobra todas tus citas de hoy con un mensaje.</h1>
+    <p class="lede">En Corto le manda a cada paciente su cobro <b>CoDi</b> y solo te cuenta lo que confirma el banco.</p>
+
+    <div class="hx-chat" id="pruebalo">
+      <div class="hx-head"><span class="av" aria-hidden="true"><svg><use href="#i-mark"/></svg></span><div><b>En Corto</b><small class="hx-status">en línea</small></div></div>
+    <form class="hx-say sim-form">
+      <label><span class="sr">Tu mensaje para En Corto</span><textarea name="m" rows="2" maxlength="200" enterkeyhint="send" autocomplete="off" spellcheck="false">{ORDER}</textarea></label>
+      <span class="hx-hint" aria-hidden="true">Enter para enviar</span>
+      <span class="hx-meta" aria-hidden="true"><span class="hx-time"></span><svg><use href="#i-tk"/></svg></span>
+      <button class="hx-send" type="submit" aria-label="Enviar"><svg aria-hidden="true"><use href="#i-send"/></svg></button>
+    </form>
+
+    <div class="hx-reply">
+      <div class="thread" aria-live="polite"></div>
+      <form class="compose sim-form hx-more" hidden>
+        <label class="field"><span class="sr">Otro mensaje para En Corto</span><input type="text" name="m" autocomplete="off" enterkeyhint="send" maxlength="200" placeholder="Escríbele algo más" /></label>
+        <button class="mic" type="submit" aria-label="Enviar"><svg aria-hidden="true"><use href="#i-send"/></svg></button>
+      </form>
     </div>
-    <ul class="proof" aria-label="Lo que lo hace distinto">
-      <li><svg aria-hidden="true"><use href="#i-cal"/></svg>Trae tu agenda</li>
-      <li><svg aria-hidden="true"><use href="#i-peso"/></svg>Cobra con CoDi</li>
-      <li><svg aria-hidden="true"><use href="#i-ok"/></svg>Confirma con el banco</li>
-      <li><svg aria-hidden="true"><use href="#i-bell"/></svg>Recuerda lo pendiente</li>
-    </ul>
-    <a class="more" href="#que-hace">Mira lo que hace <svg aria-hidden="true"><use href="#i-down"/></svg></a>
+    </div>
+
+    <p class="hx-foot">
+      <span>Datos de ejemplo. El asistente real trabaja en tu WhatsApp y cobra con CoDi a través de pey.</span>
+      {whatsappHref && <a class="hx-link" href={whatsappHref} target="_blank" rel="noopener">Escríbele por WhatsApp</a>}
+    </p>
   </div>
 </section>

@@ -7,8 +7,8 @@ interface Props {
 const { asks, reverse = false } = Astro.props;
 ---
 <div class:list={["lane", { rev: reverse }]}>
-  {asks.map((t) => <span class="chip"><i></i>{t}</span>)}
+  {asks.map((t) => <button type="button" class="chip" data-ask={t}><i></i>{t}</button>)}
   <span aria-hidden="true" style="display:contents">
-    {asks.map((t) => <span class="chip"><i></i>{t}</span>)}
+    {asks.map((t) => <button type="button" class="chip" data-ask={t} tabindex="-1"><i></i>{t}</button>)}
   </span>
 </div>
