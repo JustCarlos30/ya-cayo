@@ -10,7 +10,7 @@
     "repository": {
       "url": "https://example.invalid/en-corto.git",
       "link_mode": "local-only",
-      "revision": "60e034c0a4bb3704c974108119231a28986793a5"
+      "revision": "6e4522f50f62cd228c5141e9de50d6d5e9e695a8"
     }
   },
   "participants": [
@@ -22,15 +22,15 @@
       "explanation": "Chat de Mariana preautorizada. Kapso entrega el webhook firmado y recibe el envío del enlace al mismo chat.",
       "sources": [
         {
-          "path": "packages/adapters/kapso/src/receiver.ts",
-          "line": 41,
-          "end_line": 53,
+          "path": "packages/adapters/kapso/src/signature.ts",
+          "line": 5,
+          "end_line": 17,
           "label": "firma HMAC"
         },
         {
-          "path": "packages/adapters/kapso/src/business-access.ts",
-          "line": 147,
-          "end_line": 163,
+          "path": "packages/adapters/kapso/src/text-sender.ts",
+          "line": 5,
+          "end_line": 21,
           "label": "enviar enlace"
         }
       ]
@@ -43,14 +43,14 @@
       "sources": [
         {
           "path": "apps/api/src/index.ts",
-          "line": 189,
-          "end_line": 277,
+          "line": 35,
+          "end_line": 45,
           "label": "rutas de acceso"
         },
         {
-          "path": "apps/api/src/index.ts",
-          "line": 304,
-          "end_line": 321,
+          "path": "apps/api/src/http/routes/kapso-webhook.ts",
+          "line": 18,
+          "end_line": 39,
           "label": "Entrar"
         },
         {
@@ -68,19 +68,19 @@
       "sublabel": "Empresa + modo",
       "sources": [
         {
-          "path": "packages/adapters/mongo/src/business-access.ts",
-          "line": 54,
-          "end_line": 94,
+          "path": "packages/adapters/mongo/src/business-access/indexes.ts",
+          "line": 8,
+          "end_line": 48,
           "label": "índices"
         },
         {
-          "path": "packages/adapters/mongo/src/business-access.ts",
-          "line": 169,
-          "end_line": 234,
+          "path": "packages/adapters/mongo/src/business-access/session.ts",
+          "line": 22,
+          "end_line": 87,
           "label": "canje, sesión, revocar"
         },
         {
-          "path": "packages/adapters/mongo/src/business-exchange-limit.ts",
+          "path": "packages/adapters/mongo/src/business-access/exchange-limit.ts",
           "line": 17,
           "end_line": 32,
           "label": "cupo"
@@ -95,8 +95,8 @@
       "sources": [
         {
           "path": "apps/worker/src/business-access.ts",
-          "line": 89,
-          "end_line": 150,
+          "line": 51,
+          "end_line": 112,
           "label": "emitir y enviar"
         }
       ]
@@ -108,9 +108,9 @@
       "sublabel": "Mariana",
       "sources": [
         {
-          "path": "apps/api/src/index.ts",
-          "line": 190,
-          "end_line": 215,
+          "path": "apps/api/src/http/routes/access-page.ts",
+          "line": 12,
+          "end_line": 37,
           "label": "página /acceso"
         }
       ]

@@ -10,7 +10,7 @@
     "repository": {
       "url": "https://example.invalid/en-corto.git",
       "link_mode": "local-only",
-      "revision": "60e034c0a4bb3704c974108119231a28986793a5"
+      "revision": "6e4522f50f62cd228c5141e9de50d6d5e9e695a8"
     },
     "legend": {
       "entries": {
@@ -49,8 +49,8 @@
       "sources": [
         {
           "path": "apps/api/package.json",
-          "line": 16,
-          "end_line": 22,
+          "line": 18,
+          "end_line": 24,
           "label": "dependencies"
         }
       ],
@@ -124,8 +124,8 @@
         },
         {
           "path": "packages/application/src/index.ts",
-          "line": 1,
-          "end_line": 28
+          "line": 16,
+          "end_line": 43
         }
       ],
       "pos": [

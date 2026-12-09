@@ -1,0 +1,552 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "En Corto · Despliegue AWS definido en Terraform (infra/aws)",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": "docs/diagramas/aws.html",
+    "parentHref": "index.html",
+    "repository": {
+      "url": "https://example.invalid/en-corto.git",
+      "link_mode": "local-only",
+      "revision": "6e4522f50f62cd228c5141e9de50d6d5e9e695a8"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "navegador",
+      "type": "external",
+      "label": "Navegador",
+      "sublabel": "/acceso y /conectar",
+      "explanation": "La operadora abre el enlace de un uso en el dominio HTTPS de Route 53. /conectar solo funciona con su sesión (ADR 0015).",
+      "sources": [
+        {
+          "path": "infra/aws/foundation/dns.tf",
+          "line": 24,
+          "end_line": 33,
+          "label": "Alias del dominio"
+        }
+      ],
+      "pos": [
+        400,
+        40
+      ],
+      "size": [
+        170,
+        60
+      ]
+    },
+    {
+      "id": "kapso",
+      "type": "external",
+      "label": "Kapso · WhatsApp",
+      "sublabel": "Webhook y API",
+      "explanation": "Entra a la API con webhook firmado; el worker la llama para enviar texto o plantillas y descargar media. La API solo lee kapso-webhook-secret y el worker solo kapso-api-key.",
+      "sources": [
+        {
+          "path": "infra/aws/foundation/secrets.tf",
+          "line": 1,
+          "end_line": 23,
+          "label": "Secretos por servicio"
+        }
+      ],
+      "pos": [
+        640,
+        40
+      ],
+      "size": [
+        180,
+        60
+      ]
+    },
+    {
+      "id": "pey",
+      "type": "external",
+      "label": "pey · CoDi",
+      "sublabel": "Si hay payments",
+      "explanation": "Opcional: solo con var.payments se fijan PAYMENTS_ENABLED, el secreto de webhook en la API y la API key de pey en el worker.",
+      "sources": [
+        {
+          "path": "infra/aws/runtime/environment.tf",
+          "line": 1,
+          "end_line": 6,
+          "label": "payments_env"
+        }
+      ],
+      "pos": [
+        830,
+        40
+      ],
+      "size": [
+        160,
+        60
+      ]
+    },
+    {
+      "id": "waf",
+      "type": "security",
+      "label": "WAF",
+      "sublabel": "Reputación, forma y tasa",
+      "explanation": "Bloquea IPs con mala reputación y entradas maliciosas, exige la forma firmada de los webhooks y limita inundaciones de acceso y webhooks. /conectar y /oauth/* caen en el límite de acceso.",
+      "sources": [
+        {
+          "path": "infra/aws/foundation/waf.tf",
+          "line": 1,
+          "end_line": 28,
+          "label": "Reglas y límites"
+        }
+      ],
+      "pos": [
+        400,
+        150
+      ],
+      "size": [
+        200,
+        60
+      ]
+    },
+    {
+      "id": "alb",
+      "type": "security",
+      "label": "ALB · HTTPS",
+      "sublabel": "Lista de rutas públicas",
+      "explanation": "Única entrada pública, solo 443 con TLS 1.3. Reenvía a la API únicamente las rutas listadas (acceso, auth, OAuth y webhooks); lo demás recibe 404 sin llegar a la app.",
+      "sources": [
+        {
+          "path": "infra/aws/foundation/load-balancer.tf",
+          "line": 30,
+          "end_line": 40,
+          "label": "public_paths"
+        },
+        {
+          "path": "infra/aws/foundation/network.tf",
+          "line": 24,
+          "end_line": 31,
+          "label": "Solo 443"
+        }
+      ],
+      "pos": [
+        400,
+        250
+      ],
+      "size": [
+        200,
+        60
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "ECS Fargate · api",
+      "sublabel": "Solo recibe del ALB",
+      "explanation": "Verifica firmas, canjea el enlace y encola comandos. No envía mensajes ni crea cobros. En OAuth solo tiene la llave pública: cifra el refresh token, nunca lo descifra.",
+      "sources": [
+        {
+          "path": "infra/aws/runtime/services.tf",
+          "line": 1,
+          "end_line": 25,
+          "label": "Servicio api"
+        },
+        {
+          "path": "infra/aws/runtime/environment.tf",
+          "line": 40,
+          "end_line": 46,
+          "label": "api_secrets"
+        }
+      ],
+      "pos": [
+        380,
+        370
+      ],
+      "size": [
+        220,
+        70
+      ]
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "ECS Fargate · worker",
+      "sublabel": "Sin entrada",
+      "explanation": "Reclama trabajo de Mongo y produce los efectos externos: Kapso, pey, el modelo, Banxico y Google Calendar (solo lectura). Es el único con la llave privada que descifra tokens OAuth.",
+      "sources": [
+        {
+          "path": "infra/aws/runtime/services.tf",
+          "line": 29,
+          "end_line": 48,
+          "label": "Servicio worker"
+        },
+        {
+          "path": "infra/aws/runtime/environment.tf",
+          "line": 47,
+          "end_line": 55,
+          "label": "worker_secrets"
+        }
+      ],
+      "pos": [
+        380,
+        560
+      ],
+      "size": [
+        220,
+        70
+      ]
+    },
+    {
+      "id": "secretos",
+      "type": "security",
+      "label": "Secrets Manager",
+      "sublabel": "Un rol de ejecución por servicio",
+      "explanation": "Solo contenedores; los valores se cargan fuera de Terraform. Cada rol de ejecución lee solo sus secretos y API y worker no comparten ninguno. La app no llama a AWS: ECS inyecta los valores como variables.",
+      "sources": [
+        {
+          "path": "infra/aws/foundation/secrets.tf",
+          "line": 1,
+          "end_line": 32,
+          "label": "Contenedores y acceso"
+        },
+        {
+          "path": "infra/aws/foundation/iam.tf",
+          "line": 1,
+          "end_line": 41,
+          "label": "Rol de ejecución"
+        }
+      ],
+      "pos": [
+        60,
+        450
+      ],
+      "size": [
+        220,
+        70
+      ]
+    },
+    {
+      "id": "registry",
+      "type": "cloud",
+      "label": "ECR",
+      "sublabel": "Etiquetas inmutables",
+      "explanation": "Un repositorio por servicio. Las tareas usan imágenes fijadas por digest del repositorio de su servicio.",
+      "sources": [
+        {
+          "path": "infra/aws/foundation/registry.tf",
+          "line": 1,
+          "end_line": 23,
+          "label": "Repositorios"
+        },
+        {
+          "path": "infra/aws/runtime/containers.tf",
+          "line": 58,
+          "end_line": 63,
+          "label": "Imagen del repositorio propio"
+        }
+      ],
+      "pos": [
+        60,
+        580
+      ],
+      "size": [
+        220,
+        60
+      ]
+    },
+    {
+      "id": "logs",
+      "type": "cloud",
+      "label": "ECS + CloudWatch Logs",
+      "sublabel": "14 días",
+      "explanation": "Clúster ECS y un grupo de logs por servicio.",
+      "sources": [
+        {
+          "path": "infra/aws/foundation/cluster.tf",
+          "line": 1,
+          "end_line": 10,
+          "label": "Clúster y logs"
+        }
+      ],
+      "pos": [
+        60,
+        340
+      ],
+      "size": [
+        220,
+        60
+      ]
+    },
+    {
+      "id": "estado",
+      "type": "cloud",
+      "label": "S3 · estado Terraform",
+      "sublabel": "bootstrap",
+      "explanation": "Bucket versionado, cifrado y sin acceso público, con bloqueo por use_lockfile. Lo crea bootstrap junto con el OIDC de GitHub.",
+      "sources": [
+        {
+          "path": "infra/aws/bootstrap/main.tf",
+          "line": 22,
+          "end_line": 51,
+          "label": "Bucket de estado"
+        }
+      ],
+      "pos": [
+        60,
+        700
+      ],
+      "size": [
+        220,
+        60
+      ]
+    },
+    {
+      "id": "atlas",
+      "type": "database",
+      "label": "MongoDB Atlas M0",
+      "sublabel": "Usuario y rol por servicio",
+      "explanation": "Clúster respaldado en AWS. API y worker tienen usuario y rol propios con permisos por colección, incluidas las del asistente y OAuth. Sin IP fija: la protección son credenciales y TLS.",
+      "sources": [
+        {
+          "path": "infra/aws/atlas/cluster.tf",
+          "line": 1,
+          "end_line": 24,
+          "label": "Clúster y acceso"
+        },
+        {
+          "path": "infra/aws/atlas/users.tf",
+          "line": 1,
+          "end_line": 18,
+          "label": "Permisos por colección"
+        }
+      ],
+      "pos": [
+        970,
+        430
+      ],
+      "size": [
+        180,
+        70
+      ]
+    },
+    {
+      "id": "openai",
+      "type": "external",
+      "label": "Modelo (LLM)",
+      "sublabel": "Si hay llm",
+      "explanation": "Solo el worker lo llama, con llm-api-key, y solo con var.llm.",
+      "sources": [
+        {
+          "path": "infra/aws/runtime/environment.tf",
+          "line": 47,
+          "end_line": 55,
+          "label": "LLM_API_KEY"
+        }
+      ],
+      "pos": [
+        970,
+        560
+      ],
+      "size": [
+        180,
+        60
+      ]
+    },
+    {
+      "id": "google",
+      "type": "external",
+      "label": "Google Calendar",
+      "sublabel": "Si hay oauth · solo lectura",
+      "explanation": "Con var.oauth: la API cambia el código por tokens y el worker refresca y consulta el calendario. El client secret va en un contenedor por servicio.",
+      "sources": [
+        {
+          "path": "infra/aws/runtime/environment.tf",
+          "line": 7,
+          "end_line": 11,
+          "label": "oauth_env"
+        }
+      ],
+      "pos": [
+        970,
+        300
+      ],
+      "size": [
+        180,
+        60
+      ]
+    },
+    {
+      "id": "banxico",
+      "type": "external",
+      "label": "Banxico CEP",
+      "sublabel": "HTTPS 443",
+      "explanation": "El worker valida el XML CEP adjunto contra Banxico.",
+      "sources": [
+        {
+          "path": "infra/aws/foundation/network.tf",
+          "line": 61,
+          "end_line": 78,
+          "label": "Salida 443 y 27017"
+        }
+      ],
+      "pos": [
+        970,
+        680
+      ],
+      "size": [
+        180,
+        60
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Cuenta AWS",
+      "wraps": [
+        "waf",
+        "alb",
+        "api",
+        "worker",
+        "secretos",
+        "registry",
+        "logs",
+        "estado"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "VPC por defecto · salida solo 443 y 27017",
+      "wraps": [
+        "api",
+        "worker"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "MongoDB Atlas",
+      "wraps": [
+        "atlas"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "navegador",
+      "to": "waf",
+      "label": "HTTPS",
+      "variant": "emphasis"
+    },
+    {
+      "from": "kapso",
+      "to": "waf",
+      "label": "Webhook firmado",
+      "variant": "security"
+    },
+    {
+      "from": "pey",
+      "to": "waf",
+      "label": "Webhook firmado",
+      "variant": "security"
+    },
+    {
+      "from": "waf",
+      "to": "alb",
+      "label": "Permitido"
+    },
+    {
+      "from": "alb",
+      "to": "api",
+      "label": "Rutas públicas · 3000",
+      "variant": "emphasis"
+    },
+    {
+      "from": "api",
+      "to": "atlas",
+      "label": "Usuario api · TLS"
+    },
+    {
+      "from": "worker",
+      "to": "atlas",
+      "label": "Usuario worker · TLS"
+    },
+    {
+      "from": "worker",
+      "to": "kapso",
+      "label": "Enviar y medios"
+    },
+    {
+      "from": "worker",
+      "to": "pey",
+      "label": "Push y consulta"
+    },
+    {
+      "from": "worker",
+      "to": "openai",
+      "label": "Planes y propuestas"
+    },
+    {
+      "from": "worker",
+      "to": "banxico",
+      "label": "CEP"
+    },
+    {
+      "from": "worker",
+      "to": "google",
+      "label": "Refresco y eventos"
+    },
+    {
+      "from": "api",
+      "to": "google",
+      "label": "Cambio de código"
+    },
+    {
+      "from": "secretos",
+      "to": "api",
+      "label": "Sus secretos",
+      "variant": "security"
+    },
+    {
+      "from": "secretos",
+      "to": "worker",
+      "label": "Sus secretos",
+      "variant": "security"
+    },
+    {
+      "from": "registry",
+      "to": "worker",
+      "label": "Imagen por digest"
+    },
+    {
+      "from": "api",
+      "to": "logs",
+      "label": "Logs"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Cómo leer el despliegue",
+      "items": [
+        "Entrada: solo el ALB es público, detrás del WAF y solo por HTTPS. Reenvía a la API una lista cerrada de rutas.",
+        "Salida: API y worker salen solo por 443 y 27017. Kapso, pey, el modelo, Banxico y el refresco de Google los llama el worker."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Cuatro capas en orden",
+      "items": [
+        "bootstrap: estado en S3 y OIDC de GitHub. foundation: ECR, secretos, roles de ejecución, ECS, logs, ALB, WAF y DNS.",
+        "atlas: clúster M0, roles y usuarios por servicio, URIs en sus secretos. runtime: tareas y servicios ECS fijados por digest."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Estado real",
+      "items": [
+        "Definido y validado con terraform validate y test en CI; este diagrama no acredita que el entorno esté aplicado.",
+        "pey, el modelo y Google dependen de var.payments, var.llm y var.oauth; sin ellos no se montan sus secretos."
+      ]
+    }
+  ]
+}

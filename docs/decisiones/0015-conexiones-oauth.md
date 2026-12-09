@@ -1,7 +1,7 @@
 # 0015 · Conexiones OAuth por empresa, solo lectura
 
 - **Estado:** vigente (9 dic 2026); implementada en [`use-cases/connections.ts`](../../packages/application/src/use-cases/connections.ts). Amplía [0014](0014-asistente-multiaccion.md).
-- **Vistas:** [acceso](../diagramas/acceso.svg) · [datos](../diagramas/datos.svg)
+- **Vistas:** [asistente y conexiones](../diagramas/asistente.svg) · [AWS](../diagramas/aws.svg) · [acceso](../diagramas/acceso.svg)
 
 ## Contexto
 

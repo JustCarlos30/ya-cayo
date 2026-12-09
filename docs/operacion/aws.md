@@ -2,6 +2,10 @@
 
 Infraestructura mínima para correr la API y el worker en AWS con Atlas M0. Todo vive en [`infra/aws`](../../infra/aws) en cuatro capas que se aplican en orden; cada una guarda su estado en S3.
 
+![Despliegue en AWS](../diagramas/aws.svg)
+
+[Vista interactiva](../diagramas/aws.html) · Decisiones: [0015](../decisiones/0015-conexiones-oauth.md)
+
 | Capa | Qué crea |
 | --- | --- |
 | [`bootstrap`](../../infra/aws/bootstrap) | Bucket S3 del estado (versionado, cifrado, sin acceso público, bloqueo con `use_lockfile`), proveedor OIDC de GitHub y los roles IAM de CI y de operador. |

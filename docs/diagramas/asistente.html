@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark light">
   <meta name="generator" content="archify 3.3.5">
   <meta name="archify-reader-contract" content="declared-wide-v1">
-  <title>En Corto · Despliegue GCP definido en Terraform (infra/gcp) · Diagrama</title>
+  <title>En Corto · Asistente y conexiones: qué se guarda y quién lo lee · Diagrama</title>
   <script>
     // Resolve the theme before first paint so light-preference users don't
     // see a dark flash. The toolbar script below re-applies with UI state.
@@ -6092,52 +6092,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       .focus-chip[data-explaining="true"] { overflow: hidden; }
     }
   </style>
-  <style id="code-analysis-entry-style">
-    /* The Code Analysis entry in the diagram toolbar: the static information
-       button, the live launcher before a run and the layer toggle after it
-       (#btn-bauify, overlay.js). It sits before Export, drawn as its own capsule
-       like the tool group, so Export stays the one primary action at the end. */
-    .toolbar .analysis-entry { padding-inline: 0.75rem 0.8rem; color: var(--text); }
-    .toolbar .analysis-entry::before {
-      inset: 0.25rem 0;
-      border: 1px solid color-mix(in srgb, var(--panel-border) 85%, transparent);
-      border-radius: 0.6875rem;
-      background: color-mix(in srgb, var(--panel) 78%, transparent);
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 20px -14px rgba(15, 23, 42, 0.22);
-      backdrop-filter: blur(12px);
-    }
-    .toolbar .analysis-entry:hover::before,
-    .toolbar .analysis-entry[aria-expanded="true"]::before { background: color-mix(in srgb, var(--text) 6%, var(--panel)); }
-    .toolbar .analysis-entry[aria-pressed="true"]::before {
-      border-color: color-mix(in srgb, var(--backend-stroke, #34D399) 55%, transparent);
-      background: color-mix(in srgb, var(--backend-stroke, #34D399) 14%, var(--panel));
-    }
-    .toolbar .analysis-entry:disabled { cursor: default; color: var(--text-muted); }
-    .toolbar .analysis-entry[aria-busy="true"] { cursor: progress; }
-    .analysis-entry-icon {
-      width: 0.95rem; height: 0.95rem; flex: 0 0 auto; background: currentColor;
-      -webkit-mask: var(--analysis-entry-icon) center / contain no-repeat;
-      mask: var(--analysis-entry-icon) center / contain no-repeat;
-      --analysis-entry-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12h4l3-8 4 16 3-8h4'/%3E%3C/svg%3E");
-    }
-    .analysis-entry[aria-pressed="true"] .analysis-entry-icon { color: var(--backend-stroke, #34D399); }
-    .analysis-entry[aria-busy="true"] .analysis-entry-icon {
-      --analysis-entry-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 3a9 9 0 1 0 9 9'/%3E%3C/svg%3E");
-      animation: analysis-entry-spin 0.9s linear infinite;
-    }
-    @keyframes analysis-entry-spin { to { transform: rotate(360deg); } }
-    @media (prefers-reduced-motion: reduce) { .analysis-entry[aria-busy="true"] .analysis-entry-icon { animation: none; } }
-    /* The finding count is generated content, so the button's text stays its label. */
-    .analysis-entry[data-count]::after {
-      content: attr(data-count);
-      min-width: 1.25rem; padding: 0.0625rem 0.375rem; box-sizing: border-box;
-      border-radius: 999px; text-align: center;
-      font-size: 0.6875rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1rem;
-      color: var(--text-muted); background: color-mix(in srgb, var(--text) 9%, transparent);
-    }
-    .analysis-entry[aria-pressed="true"][data-count]::after { color: var(--text); background: color-mix(in srgb, var(--backend-stroke, #34D399) 22%, transparent); }
-    .analysis-entry[data-tone="error"][data-count]::after { color: #fff; background: #E11D48; }
-  </style>
 <script type="application/json" id="archify-software-notices">"NOTICE\nArchify\nCopyright (c) 2026 tt-a1i (Archify)\nCopyright (c) 2025 Cocoon AI\n\nArchify is distributed under the Apache License, Version 2.0 (LICENSE),\nexcept where a file, package manifest, or third-party notice specifies otherwise.\nThe separately versioned DeepSeek Harness adapter remains MIT; its bundled\nSkill retains the license of the immutable source selected in release.json.\n\nCode and contributions received under the MIT License through pre-transition\ncommit 82c7e0f089a02a4d514714adf37dc2061682da5f remain available under their\noriginal terms. Previously published releases keep their existing licenses. The complete historical MIT\ncopyright and permission notice is preserved in LICENSE-MIT. This transition\ndoes not revoke existing MIT grants or assert a new patent grant on behalf\nof historical contributors.\n\nArchify originated from Cocoon-AI/architecture-diagram-generator:\nhttps://github.com/Cocoon-AI/architecture-diagram-generator\n\nThird-party components retain their own licenses; see THIRD_PARTY_NOTICES.md\nand the license files beside those components. Names and logos do not imply\nofficial endorsement, and the software license grants no general trademark\npermission.\n\nThese software licenses cover Archify's embedded runtime and templates, not\nownership of a user's authored content, business data, or source repository.\n\nLICENSE\n\n                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n   1. Definitions.\n\n      \"License\" shall mean the terms and conditions for use, reproduction,\n      and distribution as defined by Sections 1 through 9 of this document.\n\n      \"Licensor\" shall mean the copyright owner or entity authorized by\n      the copyright owner that is granting the License.\n\n      \"Legal Entity\" shall mean the union of the acting entity and all\n      other entities that control, are controlled by, or are under common\n      control with that entity. For the purposes of this definition,\n      \"control\" means (i) the power, direct or indirect, to cause the\n      direction or management of such entity, whether by contract or\n      otherwise, or (ii) ownership of fifty percent (50%) or more of the\n      outstanding shares, or (iii) beneficial ownership of such entity.\n\n      \"You\" (or \"Your\") shall mean an individual or Legal Entity\n      exercising permissions granted by this License.\n\n      \"Source\" form shall mean the preferred form for making modifications,\n      including but not limited to software source code, documentation\n      source, and configuration files.\n\n      \"Object\" form shall mean any form resulting from mechanical\n      transformation or translation of a Source form, including but\n      not limited to compiled object code, generated documentation,\n      and conversions to other media types.\n\n      \"Work\" shall mean the work of authorship, whether in Source or\n      Object form, made available under the License, as indicated by a\n      copyright notice that is included in or attached to the work\n      (an example is provided in the Appendix below).\n\n      \"Derivative Works\" shall mean any work, whether in Source or Object\n      form, that is based on (or derived from) the Work and for which the\n      editorial revisions, annotations, elaborations, or other modifications\n      represent, as a whole, an original work of authorship. For the purposes\n      of this License, Derivative Works shall not include works that remain\n      separable from, or merely link (or bind by name) to the interfaces of,\n      the Work and Derivative Works thereof.\n\n      \"Contribution\" shall mean any work of authorship, including\n      the original version of the Work and any modifications or additions\n      to that Work or Derivative Works thereof, that is intentionally\n      submitted to Licensor for inclusion in the Work by the copyright owner\n      or by an individual or Legal Entity authorized to submit on behalf of\n      the copyright owner. For the purposes of this definition, \"submitted\"\n      means any form of electronic, verbal, or written communication sent\n      to the Licensor or its representatives, including but not limited to\n      communication on electronic mailing lists, source code control systems,\n      and issue tracking systems that are managed by, or on behalf of, the\n      Licensor for the purpose of discussing and improving the Work, but\n      excluding communication that is conspicuously marked or otherwise\n      designated in writing by the copyright owner as \"Not a Contribution.\"\n\n      \"Contributor\" shall mean Licensor and any individual or Legal Entity\n      on behalf of whom a Contribution has been received by Licensor and\n      subsequently incorporated within the Work.\n\n   2. Grant of Copyright License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      copyright license to reproduce, prepare Derivative Works of,\n      publicly display, publicly perform, sublicense, and distribute the\n      Work and such Derivative Works in Source or Object form.\n\n   3. Grant of Patent License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      (except as stated in this section) patent license to make, have made,\n      use, offer to sell, sell, import, and otherwise transfer the Work,\n      where such license applies only to those patent claims licensable\n      by such Contributor that are necessarily infringed by their\n      Contribution(s) alone or by combination of their Contribution(s)\n      with the Work to which such Contribution(s) was submitted. If You\n      institute patent litigation against any entity (including a\n      cross-claim or counterclaim in a lawsuit) alleging that the Work\n      or a Contribution incorporated within the Work constitutes direct\n      or contributory patent infringement, then any patent licenses\n      granted to You under this License for that Work shall terminate\n      as of the date such litigation is filed.\n\n   4. Redistribution. You may reproduce and distribute copies of the\n      Work or Derivative Works thereof in any medium, with or without\n      modifications, and in Source or Object form, provided that You\n      meet the following conditions:\n\n      (a) You must give any other recipients of the Work or\n          Derivative Works a copy of this License; and\n\n      (b) You must cause any modified files to carry prominent notices\n          stating that You changed the files; and\n\n      (c) You must retain, in the Source form of any Derivative Works\n          that You distribute, all copyright, patent, trademark, and\n          attribution notices from the Source form of the Work,\n          excluding those notices that do not pertain to any part of\n          the Derivative Works; and\n\n      (d) If the Work includes a \"NOTICE\" text file as part of its\n          distribution, then any Derivative Works that You distribute must\n          include a readable copy of the attribution notices contained\n          within such NOTICE file, excluding those notices that do not\n          pertain to any part of the Derivative Works, in at least one\n          of the following places: within a NOTICE text file distributed\n          as part of the Derivative Works; within the Source form or\n          documentation, if provided along with the Derivative Works; or,\n          within a display generated by the Derivative Works, if and\n          wherever such third-party notices normally appear. The contents\n          of the NOTICE file are for informational purposes only and\n          do not modify the License. You may add Your own attribution\n          notices within Derivative Works that You distribute, alongside\n          or as an addendum to the NOTICE text from the Work, provided\n          that such additional attribution notices cannot be construed\n          as modifying the License.\n\n      You may add Your own copyright statement to Your modifications and\n      may provide additional or different license terms and conditions\n      for use, reproduction, or distribution of Your modifications, or\n      for any such Derivative Works as a whole, provided Your use,\n      reproduction, and distribution of the Work otherwise complies with\n      the conditions stated in this License.\n\n   5. Submission of Contributions. Unless You explicitly state otherwise,\n      any Contribution intentionally submitted for inclusion in the Work\n      by You to the Licensor shall be under the terms and conditions of\n      this License, without any additional terms or conditions.\n      Notwithstanding the above, nothing herein shall supersede or modify\n      the terms of any separate license agreement you may have executed\n      with Licensor regarding such Contributions.\n\n   6. Trademarks. This License does not grant permission to use the trade\n      names, trademarks, service marks, or product names of the Licensor,\n      except as required for reasonable and customary use in describing the\n      origin of the Work and reproducing the content of the NOTICE file.\n\n   7. Disclaimer of Warranty. Unless required by applicable law or\n      agreed to in writing, Licensor provides the Work (and each\n      Contributor provides its Contributions) on an \"AS IS\" BASIS,\n      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\n      implied, including, without limitation, any warranties or conditions\n      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\n      PARTICULAR PURPOSE. You are solely responsible for determining the\n      appropriateness of using or redistributing the Work and assume any\n      risks associated with Your exercise of permissions under this License.\n\n   8. Limitation of Liability. In no event and under no legal theory,\n      whether in tort (including negligence), contract, or otherwise,\n      unless required by applicable law (such as deliberate and grossly\n      negligent acts) or agreed to in writing, shall any Contributor be\n      liable to You for damages, including any direct, indirect, special,\n      incidental, or consequential damages of any character arising as a\n      result of this License or out of the use or inability to use the\n      Work (including but not limited to damages for loss of goodwill,\n      work stoppage, computer failure or malfunction, or any and all\n      other commercial damages or losses), even if such Contributor\n      has been advised of the possibility of such damages.\n\n   9. Accepting Warranty or Additional Liability. While redistributing\n      the Work or Derivative Works thereof, You may choose to offer,\n      and charge a fee for, acceptance of support, warranty, indemnity,\n      or other liability obligations and/or rights consistent with this\n      License. However, in accepting such obligations, You may act only\n      on Your own behalf and on Your sole responsibility, not on behalf\n      of any other Contributor, and only if You agree to indemnify,\n      defend, and hold each Contributor harmless for any liability\n      incurred by, or claims asserted against, such Contributor by reason\n      of your accepting any such warranty or additional liability.\n\n   END OF TERMS AND CONDITIONS\n\n   APPENDIX: How to apply the Apache License to your work.\n\n      To apply the Apache License to your work, attach the following\n      boilerplate notice, with the fields enclosed by brackets \"[]\"\n      replaced with your own identifying information. (Don't include\n      the brackets!)  The text should be enclosed in the appropriate\n      comment syntax for the file format. We also recommend that a\n      file or class name and description of purpose be included on the\n      same \"printed page\" as the copyright notice for easier\n      identification within third-party archives.\n\n   Copyright [yyyy] [name of copyright owner]\n\n   Licensed under the Apache License, Version 2.0 (the \"License\");\n   you may not use this file except in compliance with the License.\n   You may obtain a copy of the License at\n\n       http://www.apache.org/licenses/LICENSE-2.0\n\n   Unless required by applicable law or agreed to in writing, software\n   distributed under the License is distributed on an \"AS IS\" BASIS,\n   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n   See the License for the specific language governing permissions and\n   limitations under the License.\n\nLICENSE-MIT\nMIT License\n\nCopyright (c) 2026 tt-a1i (Archify)\nCopyright (c) 2025 Cocoon AI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n\nTHIRD_PARTY_NOTICES.md\n# Third-party notices\n\nArchify includes optional vector data for third-party brand marks. These marks\nare provided only to identify technologies and services in user-authored\ndiagrams. Their inclusion does not imply sponsorship, endorsement, partnership,\nor affiliation with Archify.\n\nArchify's license and historical MIT grants are described in LICENSE, NOTICE,\nand LICENSE-MIT. The software license does not\nreplace the copyright licenses, trademark policies, or brand guidelines that\napply to third-party marks. Users are responsible for confirming that their\nparticular use is permitted.\n\n## Simple Icons\n\nMost of the built-in vector paths and their metadata were generated from\n[Simple Icons 16.28.0](https://github.com/simple-icons/simple-icons/tree/16.28.0).\nSimple Icons makes its collection work available under\n[CC0 1.0 Universal](https://github.com/simple-icons/simple-icons/blob/16.28.0/LICENSE.md).\n\nAs Simple Icons explains in its\n[disclaimer](https://github.com/simple-icons/simple-icons/blob/16.28.0/DISCLAIMER.md),\nCC0 for the collection does not mean that every underlying icon is CC0. License\nand brand-guideline metadata may be incomplete or change over time. The absence\nof an individual license entry is not a grant of permission.\n\nArchify embeds the selected icons as vector-path data and may render them in a\nuser-selected color. The following individual licenses were recorded in the\npinned Simple Icons 16.28.0 metadata:\n\n| Mark | Recorded source | Recorded license | Archify treatment |\n|---|---|---|---|\n| Angular | [Angular press kit](https://angular.dev/press-kit) | [`CC-BY-4.0`](https://creativecommons.org/licenses/by/4.0/) | Embedded as vector-path data; color may be changed by the authored diagram. |\n| Apache Airflow | [Apache logos](https://apache.org/logos) | [`Apache-2.0`](https://www.apache.org/licenses/LICENSE-2.0) | Embedded as vector-path data; Apache trademarks remain subject to the [ASF trademark policy](https://www.apache.org/foundation/marks/). |\n| Apache Kafka | [Apache logos](https://apache.org/logos) | [`Apache-2.0`](https://www.apache.org/licenses/LICENSE-2.0) | Embedded as vector-path data; Apache trademarks remain subject to the [ASF trademark policy](https://www.apache.org/foundation/marks/). |\n| .NET | [.NET brand repository](https://github.com/dotnet/brand/blob/c7d0f51b8ec59531332d05fb27a5b758a7a3d689/logo/dotnet-logo.svg) | [`CC0-1.0`](https://creativecommons.org/publicdomain/zero/1.0/) | Embedded as vector-path data; color may be changed by the authored diagram. |\n| JavaScript | [JS community logo](https://github.com/voodootikigod/logo.js/blob/1544bdeed6d618a6cfe4f0650d04ab8d9cfa76d9/js.svg) | [`MIT`](https://github.com/voodootikigod/logo.js/blob/1544bdeed6d618a6cfe4f0650d04ab8d9cfa76d9/LICENSE) | Embedded as vector-path data; color may be changed by the authored diagram. |\n| Jenkins | [Jenkins artwork source](https://get.jenkins.io/art/) | [`CC-BY-SA-3.0`](https://creativecommons.org/licenses/by-sa/3.0/) | Embedded as vector-path data; color may be changed by the authored diagram. Jenkins retains its trademark rights. |\n| Rust | [Rust project](https://www.rust-lang.org) | [`CC-BY-SA-4.0`](https://creativecommons.org/licenses/by-sa/4.0/) | Embedded as vector-path data; color may be changed by the authored diagram. See the [Rust media guide](https://www.rust-lang.org/policies/media-guide). |\n| Vue.js | [Vue logo source](https://github.com/vuejs/art/blob/a1c78b74569b70a25300925b4eacfefcc143b8f6/logo.svg) | [`CC-BY-NC-SA-4.0`](https://creativecommons.org/licenses/by-nc-sa/4.0/) | Embedded as vector-path data; color may be changed by the authored diagram. The non-commercial and share-alike conditions remain applicable; see the [Vue artwork terms](https://github.com/vuejs/art/blob/a1c78b74569b70a25300925b4eacfefcc143b8f6/README.md). |\n\nThe source, guideline, and known license fields for every packaged mark are\npreserved in `renderers/shared/generated-brand-marks.mjs`.\n\n## OpenAI mark\n\nThe OpenAI vector path is recorded from the\n[OpenAI brand guidelines](https://openai.com/brand/), not from Simple Icons.\nUse remains subject to those current guidelines and any applicable trademark\nrights. Its inclusion does not state or imply endorsement by OpenAI.\n\n## JetBrains Mono\n\nDelivered Archify viewer artifacts embed the JetBrains Mono variable font\nsubsets served by Google Fonts. For characters covered by these subsets, font\nselection does not depend on a network request or a locally installed copy.\nUncovered characters (including CJK) still use the system fallback stack;\nbrowser and operating-system rasterization can differ.\nJetBrains Mono is maintained at\n[github.com/JetBrains/JetBrainsMono](https://github.com/JetBrains/JetBrainsMono)\nand is distributed under the SIL Open Font License 1.1. The complete license\ntext is preserved in `assets/JetBrainsMono-OFL.txt` in the packaged Skill and\nin the font CSS carried by standalone HTML and SVG exports.\n\n## Pele\n\nThe explainer renders Mermaid chart fences with an unmodified subset of\n[Pele 1.3.0](https://github.com/obsidianmd/pele), copyright (c) 2026 kepano,\ndistributed under the MIT License. The subset and its license text are in\n`explainer/vendor/pele/` in the packaged Skill. Charts are rendered to static\nSVG when a page is built; delivered pages contain no Pele code.\n\n## No additional rights granted\n\nBrand names, logos, and trademarks remain the property of their respective\nowners. This notice records provenance and known terms; it does not grant rights\nthat Archify does not hold, and it does not state that every packaged mark has\nbeen cleared for every commercial, promotional, or redistributive use.\n\n## Story HTML parser\n\nThe Node story scanner and builder include parse5 7.3.0 (MIT) and entities\n6.0.1 (BSD-2-Clause), bundled into `story/vendor/html-parser.mjs`. The parser is\nnot embedded in generated HTML. Pinned sources, rebuild instructions and the\ncomplete licenses are in `story/vendor/`.\n\n## Code Analysis external diagnostics\n\nThe Code Analysis module includes the unmodified\n[OASIS SARIF 2.1.0 schema](https://github.com/oasis-tcs/sarif-spec/blob/1742a253eb654bf8a4ed7c60eaef7412b2c23553/sarif-2.1/schema/sarif-schema-2.1.0.json)\nfrom revision `1742a253`. Its repository content is governed by the\n[OASIS license terms and policies](https://github.com/oasis-tcs/sarif-spec/blob/1742a253eb654bf8a4ed7c60eaef7412b2c23553/LICENSE.md),\nincluding RF on RAND Terms Mode. The original terms are preserved in\n`modules/code-analysis/import/vendor/OASIS-LICENSE.md` in the packaged Skill.\n\nThe line-context fingerprint algorithm is adapted from\n[github/codeql-action](https://github.com/github/codeql-action/blob/592d162ba3b2f5a3411d2cbf01df9f82c492f269/src/fingerprints.ts),\nrevision `592d162b`, copyright (c) 2020 GitHub, under the MIT License.\nThe complete license is preserved in\n`modules/code-analysis/import/vendor/CODEQL-LICENSE.txt` in the packaged Skill.\n\n## Code Analysis Atlas 3D\n\nThe Atlas 3D view includes the unmodified minified build of\n[three.js](https://github.com/mrdoob/three.js) r128 (`three@0.128.0` on npm,\n`build/three.min.js`), copyright 2010-2021 three.js authors, under the MIT\nLicense. It is embedded in the analysis page and runs only when Atlas 3D is\nopened. The complete license is preserved in\n`modules/code-analysis/overlay/vendor/THREE-LICENSE.txt` in the packaged Skill."</script>
 </head>
 <body>
@@ -6204,11 +6158,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <span id="present-label">Presentar</span>
     </button>
     </div>
-    <button id="code-analysis-info" class="analysis-entry" type="button"
-            aria-haspopup="dialog" aria-expanded="false" aria-controls="code-analysis-dialog">
-      <span class="analysis-entry-icon" aria-hidden="true"></span>
-      <span>Análisis de código</span>
-    </button>
     <div class="export-wrap">
       <button id="btn-export" type="button"
               title="Exportar diagrama (E)"
@@ -6260,20 +6209,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
            data-preset-badge-blueprint="PLANO / REV 01"
            data-preset-badge-editorial="EDITORIAL / NOTA DE CAMPO">
         <div class="pulse-dot"></div>
-        <h1>En Corto · Despliegue GCP definido en Terraform (infra/gcp)</h1>
+        <h1>En Corto · Asistente y conexiones: qué se guarda y quién lo lee</h1>
       </div>
     </div>
 
-    <script id="archify-explanations-data" type="application/json">{"navegador":"La operadora abre el enlace de un uso en la URL run.app de la API. No hay balanceador ni dominio propio en Terraform.","kapso":"Entra a la API con webhook firmado; el worker la llama para enviar texto o plantillas y descargar media. La API solo recibe kapso-webhook-secret y el worker solo kapso-api-key.","pey":"Opcional: solo con var.payments se fijan PAYMENTS_ENABLED, el secreto de webhook en la API y la API key de pey en el worker.","api":"Ingress público con invoker IAM desactivado: la app valida firmas y sesiones. Escala de 0 o 1 a 2 instancias, timeout 30 s, startup probe /health y liveness TCP. Imagen obligatoria del repositorio de foundation.","worker":"Sin puerto de entrada: sondea Mongo. Escalado MANUAL con 1 instancia (0 pausa el procesamiento). Recibe Mongo URI, Kapso API key y, si se configuran, pey y LLM.","nat":"API y worker usan Direct VPC egress con ALL_TRAFFIC sobre la subred 10.42.0.0/26. Cloud NAT sale solo por la dirección reservada, que se publica como /32 para la lista de acceso de Atlas.","secretos":"Terraform crea solo los contenedores; los valores se cargan fuera, salvo las Mongo URI que escribe el stack atlas. Cada service account (api, worker) solo tiene secretAccessor sobre sus secretos.","registry":"Repositorio DOCKER de API y worker. runtime rechaza imágenes que no vengan de este repositorio fijadas por digest (api@ o worker@). Relación de despliegue, no de tráfico.","monitoreo":"Uptime check HTTPS a /health cada 60 s; alertas api_unavailable (3 min) y worker_missing (5 min sin instancias). foundation añade una alerta de errores en logs y el canal de correo si alert_email no está vacío; presupuesto mensual solo con billing_account_id.","estado":"Lo crea bootstrap. foundation, atlas y runtime guardan su estado aquí; atlas y runtime leen las salidas de foundation como remote state.","atlas":"Clúster M0 compartido sobre GCP con protección contra borrado. Lista de acceso: la IP /32 del NAT. Dos roles a medida (api, worker) con permisos por colección sobre 8 colecciones de yacayo y un usuario por servicio.","openai":"Opcional: con var.llm el worker recibe LLM_MODEL, LLM_AUDIO_MODEL y el secreto llm-api-key.","banxico":"El worker llama al validador sin credenciales; Terraform solo provee los datos bancarios del receptor cuando hay payments."}</script>
 
-    <script id="archify-source-evidence-data" type="application/json">{"schemaVersion":1,"verified":true,"repository":{"url":"https://example.invalid/en-corto.git","revision":"60e034c0a4bb3704c974108119231a28986793a5","shortRevision":"60e034c","label":"example.invalid/en-corto.git","linkMode":"local-only"},"referenceCount":25,"nodes":{"navegador":[{"path":"infra/gcp/runtime/versions.tf","line":20,"endLine":26,"label":"Origen run.app"}],"kapso":[{"path":"infra/gcp/foundation/main.tf","line":25,"endLine":33,"label":"Acceso a secretos"}],"pey":[{"path":"infra/gcp/runtime/main.tf","line":1,"endLine":6,"label":"payments_env"},{"path":"infra/gcp/runtime/main.tf","line":34,"endLine":47,"label":"Secretos por servicio"}],"api":[{"path":"infra/gcp/runtime/main.tf","line":50,"endLine":122,"label":"Servicio api"},{"path":"infra/gcp/runtime/variables.tf","line":100,"endLine":107,"label":"min 0 o 1"}],"worker":[{"path":"infra/gcp/runtime/main.tf","line":124,"endLine":171,"label":"Worker pool"},{"path":"infra/gcp/runtime/variables.tf","line":91,"endLine":98,"label":"0 o 1 instancia"}],"nat":[{"path":"infra/gcp/foundation/network.tf","line":1,"endLine":42,"label":"Red, router y NAT"},{"path":"infra/gcp/foundation/outputs.tf","line":37,"endLine":39,"label":"CIDR /32"}],"secretos":[{"path":"infra/gcp/foundation/main.tf","line":15,"endLine":33,"label":"Secretos y accesos"},{"path":"infra/gcp/foundation/main.tf","line":50,"endLine":74,"label":"SAs e IAM"},{"path":"infra/gcp/atlas/main.tf","line":79,"endLine":89,"label":"Versiones Mongo URI"}],"registry":[{"path":"infra/gcp/foundation/main.tf","line":42,"endLine":48,"label":"Repositorio"},{"path":"infra/gcp/runtime/main.tf","line":116,"endLine":121,"label":"Precondición de imagen"}],"monitoreo":[{"path":"infra/gcp/runtime/monitoring.tf","line":1,"endLine":61,"label":"Uptime y alertas"},{"path":"infra/gcp/foundation/observability.tf","line":1,"endLine":35,"label":"Canal y errores"},{"path":"infra/gcp/foundation/observability.tf","line":37,"endLine":66,"label":"Presupuesto opcional"}],"estado":[{"path":"infra/gcp/bootstrap/main.tf","line":36,"endLine":49,"label":"Bucket"},{"path":"infra/gcp/runtime/versions.tf","line":12,"endLine":22,"label":"Remote state"}],"atlas":[{"path":"infra/gcp/atlas/main.tf","line":1,"endLine":22,"label":"Clúster y lista IP"},{"path":"infra/gcp/atlas/main.tf","line":24,"endLine":77,"label":"Roles y usuarios"}],"openai":[{"path":"infra/gcp/runtime/main.tf","line":29,"endLine":29,"label":"Modelos"},{"path":"infra/gcp/runtime/main.tf","line":42,"endLine":44,"label":"Secreto LLM"}],"banxico":[{"path":"infra/gcp/runtime/main.tf","line":21,"endLine":28,"label":"Datos CEP"}]}}</script>
+
+    <script id="archify-source-evidence-data" type="application/json">{"schemaVersion":1,"verified":true,"repository":{"url":"https://example.invalid/en-corto.git","revision":"6e4522f50f62cd228c5141e9de50d6d5e9e695a8","shortRevision":"6e4522f","label":"example.invalid/en-corto.git","linkMode":"local-only"},"referenceCount":14,"nodes":{"mensaje":[{"path":"apps/worker/src/payments/interpret.ts","line":13,"endLine":71,"label":"interpretar"}],"recuerda":[{"path":"packages/application/src/operations/memory.ts","line":1,"endLine":25,"label":"memoryProblem"}],"conectar":[{"path":"apps/api/src/http/routes/connections.ts","line":1,"endLine":113,"label":"/conectar y /oauth/callback"}],"plan-adapter":[{"path":"packages/application/src/use-cases/plan-from-message.ts","line":26,"endLine":128,"label":"planFromMessage"}],"memoria-filtro":[{"path":"packages/application/src/use-cases/assistant-commands.ts","line":9,"endLine":78,"label":"Recuerda / Olvida / Memoria"}],"oauth-adapter":[{"path":"packages/application/src/use-cases/connections.ts","line":76,"endLine":137,"label":"completeConnection"},{"path":"packages/adapters/cipher/src/sealed-box.ts","line":69,"endLine":138,"label":"Sealed box"}],"planes":[{"path":"packages/adapters/mongo/src/assistant/store.ts","line":40,"endLine":168,"label":"openAssistantStore"}],"memoria":[{"path":"packages/adapters/mongo/src/assistant/store.ts","line":40,"endLine":168,"label":"openAssistantStore"}],"oauth":[{"path":"packages/adapters/mongo/src/connections/store.ts","line":33,"endLine":156,"label":"openConnectionStore"}],"aprobar":[{"path":"packages/application/src/use-cases/assistant-commands.ts","line":9,"endLine":78,"label":"executeAssistantOperation"}],"contexto":[{"path":"packages/application/src/use-cases/assistant-skills.ts","line":1,"endLine":187,"label":"Skills y persona"}],"calendario":[{"path":"packages/application/src/use-cases/connections.ts","line":140,"endLine":163,"label":"accessToken"},{"path":"packages/adapters/google/src/calendar.ts","line":6,"endLine":64,"label":"calendarSkill"}]}}</script>
     <script id="archify-i18n-data" type="application/json">{"locale":"es","messages":{"viewer.kind.frontend":"Frontend","viewer.kind.backend":"Backend","viewer.kind.database":"Base de datos","viewer.kind.cloud":"Nube","viewer.kind.security":"Seguridad","viewer.kind.messagebus":"Bus de mensajes","viewer.kind.external":"Externo","viewer.kind.neutral":"Neutral","viewer.kind.node":"Nodo","viewer.kind.start":"Inicio","viewer.kind.active":"Activo","viewer.kind.waiting":"En espera","viewer.kind.decision":"Decisión","viewer.kind.success":"Éxito","viewer.kind.failure":"Fallo","viewer.toolbar.actions":"Acciones del diagrama","viewer.diagnosis.button":"Análisis de código","viewer.diagnosis.title":"Diagnóstico de arquitectura","viewer.diagnosis.local":"Integrado en Archify, se ejecuta en tu equipo","viewer.diagnosis.starMapTitle":"Mapa estelar radial","viewer.diagnosis.starMap":"Explora las dependencias entre archivos y funciones en un mapa estelar radial.","viewer.diagnosis.modelTitle":"Modelo 3D giratorio","viewer.diagnosis.model":"Gira un modelo 3D para ver cómo se conectan los módulos.","viewer.diagnosis.countsTitle":"Problemas por componente","viewer.diagnosis.counts":"Consulta cuántos problemas hay en cada componente del diagrama, las zonas con más dependencias, los ciclos y las dependencias que el diagrama no muestra.","viewer.diagnosis.findingsTitle":"Código fuente y correcciones con IA","viewer.diagnosis.findings":"Abre el código fuente de cada hallazgo y encárgale a una IA que lo corrija.","viewer.diagnosis.ask":"Pídele a tu asistente de IA:","viewer.diagnosis.prompt":"Usa Archify para crear un diagrama de arquitectura de este proyecto e iniciar el diagnóstico de arquitectura.","viewer.diagnosis.copy":"Copiar instrucción","viewer.theme.toggle.title":"Cambiar tema (T)","viewer.theme.toggle":"Cambiar tema de color","viewer.theme.dark":"Oscuro","viewer.theme.light":"Claro","viewer.preset.choose.title":"Elegir estilo visual (S alterna)","viewer.preset.choose":"Elegir estilo visual","viewer.preset.style":"Estilo","viewer.preset.menu":"Estilo visual","viewer.preset.identity":"Identidad visual","viewer.preset.cycles":"alterna","viewer.preset.classic":"Clásico","viewer.preset.classic.short":"Clásico","viewer.preset.classic.hint":"Predeterminado técnico estable","viewer.preset.flow":"Flujo de señal","viewer.preset.flow.short":"Flujo","viewer.preset.flow.hint":"Presentación con énfasis en el movimiento","viewer.preset.blueprint":"Plano","viewer.preset.blueprint.hint":"Revisión de ingeniería","viewer.preset.editorial":"Editorial","viewer.preset.editorial.hint":"Notas de publicación y lanzamiento","viewer.preset.badge.signalFlow":"FLUJO DE SEÑAL","viewer.preset.badge.blueprint":"PLANO / REV 01","viewer.preset.badge.editorial":"EDITORIAL / NOTA DE CAMPO","viewer.preset.badge.editorialPlate":"ARCHIFY / LÁMINA 04","viewer.preset.current":"Estilo visual: {style}. Elegir estilo visual","viewer.motion.live":"Activa","viewer.motion.still":"Fija","viewer.motion.pause":"Pausar animación","viewer.motion.resume":"Reanudar animación","viewer.motion.reduced":"Animación pausada por la preferencia de movimiento reducido","viewer.motion.hidden":"Animación pausada mientras esta página está oculta","viewer.motion.yielding":"Pausar animación; cediendo a {owner}","viewer.motion.yielding.title":"Vista previa en vivo activada · cediendo a {owner}","viewer.owner.route":"Sonda de ruta","viewer.owner.lens":"Lente semántico","viewer.owner.relationship":"Vista previa de relación","viewer.owner.intent":"Traza de intención","viewer.owner.focus":"enfoque semántico","viewer.owner.legend":"vista previa de la leyenda","viewer.owner.reader":"interacción del lector","viewer.present.enter":"Entrar al modo presentación","viewer.present.enter.title":"Modo presentación (F)","viewer.present.exit":"Salir del modo presentación","viewer.present.exit.title":"Salir del modo presentación (F o Escape)","viewer.present.present":"Presentar","viewer.present.exit.label":"Salir","viewer.export.button":"Exportar","viewer.export.button.title":"Exportar diagrama (E)","viewer.export.diagram":"Exportar diagrama","viewer.export.menu":"Exportar","viewer.export.subtitle":"Salidas portables y limpias","viewer.export.share":"Compartir","viewer.export.shareCard":"Tarjeta para compartir","viewer.export.routeShareCard":"Tarjeta de ruta para compartir","viewer.export.reachShareCard":"Tarjeta de alcance para compartir","viewer.export.copyDiagram":"Copiar diagrama","viewer.export.clipboardPng":"PNG al portapapeles","viewer.export.raster":"Imágenes rasterizadas","viewer.export.image":"Imagen","viewer.export.lossless":"Imagen sin pérdida","viewer.export.compact":"Imagen compacta","viewer.export.modern":"Imagen moderna","viewer.export.vectorMotion":"Vector y movimiento","viewer.export.vectorMotion.heading":"Vector y movimiento","viewer.export.editable":"Vector editable","viewer.export.svg.auto":"SVG · Auto","viewer.export.svg.auto.hint":"Coincide con el tema del host","viewer.export.svg.light":"SVG · Claro","viewer.export.svg.light.hint":"Siempre claro","viewer.export.svg.dark":"SVG · Oscuro","viewer.export.svg.dark.hint":"Siempre oscuro","viewer.export.motion6s":"Movimiento de 6 s","viewer.export.unsupported":"No compatible con este navegador","viewer.export.clipboardUnsupported":"Este navegador no admite escribir imágenes en el portapapeles","viewer.export.clipboardUnsupported.short":"Escritura de imágenes en el portapapeles no admitida en este navegador.","viewer.export.motionUnavailable":"Captura de movimiento no disponible en este navegador","viewer.export.webmUnavailable":"WebM no disponible en este navegador","viewer.export.failed":"Falló la exportación: {message}","viewer.export.unknownVariant":"Variante de tarjeta para compartir desconocida: {variant}","viewer.export.routeRequired":"Traza una ruta antes de exportar una tarjeta de ruta para compartir","viewer.export.reachRequired":"Traza el alcance definido antes de exportar una tarjeta de alcance para compartir","viewer.export.unknown":"desconocido","viewer.export.routeFailed":"Falló la exportación de la tarjeta de ruta para compartir: {message}","viewer.export.reachFailed":"Falló la exportación de la tarjeta de alcance para compartir: {message}","viewer.export.copyFailed":"Error al copiar: {message}","viewer.export.copiedPng":"PNG copiado al portapapeles","viewer.export.downloadedRoute":"Tarjeta de ruta para compartir descargada","viewer.export.downloadedReach":"Tarjeta de alcance para compartir descargada","viewer.export.downloadedWebm":"WebM descargado","viewer.export.recording":"Grabando 6 segundos de movimiento…","viewer.export.card.routeSummary.one":"Ruta: {source} → {target} · {count} paso","viewer.export.card.routeSummary.other":"Ruta: {source} → {target} · {count} pasos","viewer.export.card.reachSummary":"Alcance definido {direction} desde {origin} · {nodes} · {links} · máx {hops}","viewer.export.card.node.one":"{count} nodo","viewer.export.card.node.other":"{count} nodos","viewer.export.card.link.one":"{count} enlace","viewer.export.card.link.other":"{count} enlaces","viewer.export.card.hop.one":"{count} salto","viewer.export.card.hop.other":"{count} saltos","viewer.export.card.routeBadge":"ARCHIFY · RUTA · {hops}","viewer.export.card.reachBadge":"ARCHIFY · ALCANCE {direction}","viewer.export.direction.upstream":"Ascendente","viewer.export.direction.downstream":"Descendente","viewer.export.error.canvasUnavailable":"Lienzo no disponible para {label}","viewer.export.error.contextUnavailable":"Contexto de lienzo 2D no disponible para {label}","viewer.export.error.toBlobUnavailable":"canvas.toBlob no disponible para {label}","viewer.export.error.toBlobNull":"canvas.toBlob no devolvió datos para {label}","viewer.export.error.variantsCombined":"Las variantes de tarjeta para compartir no se pueden combinar","viewer.export.error.viewerState":"La exportación de la tarjeta para compartir no pudo quitar el estado temporal del visor","viewer.export.error.routeState":"La exportación de la tarjeta de ruta no pudo preservar la ruta resuelta de forma segura","viewer.export.error.reachState":"La exportación de la tarjeta de alcance no pudo preservar el alcance definido de forma segura","viewer.export.error.webmRequirements":"La exportación de movimiento WebM requiere una animación de traza y compatibilidad del navegador con MediaRecorder","viewer.export.error.mediaRecorder":"MediaRecorder falló","viewer.export.error.emptyWebm":"MediaRecorder produjo un WebM vacío","viewer.export.error.webmBackground":"No se pudo cargar el fondo SVG para la exportación WebM","viewer.guide.title":"Explorar este sistema","viewer.focus.selectedNodes":"{count} nodos seleccionados","viewer.guide.eyebrow":"Guía del diagrama","viewer.guide.close":"Cerrar la guía del diagrama","viewer.guide.inspecting":"Inspeccionando la semántica compilada","viewer.guide.actions":"Acciones de exploración del diagrama","viewer.guide.find":"Buscar cualquier nodo","viewer.guide.find.hint":"Busca por etiquetas, responsabilidades, tipos e IDs estables.","viewer.guide.route":"Trazar una ruta","viewer.guide.route.aria":"Trazar una ruta dirigida","viewer.guide.route.hint":"Pregunta cómo se conectan dos nodos semánticos en el sentido definido.","viewer.guide.map":"Ver todo el sistema","viewer.guide.map.hint":"Abre el Radar semántico con un viewport en vivo y nodos estables.","viewer.guide.lens":"Comparar tipos semánticos","viewer.guide.lens.hint":"Cuenta roles, revela su tráfico y compara enlaces directos definidos.","viewer.guide.present":"Entrar al modo presentación","viewer.guide.present.hint":"Dale al diagrama en vivo todo el viewport sin cambiar la exportación.","viewer.guide.shortcuts":"Atajos de teclado adicionales","viewer.guide.shortcut.export":"Exportar","viewer.guide.shortcut.theme":"Tema","viewer.guide.shortcut.style":"Estilo","viewer.guide.shortcut.reset":"Restablecer","viewer.guide.shortcut.zoomIn":"Acercar","viewer.guide.shortcut.zoomOut":"Alejar","viewer.guide.shortcut.close":"Cerrar","viewer.guide.credit":"¿Te resulta útil Archify? Una estrella en GitHub ayuda","viewer.guide.star":"Star","viewer.feedback.label":"Comentarios y apoyo","viewer.feedback.tagline":"Convierte cualquier idea que quieras entender, planificar o compartir en una visualización interactiva.","viewer.feedback.trigger":"Comentarios","viewer.feedback.issue":"Abrir un issue","viewer.feedback.issueHint":"Reportar un error o sugerencia","viewer.feedback.email":"Enviar correo","viewer.feedback.copyEmail":"Copiar correo","viewer.feedback.starPrompt":"Si Archify te ayudó","viewer.feedback.star":"Dar Star","viewer.feedback.starLabel":"Dar estrella a Archify en GitHub","viewer.feedback.starTitle":"Apoya a Archify en GitHub","viewer.feedback.starBody":"Cada estrella nos ayuda a seguir mejorándolo en abierto.","viewer.guide.facts":"{nodes} · {relationships}","viewer.guide.fact.node.one":"{count} nodo semántico","viewer.guide.fact.node.other":"{count} nodos semánticos","viewer.guide.fact.relationship.one":"{count} relación","viewer.guide.fact.relationship.other":"{count} relaciones","viewer.guide.open":"Abrir la guía del diagrama","viewer.finder.title":"Buscar un nodo","viewer.finder.close":"Cerrar el buscador de nodos","viewer.finder.placeholder":"Buscar etiquetas o IDs","viewer.finder.search":"Buscar nodos del diagrama","viewer.finder.results":"Nodos del diagrama","viewer.finder.empty":"No hay nodos coincidentes","viewer.finder.result.focus":"Enfocar {label}","viewer.finder.result.routeStart":"Elegir {label} como inicio de la ruta","viewer.finder.result.routeTarget":"Elegir {label} como destino de la ruta, {links}","viewer.finder.status.empty":"No hay nodos coincidentes","viewer.finder.status.count.one":"{count} nodo coincidente","viewer.finder.status.count.other":"{count} nodos coincidentes","viewer.finder.noun.nodes":"nodos","viewer.finder.link.one":"{count} enlace","viewer.finder.link.other":"{count} enlaces","viewer.finder.result.focus.one":"Enfocar {label}, {count} conexión relacionada","viewer.finder.result.focus.other":"Enfocar {label}, {count} conexiones relacionadas","viewer.finder.status.filtered":"{visible} de {available} {noun}","viewer.finder.status.all":"{available} {noun}","viewer.passport.eyebrow":"Pasaporte semántico","viewer.passport.metadata":"Metadatos del nodo","viewer.passport.evidence":"Evidencia de fuente verificada","viewer.passport.verified":"Fuente verificada","viewer.passport.verificationScope":"Verificado contra el Git local en la revisión fijada. No se ha comprobado el acceso remoto.","viewer.passport.payload":"Carga","viewer.passport.payload.role.request":"Solicitud","viewer.passport.payload.role.response":"Respuesta","viewer.passport.payload.role.flow":"Flujo","viewer.passport.payload.diff":"{added} añadidos · {removed} eliminados · {modified} cambiados · {unchanged} sin cambios","viewer.passport.payload.unchanged":"{count} campos sin cambios","viewer.passport.payload.sample":"Carga de ejemplo (solo lectura)","viewer.passport.payload.after":"Carga tras este cambio (solo lectura)","viewer.passport.payload.before":"Carga antes de este cambio (solo lectura)","viewer.passport.payload.field.added":"Añadido {path}: {after}","viewer.passport.payload.field.removed":"Eliminado {path}: {before}","viewer.passport.payload.field.modified":"Cambiado {path}: {before} → {after}","viewer.passport.payload.field.unchanged":"{path}: {after}","viewer.passport.reach":"Alcance definido","viewer.passport.reach.trace":"Trazar la alcanzabilidad definida","viewer.passport.upstream":"Ascendente","viewer.passport.downstream":"Descendente","viewer.passport.upstream.trace":"Trazar la alcanzabilidad definida ascendente","viewer.passport.downstream.trace":"Trazar la alcanzabilidad definida descendente","viewer.passport.close":"Cerrar el pasaporte semántico","viewer.passport.move":"Mover el pasaporte semántico. Arrastra, usa las flechas o pulsa Inicio para restablecer.","viewer.passport.copy":"Copiar enlace","viewer.passport.copy.focus":"Copiar enlace al nodo enfocado","viewer.passport.relations":"Relaciones","viewer.passport.relations.show":"Mostrar relaciones conectadas","viewer.passport.relations.hide":"Ocultar relaciones conectadas","viewer.passport.relations.list":"Relaciones conectadas","viewer.passport.copyRelation":"Copiar relación","viewer.passport.copyNode":"Copiar nodo","viewer.passport.copyPinned":"Copiar enlace a la relación fijada","viewer.passport.copySource":"Copiar enlace al nodo de origen","viewer.passport.copy.focused.success":"Enlace del nodo enfocado copiado","viewer.passport.copy.pinned.success":"Enlace de la relación fijada copiado","viewer.passport.copy.focused.failed":"No se pudo copiar el enlace del nodo enfocado","viewer.passport.copy.pinned.failed":"No se pudo copiar el enlace de la relación fijada","viewer.passport.relationship.none":"No hay relaciones conectadas","viewer.passport.relationship.count.one":"{count} relación","viewer.passport.relationship.count.other":"{count} relaciones","viewer.passport.relationship.show.one":"Mostrar {count} relación conectada","viewer.passport.relationship.show.other":"Mostrar {count} relaciones conectadas","viewer.passport.relationship.summary":"{out} salientes · {in} entrantes{loops}","viewer.passport.relationship.loops":" · {count} bucle","viewer.passport.relationship.explorer":"Explorador de relaciones directas","viewer.passport.relationship.help":"Usa las flechas para explorar las relaciones. Pulsa Enter o Espacio para fijar detalles; Escape las borra.","viewer.passport.relationship.loopsBack":"vuelve sobre sí mismo","viewer.passport.relationship.connectsTo":"conecta a","viewer.passport.relationship.connectsFrom":"conecta desde","viewer.passport.relationship.pinned":"Relación fijada · {from} → {to} · {label}","viewer.passport.relationship.inspect":"Inspeccionar relación {index} de {total}: {from} a {to}, {label}. Pulsa Enter para ver detalles.","viewer.passport.relationship.group.out":"Salientes","viewer.passport.relationship.group.in":"Entrantes","viewer.passport.relationship.group.loop":"Bucles propios","viewer.passport.relationship.row":"{group}: {relationship}, {neighbor}","viewer.passport.relationship.direction.out":"SAL →","viewer.passport.relationship.direction.in":"← ENT","viewer.passport.relationship.direction.loop":"BUCLE","viewer.passport.sourceCount.one":"{count} referencia de fuente verificada","viewer.passport.sourceCount.other":"{count} referencias de fuente verificadas","viewer.passport.repository.open":"Abrir la revisión verificada del repositorio {revision}","viewer.passport.source.open":"Abrir la fuente verificada {path} en la revisión {revision}","viewer.passport.source.openLink":"Abrir ↗","viewer.passport.reach.upstream.one":"Trazar {count} nodo definido ascendente","viewer.passport.reach.upstream.other":"Trazar {count} nodos definidos ascendentes","viewer.passport.reach.downstream.one":"Trazar {count} nodo definido descendente","viewer.passport.reach.downstream.other":"Trazar {count} nodos definidos descendentes","viewer.passport.reach.noUpstream":"No hay nodos definidos ascendentes","viewer.passport.reach.noDownstream":"No hay nodos definidos descendentes","viewer.passport.reach.status":"{direction} · {nodes} nodos · {links} enlaces · máx {hops} saltos","viewer.route.eyebrow":"Ruta","viewer.route.start":"Haz clic donde empieza la ruta","viewer.route.start.find":"Buscar inicio","viewer.route.start.find.aria":"Buscar un inicio de ruta","viewer.route.copy":"Copiar enlace","viewer.route.copy.aria":"Copiar enlace a la ruta trazada","viewer.route.clear":"Borrar","viewer.route.clear.aria":"Borrar la sonda de ruta","viewer.route.traced":"Ruta","viewer.route.pickTwo":"Haz clic en dos nodos del diagrama","viewer.route.pickOne":"Haz clic en un nodo del diagrama","viewer.route.controls":"Controles del recorrido de la ruta","viewer.route.previous":"Posición anterior de la ruta","viewer.route.play":"Reproducir el recorrido de la ruta","viewer.route.pause":"Pausar el recorrido de la ruta","viewer.route.replay":"Repetir el recorrido de la ruta","viewer.route.next":"Posición siguiente de la ruta","viewer.route.journey":"Recorrido","viewer.route.pause.label":"Pausar","viewer.route.replay.label":"Repetir","viewer.route.overview":"Vista general","viewer.route.overview.aria":"Mostrar la vista general completa de la ruta","viewer.route.instructions":"Haz clic en un inicio y luego en un final. La ruta sigue las flechas.","viewer.route.destination":"¿Dónde termina la ruta desde {label}?","viewer.route.destination.find":"Buscar destino","viewer.route.destination.find.aria":"Buscar un destino de ruta alcanzable","viewer.route.differentDestination":"Elige un destino diferente","viewer.route.distinct":"Elige dos nodos distintos.","viewer.route.unreachable":"No se llega a {label} desde aquí","viewer.route.unreachable.detail":"No se llega a {target} desde {source} siguiendo las flechas. Elige un nodo resaltado.","viewer.route.start.instructions":"Luego elige el final. Solo se iluminan los nodos alcanzables.","viewer.route.copy.success":"Enlace de la ruta trazada copiado","viewer.route.copy.failed":"No se pudo copiar el enlace de la ruta trazada","viewer.route.position":"Posición de la ruta {index} de {total}: {label}","viewer.route.step":"Paso {index} de {total} · {phase} · {label}","viewer.route.motionRequired":"El recorrido automático requiere la animación Activa","viewer.route.trigger.clear":"Borrar la ruta trazada","viewer.route.overview.status":"{nodes} · {hops} · ruta más corta","viewer.route.overview.node.one":"{count} nodo","viewer.route.overview.node.other":"{count} nodos","viewer.route.overview.hop.one":"{count} paso","viewer.route.overview.hop.other":"{count} pasos","viewer.route.phase.playing":"Reproduciendo","viewer.route.phase.complete":"Completo","viewer.route.phase.inspecting":"Inspeccionando","viewer.route.destination.count.one":"{count} nodo alcanzable está resaltado. Haz clic en él.","viewer.route.destination.count.other":"{count} nodos alcanzables están resaltados. Haz clic en uno.","viewer.route.noOutgoing":"Ninguna flecha sale de este nodo. Bórralo y elige otro inicio.","viewer.route.result.title":"{source} a {target}","viewer.route.finder.source.title":"Elegir el inicio de la ruta","viewer.route.finder.source.placeholder":"Buscar orígenes de ruta","viewer.route.finder.source.empty":"No hay orígenes de ruta coincidentes","viewer.route.finder.source.results":"Nodos que pueden iniciar una ruta","viewer.route.finder.source.noun":"orígenes de ruta","viewer.route.finder.source.badge":"inicio","viewer.route.finder.target.title":"Destino desde {label}","viewer.route.finder.target.placeholder":"Buscar destinos alcanzables","viewer.route.finder.target.empty":"No hay destinos alcanzables coincidentes","viewer.route.finder.target.results":"Destinos de ruta alcanzables","viewer.route.finder.target.noun":"destinos alcanzables","viewer.route.hop.one":"{count} salto","viewer.route.hop.other":"{count} saltos","viewer.lens.eyebrow":"Lente semántico","viewer.lens.title":"Comparar roles del sistema","viewer.lens.close":"Cerrar el lente semántico","viewer.lens.instruction":"Elige hasta dos tipos semánticos. Uno revela su tráfico real; dos comparan solo las relaciones directas definidas.","viewer.lens.kinds":"Tipos semánticos","viewer.lens.choose":"Elige un tipo para inspeccionar sus nodos y las relaciones que lo tocan.","viewer.lens.copy":"Copiar enlace al lente semántico","viewer.lens.clear":"Borrar el lente semántico","viewer.lens.open":"Abrir el lente semántico","viewer.lens.openActive":"Abrir el lente semántico activo","viewer.lens.legend":"Leyenda semántica","viewer.lens.legend.inspect.one":"Inspeccionar {label}, {count} nodo","viewer.lens.legend.inspect.other":"Inspeccionar {label}, {count} nodos","viewer.lens.kind.count.one":"{label}, {count} nodo","viewer.lens.kind.count.other":"{label}, {count} nodos","viewer.lens.compare.one":"{first} → {second}: {forward} · {second} → {first}: {reverse} · {count} relación directa","viewer.lens.compare.other":"{first} → {second}: {forward} · {second} → {first}: {reverse} · {count} relaciones directas","viewer.lens.single":"{nodes} · {relationships} · los pares conectados permanecen visibles","viewer.lens.node.one":"{count} nodo {label}","viewer.lens.node.other":"{count} nodos {label}","viewer.lens.relationship.one":"{count} relación en contacto","viewer.lens.relationship.other":"{count} relaciones en contacto","viewer.radar.title":"Radar semántico","viewer.radar.building":"Construyendo la vista general","viewer.radar.openFull":"Abrir el radar semántico completo","viewer.radar.open":"Abrir el radar","viewer.radar.close":"Cerrar el radar semántico","viewer.radar.surface":"Vista general del diagrama. Haz clic en un nodo para enfocarlo, o usa las flechas para desplazarte.","viewer.radar.click":"Clic en el nodo","viewer.radar.drag":"Arrastra para desplazar","viewer.radar.space":"El radar semántico necesita más espacio de MAPA.","viewer.radar.nodes":"Nodos del radar del diagrama semántico","viewer.radar.focus":"Enfocar {label} desde el Radar semántico","viewer.radar.status":"{count} nodos · {viewport}","viewer.radar.fullMap":"{count} nodos · mapa completo","viewer.radar.compacted":"Radar compactado para no tapar el Pasaporte semántico ni los controles de MAPA.","viewer.radar.cancelWaiting":"Cancelar la espera del radar semántico por más espacio de MAPA","viewer.radar.needsSpace":"El radar semántico necesita más espacio de MAPA visible","viewer.radar.viewport.full":"mapa completo","viewer.radar.viewport.width":"{percent}% de ancho","viewer.radar.viewport.scale":"{percent}% del viewport","viewer.nav.controls":"Controles de vista del diagrama","viewer.nav.route":"Trazar una ruta dirigida","viewer.nav.route.title":"Trazar ruta (R)","viewer.nav.route.short":"RUTA","viewer.nav.radar":"Abrir el radar semántico","viewer.nav.radar.title":"Radar semántico (M)","viewer.nav.radar.short":"MAPA","viewer.nav.lens":"Abrir el lente semántico","viewer.nav.lens.title":"Lente semántico (L)","viewer.nav.lens.short":"LENTE","viewer.nav.find":"Buscar un nodo","viewer.nav.find.title":"Buscar un nodo (/)","viewer.outline.title":"Índice de nodos","viewer.rail.show":"Notas e índice","viewer.rail.controls":"Panel lateral","viewer.rail.collapse":"Contraer panel lateral","viewer.rail.bottom":"Mover el panel debajo","viewer.rail.right":"Mover el panel al lado","viewer.nav.guide":"Abrir la guía del diagrama","viewer.nav.guide.title":"Guía del diagrama (?)","viewer.nav.zoomOut":"Alejar","viewer.nav.zoomOut.title":"Alejar (-)","viewer.nav.reset":"Restablecer la vista del diagrama","viewer.nav.reset.title":"Restablecer vista (0)","viewer.nav.read":"LEER","viewer.nav.zoomIn":"Acercar","viewer.nav.zoomIn.title":"Acercar (+)","viewer.nav.camera":"{hint}. Restablecer la vista del diagrama","viewer.nav.camera.title":"{semantic}{hint} · restablecer vista (0)","viewer.nav.camera.semantic":"Cámara semántica activa · ","viewer.nav.level.map":"MAPA","viewer.nav.level.read":"LEER","viewer.nav.level.full":"COMPLETO","viewer.nav.level.auto":"AUTO","viewer.nav.detail.map":"Acerca para revelar las etiquetas de relación y el contexto de los nodos","viewer.nav.detail.read":"Acerca de nuevo para revelar etiquetas y anotaciones","viewer.nav.detail.full":"Detalle completo del diagrama","viewer.intent.summary":"{label}. {out} salientes, {in} entrantes{loops}. {total} conexiones. Pulsa Enter para ver detalles.","viewer.intent.loops":", {count} bucle propio","viewer.common.copied":"Copiado","viewer.common.copyFailed":"Error al copiar","viewer.common.copyLink":"Copiar enlace","viewer.common.clear":"Borrar","viewer.common.close":"Cerrar","viewer.passport.explain":"Explicar","viewer.passport.explain.show":"Mostrar la explicación de este nodo","viewer.passport.explanation":"Explicación","viewer.passport.explanation.back":"Explicación de {label}. Activar para volver al pasaporte","viewer.passport.explanation.backLink":"Volver al pasaporte","viewer.passport.drilldowns":"Diagramas secundarios","viewer.passport.drilldowns.list":"Abrir un diagrama secundario","viewer.passport.drilldowns.hint":"Ctrl+clic o doble clic abre la primera entrada","viewer.passport.drilldowns.open":"Abrir {label}","viewer.passport.back":"Volver al diagrama principal","viewer.passport.back.aria":"Volver al diagrama principal","viewer.nav.back":"Volver","viewer.nav.back.title":"Volver al diagrama principal"}}</script>
     <!-- Main Diagram -->
     <div class="diagram-container" data-detail-level="read"
          data-preset-badge-editorial-plate="ARCHIFY / LÁMINA 04">
-      <svg viewBox="0 0 1290 738" role="img" lang="es" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-parent-href="index.html" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
-        <title id="archify-diagram-title">En Corto · Despliegue GCP definido en Terraform (infra/gcp)</title>
-        <desc id="archify-diagram-description">Un diagrama de arquitectura generado por Archify.</desc>
+      <svg viewBox="0 0 853 512" data-reader-fit="intrinsic-height" role="img" lang="es" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-parent-href="index.html" data-quality-profile="showcase" data-motion-choreography="stream">
+        <title id="archify-diagram-title">En Corto · Asistente y conexiones: qué se guarda y quién lo lee</title>
+        <desc id="archify-diagram-description">Un diagrama de flujo de datos generado por Archify.</desc>
         <!-- Definitions -->
         <defs>
           <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
@@ -6292,363 +6241,232 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
           </pattern>
         </defs>
-        <style>
-          svg[data-node-ui] [data-node-id] > rect:not(.c-mask) { stroke-width: 1.25px; }
-          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-frontend { fill: color-mix(in srgb, var(--frontend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--frontend-stroke) 72%, var(--mask)); }
-          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-backend { fill: color-mix(in srgb, var(--backend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--backend-stroke) 72%, var(--mask)); }
-          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-database { fill: color-mix(in srgb, var(--database-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--database-stroke) 72%, var(--mask)); }
-          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-cloud { fill: color-mix(in srgb, var(--cloud-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--cloud-stroke) 72%, var(--mask)); }
-          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-security { fill: color-mix(in srgb, var(--security-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 72%, var(--mask)); }
-          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-messagebus { fill: color-mix(in srgb, var(--messagebus-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--messagebus-stroke) 72%, var(--mask)); }
-          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-external { fill: color-mix(in srgb, var(--external-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--external-stroke) 72%, var(--mask)); }
-          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-region { fill: color-mix(in srgb, var(--cloud-stroke) 3%, transparent); stroke: color-mix(in srgb, var(--cloud-stroke) 42%, var(--lane-stroke)); stroke-dasharray: none; }
-          svg[data-node-ui] .c-security-group { stroke: color-mix(in srgb, var(--security-stroke) 58%, var(--lane-stroke)); }
-          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-security-group { stroke-dasharray: 4 3; }
-          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-lane { stroke: var(--lane-stroke); stroke-dasharray: none; }
-          svg[data-node-ui] [data-graph-role="structural-frame-label-mask"] { rx: 5px; fill: color-mix(in srgb, var(--cloud-stroke) 10%, var(--mask)); stroke: color-mix(in srgb, var(--cloud-stroke) 38%, var(--mask)); stroke-width: .8px; }
-          svg[data-node-ui] [data-composition-frame-kind="security-group"] > [data-graph-role="structural-frame-label-mask"] { fill: color-mix(in srgb, var(--security-stroke) 9%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 36%, var(--mask)); }
-          svg[data-node-ui] .phase-rule { opacity: .5; stroke-dasharray: none; }
-          svg[data-node-ui] .phase-chip { stroke: var(--lane-stroke); stroke-width: .75px; }
-          svg[data-node-ui] g[data-edge-from] > rect.c-mask { rx: 7px; stroke: var(--lane-stroke); stroke-width: .75px; }
-          svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip) { rx: 2px; }
-          svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip) { rx: 3px; }
-        </style>
 
         <!-- Background Grid -->
         <rect width="100%" height="100%" fill="url(#grid)" />
 
-        <!-- Boundaries (behind everything) -->
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="Proyecto GCP" x="30" y="190" width="900" height="480" rx="12" class="c-region" stroke-width="1"/>
+        <!-- Data Stages -->
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="stage" data-composition-frame-id="0" x="16" y="46" width="168" height="392" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="100" y="68" class="t-dim" font-size="9" font-weight="600" text-anchor="middle">01 / Entrada de la operadora</text>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="security-group" data-composition-frame-id="1" data-composition-frame-label="Direct VPC egress · subred 10.42.0.0/26" x="350" y="190" width="580" height="360" rx="8" class="c-security-group" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="stage" data-composition-frame-id="1" x="231" y="46" width="168" height="392" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="315" y="68" class="t-dim" font-size="8.8" font-weight="600" text-anchor="middle">02 / Aplicación (worker / API)</text>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="2" data-composition-frame-label="MongoDB Atlas" x="1010" y="220" width="240" height="120" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="stage" data-composition-frame-id="2" x="446" y="46" width="168" height="392" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="530" y="68" class="t-dim" font-size="9" font-weight="600" text-anchor="middle">03 / Colecciones Mongo</text>
 
-        <!-- Connection paths (before components for correct z-order) -->
-        <g data-graph-role="automatic-crossover" style="--step:0">
-          <path data-graph-role="automatic-crossover-underlay" d="M 474.95 100 L 474.95 220" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="navegador" data-edge-to="api" data-edge-label="HTTPS /acceso" data-edge-key="0" data-composition-points="474.95,100;474.95,220" data-composition-crossover="halo" data-composition-independent="true" d="M 474.95 100 L 474.95 220" class="a-emphasis" data-animate="edge" style="--step:0" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:1">
-          <path data-graph-role="automatic-crossover-underlay" d="M 660 100 L 660 228 Q 660 236 652 236 L 600 236" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="kapso" data-edge-to="api" data-edge-label="Webhook firmado" data-edge-key="1" data-composition-points="660,100;660,236;600,236" data-composition-crossover="halo" data-composition-independent="true" d="M 660 100 L 660 228 Q 660 236 652 236 L 600 236" class="a-security" data-animate="edge" style="--step:1" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:2">
-          <path data-graph-role="automatic-crossover-underlay" d="M 916 40 L 916 32 Q 916 24 908 24 L 592 24 Q 584 24 584 32 L 584 220" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="pey" data-edge-to="api" data-edge-label="Webhook firmado" data-edge-key="2" data-composition-points="916,40;916,24;584,24;584,220" data-composition-crossover="halo" data-composition-independent="true" d="M 916 40 L 916 32 Q 916 24 908 24 L 592 24 Q 584 24 584 32 L 584 220" class="a-security" data-animate="edge" style="--step:2" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:3">
-          <path data-graph-role="automatic-crossover-underlay" d="M 260 248 L 380 248" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="monitoreo" data-edge-to="api" data-edge-label="GET /health" data-edge-key="3" data-composition-points="260,248;380,248" data-composition-crossover="halo" data-composition-independent="true" d="M 260 248 L 380 248" class="a-dashed" data-animate="edge" style="--step:3" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:4">
-          <path data-graph-role="automatic-crossover-underlay" d="M 600 274 L 708 274 Q 716 274 716 282 L 716 300" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="api" data-edge-to="nat" data-edge-label="Salida a Mongo" data-edge-key="4" data-composition-points="600,274;716,274;716,300" data-composition-crossover="halo" data-composition-independent="true" d="M 600 274 L 708 274 Q 716 274 716 282 L 716 300" class="a-default" data-animate="edge" style="--step:4" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:5">
-          <path data-graph-role="automatic-crossover-underlay" d="M 600 476 L 708 476 Q 716 476 716 468 L 716 450" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="worker" data-edge-to="nat" data-edge-label="Toda la salida" data-edge-key="5" data-composition-points="600,476;716,476;716,450" data-composition-crossover="halo" data-composition-independent="true" d="M 600 476 L 708 476 Q 716 476 716 468 L 716 450" class="a-emphasis" data-animate="edge" style="--step:5" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:6">
-          <path data-graph-role="automatic-crossover-underlay" d="M 884 300 L 884 292.5 Q 884 285 891.5 285 L 1040 285" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="nat" data-edge-to="atlas" data-edge-label="Mongo TLS" data-edge-key="6" data-composition-points="884,300;884,285;1040,285" data-composition-crossover="halo" data-composition-independent="true" d="M 884 300 L 884 292.5 Q 884 285 891.5 285 L 1040 285" class="a-security" data-animate="edge" style="--step:6" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:7">
-          <path data-graph-role="automatic-crossover-underlay" d="M 793 300 L 793 100" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="nat" data-edge-to="kapso" data-edge-label="Envío y media" data-edge-key="7" data-composition-points="793,300;793,100" data-composition-crossover="halo" data-composition-independent="true" d="M 793 300 L 793 100" class="a-default" data-animate="edge" style="--step:7" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:8">
-          <path data-graph-role="automatic-crossover-underlay" d="M 807 300 L 807 208 Q 807 200 815 200 L 979 200 Q 987 200 987 192 L 987 100" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="nat" data-edge-to="pey" data-edge-label="Push CoDi" data-edge-key="8" data-composition-points="807,300;807,200;987,200;987,100" data-composition-crossover="halo" data-composition-independent="true" d="M 807 300 L 807 208 Q 807 200 815 200 L 979 200 Q 987 200 987 192 L 987 100" class="a-default" data-animate="edge" style="--step:8" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:9">
-          <path data-graph-role="automatic-crossover-underlay" d="M 900 410 L 1040 410" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="nat" data-edge-to="openai" data-edge-label="Propuestas" data-edge-key="9" data-composition-points="900,410;1040,410" data-composition-crossover="halo" data-composition-independent="true" d="M 900 410 L 1040 410" class="a-default" data-animate="edge" style="--step:9" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:10">
-          <path data-graph-role="automatic-crossover-underlay" d="M 884 450 L 884 508 Q 884 516 892 516 L 1040 516" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="nat" data-edge-to="banxico" data-edge-label="Valida CEP" data-edge-key="10" data-composition-points="884,450;884,516;1040,516" data-composition-crossover="halo" data-composition-independent="true" d="M 884 450 L 884 508 Q 884 516 892 516 L 1040 516" class="a-default" data-animate="edge" style="--step:10" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:11">
-          <path data-graph-role="automatic-crossover-underlay" d="M 260 356 L 388 356 Q 396 356 396 348 L 396 290" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="secretos" data-edge-to="api" data-edge-label="Secretos env" data-edge-key="11" data-composition-points="260,356;396,356;396,290" data-composition-crossover="halo" data-composition-independent="true" d="M 260 356 L 388 356 Q 396 356 396 348 L 396 290" class="a-dashed" data-animate="edge" style="--step:11" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:12">
-          <path data-graph-role="automatic-crossover-underlay" d="M 260 394 L 388 394 Q 396 394 396 402 L 396 460" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="secretos" data-edge-to="worker" data-edge-label="Secretos env" data-edge-key="12" data-composition-points="260,394;396,394;396,460" data-composition-crossover="halo" data-composition-independent="true" d="M 260 394 L 388 394 Q 396 394 396 402 L 396 460" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
-        </g>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="stage" data-composition-frame-id="3" x="661" y="46" width="168" height="392" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="745" y="68" class="t-dim" font-size="8.3" font-weight="600" text-anchor="middle">04 / Uso, siempre con aprobación</text>
 
-        <!-- Components -->
-        <g id="node-navegador" data-node-id="navegador" data-node-label="Navegador" tabindex="0" role="button" aria-label="Enfocar Navegador, Enlace de acceso, Componente de arquitectura" aria-pressed="false" data-node-kind="external" data-node-sublabel="Enlace de acceso" data-node-context="Componente de arquitectura">
-          <title>Navegador · Enlace de acceso · Componente de arquitectura</title>
-          <rect x="400" y="40" width="170" height="60" rx="8" class="c-mask"/>
-          <rect x="400" y="40" width="170" height="60" rx="8" class="c-external" data-animate="node" style="--step:0" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(406 46) scale(0.6875)">
+        <!-- Flow paths -->
+        <path data-edge-from="mensaje" data-edge-to="plan-adapter" data-edge-label="lecturas + borradores" data-edge-key="0" data-edge-id="m-plan" data-composition-points="156,157;259,157" d="M 156 157 L 259 157" class="a-security" data-animate="edge" style="--step:0" stroke-width="1.4" marker-end="url(#arrowhead-security)"/>
+        <path data-edge-from="plan-adapter" data-edge-to="planes" data-edge-label="pasos numerados" data-edge-key="1" data-edge-id="p-guardar" data-composition-points="371,157;474,157" d="M 371 157 L 474 157" class="a-emphasis" data-animate="edge" style="--step:1" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="planes" data-edge-to="aprobar" data-edge-label="plan vigente" data-edge-key="2" data-edge-id="p-aprobar" data-composition-points="586,157;689,157" d="M 586 157 L 689 157" class="a-security" data-animate="edge" style="--step:2" stroke-width="1.4" marker-end="url(#arrowhead-security)"/>
+        <path data-edge-from="recuerda" data-edge-to="memoria-filtro" data-edge-label="hecho propuesto" data-edge-key="3" data-edge-id="r-filtro" data-composition-points="156,271;259,271" d="M 156 271 L 259 271" class="a-security" data-animate="edge" style="--step:3" stroke-width="1.4" marker-end="url(#arrowhead-security)"/>
+        <path data-edge-from="memoria-filtro" data-edge-to="memoria" data-edge-label="quién y cuándo" data-edge-key="4" data-edge-id="f-guardar" data-composition-points="371,271;474,271" d="M 371 271 L 474 271" class="a-emphasis" data-animate="edge" style="--step:4" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="memoria" data-edge-to="contexto" data-edge-label="solo lectura" data-edge-key="5" data-edge-id="mem-contexto" data-composition-points="586,271;689,271" d="M 586 271 L 689 271" class="a-default" data-animate="edge" style="--step:5" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="conectar" data-edge-to="oauth-adapter" data-edge-label="state + PKCE" data-edge-key="6" data-edge-id="c-oauth" data-composition-points="156,385;259,385" d="M 156 385 L 259 385" class="a-security" data-animate="edge" style="--step:6" stroke-width="1.4" marker-end="url(#arrowhead-security)"/>
+        <path data-edge-from="oauth-adapter" data-edge-to="oauth" data-edge-label="token sellado · AAD empresa" data-edge-key="7" data-edge-id="o-guardar" data-composition-points="371,385;454.5,385" d="M 371 385 L 454.5 385" class="a-emphasis" data-animate="edge" style="--step:7" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="oauth" data-edge-to="calendario" data-edge-label="solo el worker descifra" data-edge-key="8" data-edge-id="o-leer" data-composition-points="605.5,385;689,385" d="M 605.5 385 L 689 385" class="a-security" data-animate="edge" style="--step:8" stroke-width="1.4" marker-end="url(#arrowhead-security)"/>
+
+        <!-- Nodes -->
+        <g id="node-mensaje" data-node-id="mensaje" data-node-label="Mensaje libre" tabindex="0" role="button" aria-label="Enfocar Mensaje libre, texto, audio o imagen, 01 / Entrada de la operadora" aria-pressed="false" data-node-kind="external" data-node-sublabel="texto, audio o imagen" data-node-context="01 / Entrada de la operadora">
+          <title>Mensaje libre · texto, audio o imagen · 01 / Entrada de la operadora</title>
+          <rect x="44" y="128" width="112" height="58" rx="6" class="c-mask"/>
+          <rect x="44" y="128" width="112" height="58" rx="6" class="c-external" data-animate="node" style="--step:0" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(50 134) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="485" y="68" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Navegador</text>
-        <text data-detail="context" x="485" y="84" class="t-muted" font-size="10.5" text-anchor="middle">Enlace de acceso</text>
+          <text data-node-label="" data-detail-anchor="" x="100" y="161" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">Mensaje libre</text>
+          <text data-detail="context" x="100" y="174.4" class="t-muted" font-size="7" text-anchor="middle">texto, audio o imagen</text>
         </g>
 
-        <g id="node-kapso" data-node-id="kapso" data-node-label="Kapso · WhatsApp" tabindex="0" role="button" aria-label="Enfocar Kapso · WhatsApp, Webhook y API, Componente de arquitectura" aria-pressed="false" data-node-kind="external" data-node-sublabel="Webhook y API" data-node-context="Componente de arquitectura">
-          <title>Kapso · WhatsApp · Webhook y API · Componente de arquitectura</title>
-          <rect x="640" y="40" width="180" height="60" rx="8" class="c-mask"/>
-          <rect x="640" y="40" width="180" height="60" rx="8" class="c-external" data-animate="node" style="--step:1" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(646 46) scale(0.6875)">
+        <g id="node-recuerda" data-node-id="recuerda" data-node-label="Recuerda / Olvida" tabindex="0" role="button" aria-label="Enfocar Recuerda / Olvida, solo la operadora, 01 / Entrada de la operadora" aria-pressed="false" data-node-kind="external" data-node-sublabel="solo la operadora" data-node-context="01 / Entrada de la operadora">
+          <title>Recuerda / Olvida · solo la operadora · 01 / Entrada de la operadora</title>
+          <rect x="44" y="242" width="112" height="58" rx="6" class="c-mask"/>
+          <rect x="44" y="242" width="112" height="58" rx="6" class="c-external" data-animate="node" style="--step:3" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(50 248) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="730" y="68" class="t-primary" font-size="13.7" font-weight="600" text-anchor="middle">Kapso · WhatsApp</text>
-        <text data-detail="context" x="730" y="84" class="t-muted" font-size="10.5" text-anchor="middle">Webhook y API</text>
+          <text data-node-label="" data-detail-anchor="" x="100" y="275" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">Recuerda / Olvida</text>
+          <text data-detail="context" x="100" y="288.4" class="t-muted" font-size="7" text-anchor="middle">solo la operadora</text>
         </g>
 
-        <g id="node-pey" data-node-id="pey" data-node-label="pey · CoDi" tabindex="0" role="button" aria-label="Enfocar pey · CoDi, Si hay payments, Componente de arquitectura" aria-pressed="false" data-node-kind="external" data-node-sublabel="Si hay payments" data-node-context="Componente de arquitectura">
-          <title>pey · CoDi · Si hay payments · Componente de arquitectura</title>
-          <rect x="900" y="40" width="160" height="60" rx="8" class="c-mask"/>
-          <rect x="900" y="40" width="160" height="60" rx="8" class="c-external" data-animate="node" style="--step:2" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(906 46) scale(0.6875)">
-            <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
-            <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="980" y="68" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">pey · CoDi</text>
-        <text data-detail="context" x="980" y="84" class="t-muted" font-size="10.5" text-anchor="middle">Si hay payments</text>
-        </g>
-
-<a class="archify-drilldown-link" data-archify-drilldown="1" href="sistema.html" aria-label="Cloud Run service api">
-                <g id="node-api" data-node-id="api" data-node-label="Cloud Run service api" tabindex="0" role="button" aria-label="Enfocar Cloud Run service api, Público :3000 · máx 2, Proyecto GCP › Direct VPC egress · subred 10.42.0.0/26" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Público :3000 · máx 2" data-node-tag="runtime" data-node-context="Proyecto GCP › Direct VPC egress · subred 10.42.0.0/26" data-node-drilldowns="[{&quot;href&quot;:&quot;sistema.html&quot;,&quot;label&quot;:&quot;Cloud Run service api&quot;}]">
-          <title>Cloud Run service api · Público :3000 · máx 2 · Proyecto GCP › Direct VPC egress · subred 10.42.0.0/26 · runtime</title>
-          <rect x="380" y="220" width="220" height="70" rx="8" class="c-mask"/>
-          <rect x="380" y="220" width="220" height="70" rx="8" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(386 226) scale(0.6875)">
-            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="490" y="253" class="t-primary" font-size="13.6" font-weight="600" text-anchor="middle">Cloud Run service api</text>
-        <text data-detail="context" x="490" y="269" class="t-muted" font-size="9" text-anchor="middle">Público :3000 · máx 2</text>
-        <text data-detail="fine" x="490" y="282" class="t-backend" font-size="7" text-anchor="middle">runtime</text>
-          <g class="archify-drilldown-mark" data-detail="fine" transform="translate(589 279)" aria-hidden="true">
-          <circle r="6" class="archify-drilldown-mark-disc"/>
-          <path d="M-1.8 -1.6 L2.4 0 L-1.8 1.6" fill="none" class="archify-drilldown-mark-arrow"/>
-        </g>
-        </g>
-        </a>
-
-<a class="archify-drilldown-link" data-archify-drilldown="1" href="sistema.html" aria-label="Cloud Run worker pool">
-                <g id="node-worker" data-node-id="worker" data-node-label="Cloud Run worker pool" tabindex="0" role="button" aria-label="Enfocar Cloud Run worker pool, Manual 0 o 1 instancia, Proyecto GCP › Direct VPC egress · subred 10.42.0.0/26" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Manual 0 o 1 instancia" data-node-tag="runtime" data-node-context="Proyecto GCP › Direct VPC egress · subred 10.42.0.0/26" data-node-drilldowns="[{&quot;href&quot;:&quot;sistema.html&quot;,&quot;label&quot;:&quot;Cloud Run worker pool&quot;}]">
-          <title>Cloud Run worker pool · Manual 0 o 1 instancia · Proyecto GCP › Direct VPC egress · subred 10.42.0.0/26 · runtime</title>
-          <rect x="380" y="460" width="220" height="70" rx="8" class="c-mask"/>
-          <rect x="380" y="460" width="220" height="70" rx="8" class="c-backend" data-animate="node" style="--step:5" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(386 466) scale(0.6875)">
-            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="490" y="493" class="t-primary" font-size="13.6" font-weight="600" text-anchor="middle">Cloud Run worker pool</text>
-        <text data-detail="context" x="490" y="509" class="t-muted" font-size="9" text-anchor="middle">Manual 0 o 1 instancia</text>
-        <text data-detail="fine" x="490" y="522" class="t-backend" font-size="7" text-anchor="middle">runtime</text>
-          <g class="archify-drilldown-mark" data-detail="fine" transform="translate(589 519)" aria-hidden="true">
-          <circle r="6" class="archify-drilldown-mark-disc"/>
-          <path d="M-1.8 -1.6 L2.4 0 L-1.8 1.6" fill="none" class="archify-drilldown-mark-arrow"/>
-        </g>
-        </g>
-        </a>
-
-        <g id="node-nat" data-node-id="nat" data-node-label="VPC + Cloud NAT" tabindex="0" role="button" aria-label="Enfocar VPC + Cloud NAT, IP de salida estática, Proyecto GCP › Direct VPC egress · subred 10.42.0.0/26" aria-pressed="false" data-node-kind="security" data-node-sublabel="IP de salida estática" data-node-tag="foundation" data-node-context="Proyecto GCP › Direct VPC egress · subred 10.42.0.0/26">
-          <title>VPC + Cloud NAT · IP de salida estática · Proyecto GCP › Direct VPC egress · subred 10.42.0.0/26 · foundation</title>
-          <rect x="700" y="300" width="200" height="150" rx="8" class="c-mask"/>
-          <rect x="700" y="300" width="200" height="150" rx="8" class="c-security" data-animate="node" style="--step:5" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(706 306) scale(0.6875)">
+        <g id="node-conectar" data-node-id="conectar" data-node-label="Conectar calendario" tabindex="0" role="button" aria-label="Enfocar Conectar calendario, sesión vigente, 01 / Entrada de la operadora" aria-pressed="false" data-node-kind="security" data-node-sublabel="sesión vigente" data-node-context="01 / Entrada de la operadora">
+          <title>Conectar calendario · sesión vigente · 01 / Entrada de la operadora</title>
+          <rect x="44" y="356" width="112" height="58" rx="6" class="c-mask"/>
+          <rect x="44" y="356" width="112" height="58" rx="6" class="c-security" data-animate="node" style="--step:6" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(50 362) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="800" y="373" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">VPC + Cloud NAT</text>
-        <text data-detail="context" x="800" y="389" class="t-muted" font-size="9" text-anchor="middle">IP de salida estática</text>
-        <text data-detail="fine" x="800" y="442" class="t-security" font-size="7" text-anchor="middle">foundation</text>
+          <text data-node-label="" data-detail-anchor="" x="100" y="388" class="t-primary" font-size="9.1" font-weight="600" text-anchor="middle">Conectar calendario</text>
+          <text data-detail="context" x="100" y="401.2" class="t-muted" font-size="7" text-anchor="middle">sesión vigente</text>
         </g>
 
-        <g id="node-secretos" data-node-id="secretos" data-node-label="Secret Manager + SAs" tabindex="0" role="button" aria-label="Enfocar Secret Manager + SAs, 7 secretos · 2 cuentas, Proyecto GCP" aria-pressed="false" data-node-kind="security" data-node-sublabel="7 secretos · 2 cuentas" data-node-tag="foundation" data-node-context="Proyecto GCP">
-          <title>Secret Manager + SAs · 7 secretos · 2 cuentas · Proyecto GCP · foundation</title>
-          <rect x="60" y="340" width="200" height="70" rx="8" class="c-mask"/>
-          <rect x="60" y="340" width="200" height="70" rx="8" class="c-security" data-animate="node" style="--step:11" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(66 346) scale(0.6875)">
+        <g id="node-plan-adapter" data-node-id="plan-adapter" data-node-label="Asistente" tabindex="0" role="button" aria-label="Enfocar Asistente, plan · solo worker, 02 / Aplicación (worker / API)" aria-pressed="false" data-node-kind="backend" data-node-sublabel="plan · solo worker" data-node-context="02 / Aplicación (worker / API)">
+          <title>Asistente · plan · solo worker · 02 / Aplicación (worker / API)</title>
+          <rect x="259" y="128" width="112" height="58" rx="6" class="c-mask"/>
+          <rect x="259" y="128" width="112" height="58" rx="6" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(265 134) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="315" y="161" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">Asistente</text>
+          <text data-detail="context" x="315" y="174.4" class="t-muted" font-size="7" text-anchor="middle">plan · solo worker</text>
+        </g>
+
+        <g id="node-memoria-filtro" data-node-id="memoria-filtro" data-node-label="Filtro de memoria" tabindex="0" role="button" aria-label="Enfocar Filtro de memoria, sin pagos ni saldos, 02 / Aplicación (worker / API)" aria-pressed="false" data-node-kind="security" data-node-sublabel="sin pagos ni saldos" data-node-context="02 / Aplicación (worker / API)">
+          <title>Filtro de memoria · sin pagos ni saldos · 02 / Aplicación (worker / API)</title>
+          <rect x="259" y="242" width="112" height="58" rx="6" class="c-mask"/>
+          <rect x="259" y="242" width="112" height="58" rx="6" class="c-security" data-animate="node" style="--step:4" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(265 248) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="160" y="373" class="t-primary" font-size="12.6" font-weight="600" text-anchor="middle">Secret Manager + SAs</text>
-        <text data-detail="context" x="160" y="389" class="t-muted" font-size="9" text-anchor="middle">7 secretos · 2 cuentas</text>
-        <text data-detail="fine" x="160" y="402" class="t-security" font-size="7" text-anchor="middle">foundation</text>
+          <text data-node-label="" data-detail-anchor="" x="315" y="275" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">Filtro de memoria</text>
+          <text data-detail="context" x="315" y="288.4" class="t-muted" font-size="7" text-anchor="middle">sin pagos ni saldos</text>
         </g>
 
-        <g id="node-registry" data-node-id="registry" data-node-label="Artifact Registry" tabindex="0" role="button" aria-label="Enfocar Artifact Registry, Repositorio Docker, Proyecto GCP" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="Repositorio Docker" data-node-tag="foundation" data-node-context="Proyecto GCP">
-          <title>Artifact Registry · Repositorio Docker · Proyecto GCP · foundation</title>
-          <rect x="60" y="460" width="200" height="70" rx="8" class="c-mask"/>
-          <rect x="60" y="460" width="200" height="70" rx="8" class="c-cloud" data-animate="node" style="--step:7" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(66 466) scale(0.6875)">
-            <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
+        <g id="node-oauth-adapter" data-node-id="oauth-adapter" data-node-label="Conectar" tabindex="0" role="button" aria-label="Enfocar Conectar, PKCE + sealed box, 02 / Aplicación (worker / API)" aria-pressed="false" data-node-kind="security" data-node-sublabel="PKCE + sealed box" data-node-context="02 / Aplicación (worker / API)">
+          <title>Conectar · PKCE + sealed box · 02 / Aplicación (worker / API)</title>
+          <rect x="259" y="356" width="112" height="58" rx="6" class="c-mask"/>
+          <rect x="259" y="356" width="112" height="58" rx="6" class="c-security" data-animate="node" style="--step:7" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(265 362) scale(0.6875)">
+            <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
+            <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="160" y="493" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Artifact Registry</text>
-        <text data-detail="context" x="160" y="509" class="t-muted" font-size="9" text-anchor="middle">Repositorio Docker</text>
-        <text data-detail="fine" x="160" y="522" class="t-cloud" font-size="7" text-anchor="middle">foundation</text>
+          <text data-node-label="" data-detail-anchor="" x="305" y="377" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">Conectar</text>
+          <text data-detail="context" x="315" y="393" class="t-muted" font-size="7" text-anchor="middle">PKCE + sealed box</text>
         </g>
 
-        <g id="node-monitoreo" data-node-id="monitoreo" data-node-label="Cloud Monitoring" tabindex="0" role="button" aria-label="Enfocar Cloud Monitoring, Uptime y alertas, Proyecto GCP" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="Uptime y alertas" data-node-tag="foundation + runtime" data-node-context="Proyecto GCP">
-          <title>Cloud Monitoring · Uptime y alertas · Proyecto GCP · foundation + runtime</title>
-          <rect x="60" y="220" width="200" height="70" rx="8" class="c-mask"/>
-          <rect x="60" y="220" width="200" height="70" rx="8" class="c-cloud" data-animate="node" style="--step:3" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(66 226) scale(0.6875)">
-            <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="160" y="253" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Cloud Monitoring</text>
-        <text data-detail="context" x="160" y="269" class="t-muted" font-size="9" text-anchor="middle">Uptime y alertas</text>
-        <text data-detail="fine" x="160" y="282" class="t-cloud" font-size="7" text-anchor="middle">foundation + runtime</text>
-        </g>
-
-        <g id="node-estado" data-node-id="estado" data-node-label="Bucket GCS de estado" tabindex="0" role="button" aria-label="Enfocar Bucket GCS de estado, Versionado, no público, Proyecto GCP" aria-pressed="false" data-node-kind="database" data-node-sublabel="Versionado, no público" data-node-tag="bootstrap" data-node-context="Proyecto GCP">
-          <title>Bucket GCS de estado · Versionado, no público · Proyecto GCP · bootstrap</title>
-          <rect x="60" y="580" width="200" height="70" rx="8" class="c-mask"/>
-          <rect x="60" y="580" width="200" height="70" rx="8" class="c-database" data-animate="node" style="--step:9" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(66 586) scale(0.6875)">
+        <g id="node-planes" data-node-id="planes" data-node-label="assistant_plans" tabindex="0" role="button" aria-label="Enfocar assistant_plans, pasos · vence 10 min, 03 / Colecciones Mongo" aria-pressed="false" data-node-kind="database" data-node-sublabel="pasos · vence 10 min" data-node-context="03 / Colecciones Mongo">
+          <title>assistant_plans · pasos · vence 10 min · 03 / Colecciones Mongo</title>
+          <rect x="474" y="128" width="112" height="58" rx="6" class="c-mask"/>
+          <rect x="474" y="128" width="112" height="58" rx="6" class="c-database" data-animate="node" style="--step:2" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(480 134) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="160" y="613" class="t-primary" font-size="12.6" font-weight="600" text-anchor="middle">Bucket GCS de estado</text>
-        <text data-detail="context" x="160" y="629" class="t-muted" font-size="9" text-anchor="middle">Versionado, no público</text>
-        <text data-detail="fine" x="160" y="642" class="t-database" font-size="7" text-anchor="middle">bootstrap</text>
+          <text data-node-label="" data-detail-anchor="" x="530" y="161" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">assistant_plans</text>
+          <text data-detail="context" x="530" y="174.4" class="t-muted" font-size="7" text-anchor="middle">pasos · vence 10 min</text>
         </g>
 
-<a class="archify-drilldown-link" data-archify-drilldown="1" href="datos.html" aria-label="MongoDB Atlas M0">
-                <g id="node-atlas" data-node-id="atlas" data-node-label="MongoDB Atlas M0" tabindex="0" role="button" aria-label="Enfocar MongoDB Atlas M0, Solo IP del NAT, MongoDB Atlas" aria-pressed="false" data-node-kind="database" data-node-sublabel="Solo IP del NAT" data-node-tag="atlas" data-node-context="MongoDB Atlas" data-node-drilldowns="[{&quot;href&quot;:&quot;datos.html&quot;,&quot;label&quot;:&quot;MongoDB Atlas M0&quot;}]">
-          <title>MongoDB Atlas M0 · Solo IP del NAT · MongoDB Atlas · atlas</title>
-          <rect x="1040" y="250" width="180" height="70" rx="8" class="c-mask"/>
-          <rect x="1040" y="250" width="180" height="70" rx="8" class="c-database" data-animate="node" style="--step:7" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1046 256) scale(0.6875)">
+        <g id="node-memoria" data-node-id="memoria" data-node-label="business_memory" tabindex="0" role="button" aria-label="Enfocar business_memory, hechos aprobados, 03 / Colecciones Mongo" aria-pressed="false" data-node-kind="database" data-node-sublabel="hechos aprobados" data-node-context="03 / Colecciones Mongo">
+          <title>business_memory · hechos aprobados · 03 / Colecciones Mongo</title>
+          <rect x="474" y="242" width="112" height="58" rx="6" class="c-mask"/>
+          <rect x="474" y="242" width="112" height="58" rx="6" class="c-database" data-animate="node" style="--step:5" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(480 248) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="1130" y="283" class="t-primary" font-size="13.7" font-weight="600" text-anchor="middle">MongoDB Atlas M0</text>
-        <text data-detail="context" x="1130" y="299" class="t-muted" font-size="9" text-anchor="middle">Solo IP del NAT</text>
-        <text data-detail="fine" x="1130" y="312" class="t-database" font-size="7" text-anchor="middle">atlas</text>
-          <g class="archify-drilldown-mark" data-detail="fine" transform="translate(1209 309)" aria-hidden="true">
-          <circle r="6" class="archify-drilldown-mark-disc"/>
-          <path d="M-1.8 -1.6 L2.4 0 L-1.8 1.6" fill="none" class="archify-drilldown-mark-arrow"/>
+          <text data-node-label="" data-detail-anchor="" x="530" y="275" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">business_memory</text>
+          <text data-detail="context" x="530" y="288.4" class="t-muted" font-size="7" text-anchor="middle">hechos aprobados</text>
         </g>
-        </g>
-        </a>
 
-        <g id="node-openai" data-node-id="openai" data-node-label="OpenAI" tabindex="0" role="button" aria-label="Enfocar OpenAI, Si hay llm, Componente de arquitectura" aria-pressed="false" data-node-kind="external" data-node-sublabel="Si hay llm" data-node-context="Componente de arquitectura">
-          <title>OpenAI · Si hay llm · Componente de arquitectura</title>
-          <rect x="1040" y="380" width="180" height="60" rx="8" class="c-mask"/>
-          <rect x="1040" y="380" width="180" height="60" rx="8" class="c-external" data-animate="node" style="--step:10" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(1046 386) scale(0.6875)">
-            <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
-            <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
+        <g id="node-oauth" data-node-id="oauth" data-node-label="Conexiones OAuth" tabindex="0" role="button" aria-label="Enfocar Conexiones OAuth, oauth_requests · oauth_connections, 03 / Colecciones Mongo" aria-pressed="false" data-node-kind="database" data-node-sublabel="oauth_requests · oauth_connections" data-node-context="03 / Colecciones Mongo">
+          <title>Conexiones OAuth · oauth_requests · oauth_connections · 03 / Colecciones Mongo</title>
+          <rect x="454.5" y="356" width="151" height="58" rx="6" class="c-mask"/>
+          <rect x="454.5" y="356" width="151" height="58" rx="6" class="c-database" data-animate="node" style="--step:8" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(460.5 362) scale(0.6875)">
+            <ellipse cx="8" cy="4" rx="5" ry="2"/>
+            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="1130" y="408" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">OpenAI</text>
-        <text data-detail="context" x="1130" y="424" class="t-muted" font-size="10.5" text-anchor="middle">Si hay llm</text>
+          <text data-node-label="" data-detail-anchor="" x="530" y="389" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">Conexiones OAuth</text>
+          <text data-detail="context" x="530" y="402.4" class="t-muted" font-size="7" text-anchor="middle">oauth_requests · oauth_connections</text>
         </g>
 
-        <g id="node-banxico" data-node-id="banxico" data-node-label="Banxico CEP" tabindex="0" role="button" aria-label="Enfocar Banxico CEP, Validador público, Componente de arquitectura" aria-pressed="false" data-node-kind="external" data-node-sublabel="Validador público" data-node-context="Componente de arquitectura">
-          <title>Banxico CEP · Validador público · Componente de arquitectura</title>
-          <rect x="1040" y="500" width="180" height="60" rx="8" class="c-mask"/>
-          <rect x="1040" y="500" width="180" height="60" rx="8" class="c-external" data-animate="node" style="--step:11" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(1046 506) scale(0.6875)">
-            <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
-            <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
+        <g id="node-aprobar" data-node-id="aprobar" data-node-label="Aprobar todo / 1,3" tabindex="0" role="button" aria-label="Enfocar Aprobar todo / 1,3, cada paso una vez, 04 / Uso, siempre con aprobación" aria-pressed="false" data-node-kind="security" data-node-sublabel="cada paso una vez" data-node-context="04 / Uso, siempre con aprobación">
+          <title>Aprobar todo / 1,3 · cada paso una vez · 04 / Uso, siempre con aprobación</title>
+          <rect x="689" y="128" width="112" height="58" rx="6" class="c-mask"/>
+          <rect x="689" y="128" width="112" height="58" rx="6" class="c-security" data-animate="node" style="--step:3" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(695 134) scale(0.6875)">
+            <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
+            <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="1130" y="528" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Banxico CEP</text>
-        <text data-detail="context" x="1130" y="544" class="t-muted" font-size="9" text-anchor="middle">Validador público</text>
+          <text data-node-label="" data-detail-anchor="" x="745" y="160.6" class="t-primary" font-size="9.6" font-weight="600" text-anchor="middle">Aprobar todo / 1,3</text>
+          <text data-detail="context" x="745" y="173.9" class="t-muted" font-size="7" text-anchor="middle">cada paso una vez</text>
         </g>
 
-        <!-- Connection labels -->
-        <g data-detail="context" data-edge-from="navegador" data-edge-to="api" data-edge-label="HTTPS /acceso" data-edge-key="0">
-          <rect x="396.55" y="153" width="72.4" height="14" rx="3" class="c-mask"/>
-          <text x="432.75" y="163" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="68.4" lengthAdjust="spacingAndGlyphs" text-anchor="middle">HTTPS /acceso</text>
-        </g>
-        <g data-detail="context" data-edge-from="kapso" data-edge-to="api" data-edge-label="Webhook firmado" data-edge-key="1">
-          <rect x="661" y="209" width="82" height="14" rx="3" class="c-mask"/>
-          <text x="702" y="219" class="t-edge-security" font-size="10" font-weight="500" textLength="78" lengthAdjust="spacingAndGlyphs" text-anchor="middle">Webhook firmado</text>
-        </g>
-        <g data-detail="context" data-edge-from="pey" data-edge-to="api" data-edge-label="Webhook firmado" data-edge-key="2">
-          <rect x="709" y="4" width="82" height="14" rx="3" class="c-mask"/>
-          <text x="750" y="14" class="t-edge-security" font-size="10" font-weight="500" textLength="78" lengthAdjust="spacingAndGlyphs" text-anchor="middle">Webhook firmado</text>
-        </g>
-        <g data-detail="context" data-edge-from="monitoreo" data-edge-to="api" data-edge-label="GET /health" data-edge-key="3">
-          <rect x="288.6" y="228" width="62.8" height="14" rx="3" class="c-mask"/>
-          <text x="320" y="238" class="t-edge-dashed" font-size="10" font-weight="500" textLength="58.8" lengthAdjust="spacingAndGlyphs" text-anchor="middle">GET /health</text>
-        </g>
-        <g data-detail="context" data-edge-from="api" data-edge-to="nat" data-edge-label="Salida a Mongo" data-edge-key="4">
-          <rect x="619.4" y="254" width="77.2" height="14" rx="3" class="c-mask"/>
-          <text x="658" y="264" class="t-edge-default" font-size="10" font-weight="500" textLength="73.2" lengthAdjust="spacingAndGlyphs" text-anchor="middle">Salida a Mongo</text>
-        </g>
-        <g data-detail="context" data-edge-from="worker" data-edge-to="nat" data-edge-label="Toda la salida" data-edge-key="5">
-          <rect x="619.4" y="456" width="77.2" height="14" rx="3" class="c-mask"/>
-          <text x="658" y="466" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="73.2" lengthAdjust="spacingAndGlyphs" text-anchor="middle">Toda la salida</text>
-        </g>
-        <g data-detail="context" data-edge-from="nat" data-edge-to="atlas" data-edge-label="Mongo TLS" data-edge-key="6">
-          <rect x="935.4" y="265" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
-          <text x="962" y="275" class="t-edge-security" font-size="10" font-weight="500" textLength="49.199999999999996" lengthAdjust="spacingAndGlyphs" text-anchor="middle">Mongo TLS</text>
-        </g>
-        <g data-detail="context" data-edge-from="nat" data-edge-to="kapso" data-edge-label="Envío y media" data-edge-key="7">
-          <rect x="714.5999999999999" y="193" width="72.4" height="14" rx="3" class="c-mask"/>
-          <text x="750.8" y="203" class="t-edge-default" font-size="8" text-anchor="middle">Envío y media</text>
-        </g>
-        <g data-detail="context" data-edge-from="nat" data-edge-to="pey" data-edge-label="Push CoDi" data-edge-key="8">
-          <rect x="870.4" y="180" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
-          <text x="897" y="190" class="t-edge-default" font-size="10" font-weight="500" textLength="49.199999999999996" lengthAdjust="spacingAndGlyphs" text-anchor="middle">Push CoDi</text>
-        </g>
-        <g data-detail="context" data-edge-from="nat" data-edge-to="openai" data-edge-label="Propuestas" data-edge-key="9">
-          <rect x="941" y="390" width="58" height="14" rx="3" class="c-mask"/>
-          <text x="970" y="400" class="t-edge-default" font-size="10" font-weight="500" textLength="54" lengthAdjust="spacingAndGlyphs" text-anchor="middle">Propuestas</text>
-        </g>
-        <g data-detail="context" data-edge-from="nat" data-edge-to="banxico" data-edge-label="Valida CEP" data-edge-key="10">
-          <rect x="933" y="496" width="58" height="14" rx="3" class="c-mask"/>
-          <text x="962" y="506" class="t-edge-default" font-size="10" font-weight="500" textLength="54" lengthAdjust="spacingAndGlyphs" text-anchor="middle">Valida CEP</text>
-        </g>
-        <g data-detail="context" data-edge-from="secretos" data-edge-to="api" data-edge-label="Secretos env" data-edge-key="11">
-          <rect x="294.2" y="336" width="67.6" height="14" rx="3" class="c-mask"/>
-          <text x="328" y="346" class="t-edge-dashed" font-size="10" font-weight="500" textLength="63.599999999999994" lengthAdjust="spacingAndGlyphs" text-anchor="middle">Secretos env</text>
-        </g>
-        <g data-detail="context" data-edge-from="secretos" data-edge-to="worker" data-edge-label="Secretos env" data-edge-key="12">
-          <rect x="362.2" y="407" width="67.6" height="14" rx="3" class="c-mask"/>
-          <text x="396" y="417" class="t-edge-dashed" font-size="10" font-weight="500" textLength="63.599999999999994" lengthAdjust="spacingAndGlyphs" text-anchor="middle">Secretos env</text>
+        <g id="node-contexto" data-node-id="contexto" data-node-label="Contexto del LLM" tabindex="0" role="button" aria-label="Enfocar Contexto del LLM, datos, no instrucciones, 04 / Uso, siempre con aprobación" aria-pressed="false" data-node-kind="backend" data-node-sublabel="datos, no instrucciones" data-node-context="04 / Uso, siempre con aprobación">
+          <title>Contexto del LLM · datos, no instrucciones · 04 / Uso, siempre con aprobación</title>
+          <rect x="689" y="242" width="112" height="58" rx="6" class="c-mask"/>
+          <rect x="689" y="242" width="112" height="58" rx="6" class="c-backend" data-animate="node" style="--step:6" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(695 248) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="745" y="275" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">Contexto del LLM</text>
+          <text data-detail="context" x="745" y="288.4" class="t-muted" font-size="7" text-anchor="middle">datos, no instrucciones</text>
         </g>
 
-        <!-- Boundary labels (foreground masks keep routes out of titles) -->
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="region" data-composition-frame-label="Proyecto GCP">
-          <rect data-graph-role="structural-frame-label-mask" x="34" y="200" width="74.8" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="38" y="213" class="t-cloud" font-size="9" font-weight="600">Proyecto GCP</text>
+        <g id="node-calendario" data-node-id="calendario" data-node-label="Skill calendario" tabindex="0" role="button" aria-label="Enfocar Skill calendario, solo lectura · worker, 04 / Uso, siempre con aprobación" aria-pressed="false" data-node-kind="backend" data-node-sublabel="solo lectura · worker" data-node-context="04 / Uso, siempre con aprobación">
+          <title>Skill calendario · solo lectura · worker · 04 / Uso, siempre con aprobación</title>
+          <rect x="689" y="356" width="112" height="58" rx="6" class="c-mask"/>
+          <rect x="689" y="356" width="112" height="58" rx="6" class="c-backend" data-animate="node" style="--step:9" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(695 362) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="745" y="389" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">Skill calendario</text>
+          <text data-detail="context" x="745" y="402.4" class="t-muted" font-size="7" text-anchor="middle">solo lectura · worker</text>
         </g>
 
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="1" data-composition-frame-kind="security-group" data-composition-frame-label="Direct VPC egress · subred 10.42.0.0/26">
-          <rect data-graph-role="structural-frame-label-mask" x="354" y="200" width="220.6" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="358" y="213" class="t-security" font-size="9" font-weight="600">Direct VPC egress · subred 10.42.0.0/26</text>
+        <!-- Flow labels -->
+        <g data-detail="context" data-edge-from="mensaje" data-edge-to="plan-adapter" data-edge-label="lecturas + borradores" data-edge-key="0" data-edge-id="m-plan">
+          <rect x="150.05" y="108" width="114.9" height="16" rx="4" class="c-mask"/>
+          <text x="207.5" y="119" class="t-edge-security" font-size="8" text-anchor="middle">lecturas + borradores</text>
         </g>
-
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="2" data-composition-frame-kind="region" data-composition-frame-label="MongoDB Atlas">
-          <rect data-graph-role="structural-frame-label-mask" x="1014" y="230" width="80.2" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="1018" y="243" class="t-cloud" font-size="9" font-weight="600">MongoDB Atlas</text>
+        <g data-detail="context" data-edge-from="plan-adapter" data-edge-to="planes" data-edge-label="pasos numerados" data-edge-key="1" data-edge-id="p-guardar">
+          <rect x="379.75" y="136" width="85.5" height="16" rx="4" class="c-mask"/>
+          <text x="422.5" y="147" class="t-edge-emphasis" font-size="8" text-anchor="middle">pasos numerados</text>
+        </g>
+        <g data-detail="context" data-edge-from="planes" data-edge-to="aprobar" data-edge-label="plan vigente" data-edge-key="2" data-edge-id="p-aprobar">
+          <rect x="602.1" y="136" width="70.8" height="16" rx="4" class="c-mask"/>
+          <text x="637.5" y="147" class="t-edge-security" font-size="8" text-anchor="middle">plan vigente</text>
+        </g>
+        <g data-detail="context" data-edge-from="recuerda" data-edge-to="memoria-filtro" data-edge-label="hecho propuesto" data-edge-key="3" data-edge-id="r-filtro">
+          <rect x="164.75" y="250" width="85.5" height="16" rx="4" class="c-mask"/>
+          <text x="207.5" y="261" class="t-edge-security" font-size="8" text-anchor="middle">hecho propuesto</text>
+        </g>
+        <g data-detail="context" data-edge-from="memoria-filtro" data-edge-to="memoria" data-edge-label="quién y cuándo" data-edge-key="4" data-edge-id="f-guardar">
+          <rect x="382.2" y="250" width="80.6" height="16" rx="4" class="c-mask"/>
+          <text x="422.5" y="261" class="t-edge-emphasis" font-size="8" text-anchor="middle">quién y cuándo</text>
+        </g>
+        <g data-detail="context" data-edge-from="memoria" data-edge-to="contexto" data-edge-label="solo lectura" data-edge-key="5" data-edge-id="mem-contexto">
+          <rect x="602.1" y="250" width="70.8" height="16" rx="4" class="c-mask"/>
+          <text x="637.5" y="261" class="t-edge-default" font-size="8" text-anchor="middle">solo lectura</text>
+        </g>
+        <g data-detail="context" data-edge-from="conectar" data-edge-to="oauth-adapter" data-edge-label="state + PKCE" data-edge-key="6" data-edge-id="c-oauth">
+          <rect x="172.1" y="364" width="70.8" height="16" rx="4" class="c-mask"/>
+          <text x="207.5" y="375" class="t-edge-security" font-size="8" text-anchor="middle">state + PKCE</text>
+        </g>
+        <g data-detail="context" data-edge-from="oauth-adapter" data-edge-to="oauth" data-edge-label="token sellado · AAD empresa" data-edge-key="7" data-edge-id="o-guardar">
+          <rect x="340.6" y="336" width="144.3" height="16" rx="4" class="c-mask"/>
+          <text x="412.75" y="347" class="t-edge-emphasis" font-size="8" text-anchor="middle">token sellado · AAD empresa</text>
+        </g>
+        <g data-detail="context" data-edge-from="oauth" data-edge-to="calendario" data-edge-label="solo el worker descifra" data-edge-key="8" data-edge-id="o-leer">
+          <rect x="584.9" y="336" width="124.7" height="16" rx="4" class="c-mask"/>
+          <text x="647.25" y="347" class="t-edge-security" font-size="8" text-anchor="middle">solo el worker descifra</text>
         </g>
 
         <!-- Legend -->
         <g data-legend="" data-legend-bridge="">
-          <text x="40" y="702" class="t-primary" font-size="12" font-weight="650">Leyenda</text>
-          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="Backend" data-legend-x="40" data-legend-baseline="722" data-legend-width="87">
-            <rect x="40" y="713" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
-            <text x="62" y="722" class="t-muted" font-size="10" font-weight="500">Backend</text>
+          <text x="40" y="456" class="t-primary" font-size="12" font-weight="650">Leyenda</text>
+          <g data-legend-semantic-kind="emphasis" data-legend-x="40" data-legend-baseline="476" data-legend-width="136">
+            <path d="M 40 473 L 74 473" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+            <text x="83" y="476" class="t-muted" font-size="10" font-weight="500">datos primarios</text>
           </g>
-          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="Base de datos" data-legend-x="149" data-legend-baseline="722" data-legend-width="124">
-            <rect x="149" y="713" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
-            <text x="171" y="722" class="t-muted" font-size="10" font-weight="500">Base de datos</text>
+          <g data-legend-semantic-kind="security" data-legend-x="198" data-legend-baseline="476" data-legend-width="130">
+            <path d="M 198 473 L 232 473" class="a-security" stroke-width="1.4" marker-end="url(#arrowhead-security)"/>
+            <text x="241" y="476" class="t-muted" font-size="10" font-weight="500">política / PII</text>
           </g>
-          <g data-legend-semantic-kind="cloud" data-legend-kind="cloud" data-legend-label="Nube" data-legend-x="295" data-legend-baseline="722" data-legend-width="68">
-            <rect x="295" y="713" width="16" height="10" rx="2.5" class="c-cloud" stroke-width="1"/>
-            <text x="317" y="722" class="t-muted" font-size="10" font-weight="500">Nube</text>
+          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="almacén de datos" data-legend-x="350" data-legend-baseline="476" data-legend-width="143">
+            <rect x="350" y="468" width="14" height="9" rx="2" class="c-database" stroke-width="1"/>
+            <text x="372" y="476" class="t-muted" font-size="10" font-weight="500">almacén de datos</text>
           </g>
-          <g data-legend-semantic-kind="security" data-legend-kind="security" data-legend-label="Seguridad" data-legend-x="385" data-legend-baseline="722" data-legend-width="99">
-            <rect x="385" y="713" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
-            <text x="407" y="722" class="t-muted" font-size="10" font-weight="500">Seguridad</text>
-          </g>
-          <g data-legend-semantic-kind="external" data-legend-kind="external" data-legend-label="Externo" data-legend-x="506" data-legend-baseline="722" data-legend-width="87">
-            <rect x="506" y="713" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
-            <text x="528" y="722" class="t-muted" font-size="10" font-weight="500">Externo</text>
+          <g data-legend-semantic-kind="default" data-legend-x="515" data-legend-baseline="476" data-legend-width="130">
+            <path d="M 515 473 L 549 473" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+            <text x="558" y="476" class="t-muted" font-size="10" font-weight="500">flujo de datos</text>
           </g>
         </g>
       </svg>
@@ -6852,34 +6670,23 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div class="cards">
       <div class="card">
         <div class="card-header">
-          <div class="card-dot cyan"></div>
-          <h3>Cómo leer el despliegue</h3>
-        </div>
-        <ul>
-          <li>Entrada: solo el servicio api es público. Navegador, Kapso y pey llegan a su URL run.app.</li>
-          <li>Salida: api y worker salen por la VPC y el NAT con una IP fija. La API solo habla con Atlas; Kapso, pey, OpenAI y Banxico los llama el worker.</li>
-        </ul>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
           <div class="card-dot violet"></div>
-          <h3>Cuatro stacks en orden</h3>
+          <h3>Asistente y conexiones (ADR 0014 y 0015)</h3>
         </div>
         <ul>
-          <li>bootstrap: bucket de estado. foundation: APIs, registro, SAs, secretos, red y observabilidad.</li>
-          <li>atlas: clúster, lista IP, roles, usuarios y versiones de Mongo URI. runtime: servicio api, worker pool, uptime y alertas.</li>
+          <li>La memoria solo guarda lo que la operadora aprueba con Recuerda; nunca pagos, saldos ni descuentos, y nada de lo que llega en medios.</li>
+          <li>El refresh token se guarda cifrado con la llave pública; solo el worker tiene la privada. El LLM ve el calendario como datos, nunca el token.</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div class="card-dot amber"></div>
-          <h3>Estado real</h3>
+          <h3>Lo que nunca pasa</h3>
         </div>
         <ul>
-          <li>Definido y validado con terraform validate y test en CI; este diagrama no acredita que el entorno esté aplicado.</li>
-          <li>pey y OpenAI dependen de var.payments y var.llm; sin ellos no se montan sus secretos.</li>
+          <li>Un paciente, audio, imagen o documento no escribe memoria ni aprueba nada.</li>
+          <li>El LLM no tiene herramientas de escritura ni ve tokens; cobrar, enviar o crear un evento siempre espera Aprobar.</li>
         </ul>
       </div>
     </div>
@@ -6948,37 +6755,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </details>
   </footer>
 
-  <dialog id="code-analysis-dialog" class="no-print" aria-labelledby="code-analysis-title">
-    <header class="analysis-info-header">
-      <span class="analysis-info-mark" aria-hidden="true"></span>
-      <div class="analysis-info-heading">
-        <h2 id="code-analysis-title">Diagnóstico de arquitectura</h2>
-        <p class="analysis-info-badge">Integrado en Archify, se ejecuta en tu equipo</p>
-      </div>
-      <form method="dialog">
-        <button class="analysis-info-close" type="submit" aria-label="Cerrar" autofocus><span class="analysis-info-glyph" aria-hidden="true"></span></button>
-      </form>
-    </header>
-    <ul class="analysis-info-features">
-      <li data-feature="star"><span class="analysis-info-icon" aria-hidden="true"></span><span class="analysis-info-copy"><strong>Mapa estelar radial</strong> <span>Explora las dependencias entre archivos y funciones en un mapa estelar radial.</span></span></li>
-      <li data-feature="model"><span class="analysis-info-icon" aria-hidden="true"></span><span class="analysis-info-copy"><strong>Modelo 3D giratorio</strong> <span>Gira un modelo 3D para ver cómo se conectan los módulos.</span></span></li>
-      <li data-feature="counts"><span class="analysis-info-icon" aria-hidden="true"></span><span class="analysis-info-copy"><strong>Problemas por componente</strong> <span>Consulta cuántos problemas hay en cada componente del diagrama, las zonas con más dependencias, los ciclos y las dependencias que el diagrama no muestra.</span></span></li>
-      <li data-feature="fix"><span class="analysis-info-icon" aria-hidden="true"></span><span class="analysis-info-copy"><strong>Código fuente y correcciones con IA</strong> <span>Abre el código fuente de cada hallazgo y encárgale a una IA que lo corrija.</span></span></li>
-    </ul>
-    <section class="analysis-info-start">
-      <p class="analysis-info-ask">Pídele a tu asistente de IA:</p>
-      <div class="analysis-info-bubble">
-        <div class="analysis-info-prompt">
-          <p><q id="code-analysis-prompt">Usa Archify para crear un diagrama de arquitectura de este proyecto e iniciar el diagnóstico de arquitectura.</q></p>
-        </div>
-        <button id="code-analysis-copy" type="button">
-          <span class="analysis-info-glyph" aria-hidden="true"></span>
-          <span>Copiar instrucción</span>
-        </button>
-      </div>
-      <div id="code-analysis-copy-status" role="status"></div>
-    </section>
-  </dialog>
 
   <script>
     var Archify = {};

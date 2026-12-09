@@ -10,7 +10,7 @@
     "repository": {
       "url": "https://example.invalid/en-corto.git",
       "link_mode": "local-only",
-      "revision": "60e034c0a4bb3704c974108119231a28986793a5"
+      "revision": "6e4522f50f62cd228c5141e9de50d6d5e9e695a8"
     },
     "legend": {
       "mode": "hidden"
@@ -63,13 +63,13 @@
         {
           "path": "scripts/e2e/impact.mjs",
           "line": 116,
-          "end_line": 196,
+          "end_line": 194,
           "label": "classify"
         },
         {
           "path": "scripts/e2e/impact.mjs",
-          "line": 198,
-          "end_line": 231,
+          "line": 196,
+          "end_line": 229,
           "label": "getPlan"
         }
       ]
@@ -88,13 +88,13 @@
         {
           "path": "scripts/e2e/impact.mjs",
           "line": 116,
-          "end_line": 134,
+          "end_line": 194,
           "label": "Exclusiones"
         },
         {
           "path": "scripts/e2e/impact.mjs",
-          "line": 218,
-          "end_line": 223,
+          "line": 216,
+          "end_line": 221,
           "label": "Sin cambios"
         }
       ]

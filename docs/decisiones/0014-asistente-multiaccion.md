@@ -1,7 +1,7 @@
 # 0014 · Asistente multiacción: planea mucho, ejecuta solo con aprobación
 
 - **Estado:** vigente (9 dic 2026); implementada en [`plan-from-message.ts`](../../packages/application/src/use-cases/plan-from-message.ts) y [`assistant-commands.ts`](../../packages/application/src/use-cases/assistant-commands.ts). Amplía [0005](0005-llm-propone.md).
-- **Vistas:** [flujo de cobro](../diagramas/cobro.svg) · [datos](../diagramas/datos.svg)
+- **Vistas:** [asistente y conexiones](../diagramas/asistente.svg) · [flujo de cobro](../diagramas/cobro.svg) · [datos](../diagramas/datos.svg)
 
 ## Contexto
 

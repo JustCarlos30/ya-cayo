@@ -10,7 +10,7 @@
     "repository": {
       "url": "https://example.invalid/en-corto.git",
       "link_mode": "local-only",
-      "revision": "60e034c0a4bb3704c974108119231a28986793a5"
+      "revision": "6e4522f50f62cd228c5141e9de50d6d5e9e695a8"
     }
   },
   "participants": [
@@ -21,9 +21,9 @@
       "sublabel": "WhatsApp + grant",
       "sources": [
         {
-          "path": "packages/adapters/kapso/src/business-access.ts",
-          "line": 38,
-          "end_line": 129,
+          "path": "packages/adapters/kapso/src/operator-decoder.ts",
+          "line": 24,
+          "end_line": 101,
           "label": "decodificar operadora"
         }
       ]
@@ -35,15 +35,15 @@
       "sublabel": "autoriza y clasifica",
       "sources": [
         {
-          "path": "apps/api/src/index.ts",
-          "line": 296,
-          "end_line": 349,
+          "path": "apps/api/src/http/routes/kapso-webhook.ts",
+          "line": 8,
+          "end_line": 56,
           "label": "POST /webhooks/kapso"
         },
         {
           "path": "apps/api/src/main.ts",
-          "line": 41,
-          "end_line": 50,
+          "line": 42,
+          "end_line": 51,
           "label": "BAJA"
         }
       ]
@@ -56,9 +56,9 @@
       "href": "datos.html",
       "sources": [
         {
-          "path": "packages/adapters/mongo/src/operator-chat.ts",
-          "line": 70,
-          "end_line": 130,
+          "path": "packages/adapters/mongo/src/operator-chat/store.ts",
+          "line": 34,
+          "end_line": 94,
           "label": "encolar"
         },
         {
@@ -68,9 +68,9 @@
           "label": "respuestas"
         },
         {
-          "path": "packages/adapters/mongo/src/payments.ts",
-          "line": 109,
-          "end_line": 115,
+          "path": "packages/adapters/mongo/src/payments/patients.ts",
+          "line": 44,
+          "end_line": 50,
           "label": "optOut"
         }
       ]
@@ -82,15 +82,15 @@
       "sublabel": "preview o live",
       "sources": [
         {
-          "path": "packages/application/src/operator-chat.ts",
-          "line": 101,
-          "end_line": 203,
+          "path": "packages/application/src/use-cases/process-next-operator-command.ts",
+          "line": 37,
+          "end_line": 139,
           "label": "procesar comando"
         },
         {
           "path": "apps/worker/src/business-access.ts",
-          "line": 51,
-          "end_line": 87,
+          "line": 13,
+          "end_line": 49,
           "label": "texto a operadora"
         }
       ]
@@ -102,15 +102,15 @@
       "sublabel": "proveedor externo",
       "sources": [
         {
-          "path": "packages/adapters/kapso/src/receiver.ts",
-          "line": 41,
-          "end_line": 53,
+          "path": "packages/adapters/kapso/src/signature.ts",
+          "line": 5,
+          "end_line": 17,
           "label": "firma HMAC"
         },
         {
-          "path": "packages/adapters/kapso/src/index.ts",
-          "line": 31,
-          "end_line": 92,
+          "path": "packages/adapters/kapso/src/template-sender.ts",
+          "line": 26,
+          "end_line": 87,
           "label": "enviar plantilla"
         }
       ]
@@ -122,9 +122,9 @@
       "sublabel": "paciente de prueba",
       "sources": [
         {
-          "path": "packages/config/src/index.ts",
-          "line": 113,
-          "end_line": 117,
+          "path": "packages/config/src/worker.ts",
+          "line": 36,
+          "end_line": 36,
           "label": "KAPSO_TEST_TO"
         }
       ]

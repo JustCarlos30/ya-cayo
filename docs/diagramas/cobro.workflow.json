@@ -13,7 +13,7 @@
     "repository": {
       "url": "https://example.invalid/en-corto.git",
       "link_mode": "local-only",
-      "revision": "60e034c0a4bb3704c974108119231a28986793a5"
+      "revision": "6e4522f50f62cd228c5141e9de50d6d5e9e695a8"
     }
   },
   "lanes": [
@@ -56,21 +56,21 @@
       "explanation": "Mariana escribe Cobrar o Cita con paciente | importe | fecha ISO con zona | concepto, o envía texto con Proponer, una nota de voz o una imagen. El comando solo se ejecuta si su grant sigue vigente.",
       "sources": [
         {
-          "path": "packages/adapters/kapso/src/business-access.ts",
-          "line": 78,
-          "end_line": 125,
+          "path": "packages/adapters/kapso/src/operator-decoder.ts",
+          "line": 58,
+          "end_line": 79,
           "label": "texto o media"
         },
         {
-          "path": "packages/application/src/operations.ts",
-          "line": 61,
-          "end_line": 88,
+          "path": "packages/application/src/operations/parse.ts",
+          "line": 36,
+          "end_line": 63,
           "label": "Cobrar / Cita"
         },
         {
-          "path": "packages/application/src/operations.ts",
-          "line": 162,
-          "end_line": 163,
+          "path": "packages/application/src/operations/execute.ts",
+          "line": 20,
+          "end_line": 20,
           "label": "sesión"
         }
       ]
@@ -86,21 +86,21 @@
       "explanation": "Audio se transcribe e imagen o texto se interpretan solo en live; el intérprete devuelve un comando Cobrar que se valida igual que uno escrito. Cada entrada debe coincidir con exactamente un paciente con consentimiento. Responde IDs, teléfono, importe y cita: «no enviadas».",
       "sources": [
         {
-          "path": "packages/application/src/operations.ts",
-          "line": 179,
-          "end_line": 218,
+          "path": "packages/application/src/operations/handlers/drafts.ts",
+          "line": 25,
+          "end_line": 64,
           "label": "drafts"
         },
         {
-          "path": "apps/worker/src/payments.ts",
-          "line": 56,
-          "end_line": 134,
+          "path": "apps/worker/src/payments/interpret.ts",
+          "line": 13,
+          "end_line": 71,
           "label": "interpretar"
         },
         {
-          "path": "packages/adapters/llm/src/index.ts",
-          "line": 84,
-          "end_line": 128,
+          "path": "packages/adapters/llm/src/interpreter.ts",
+          "line": 51,
+          "end_line": 69,
           "label": "propose"
         }
       ]
@@ -117,15 +117,15 @@
       "href": "cobro-estados.html",
       "sources": [
         {
-          "path": "packages/application/src/operations.ts",
-          "line": 219,
-          "end_line": 239,
+          "path": "packages/application/src/operations/handlers/charges.ts",
+          "line": 9,
+          "end_line": 46,
           "label": "Aprobar"
         },
         {
-          "path": "packages/adapters/mongo/src/payments.ts",
-          "line": 144,
-          "end_line": 162,
+          "path": "packages/adapters/mongo/src/payments/charges.ts",
+          "line": 43,
+          "end_line": 61,
           "label": "approve"
         }
       ]
@@ -141,21 +141,21 @@
       "explanation": "El worker pide a pey un push CoDi de 600 s con chargeId en metadata. Un 200 con transactionId y codiId válidos deja el cobro pending; aceptar el push no prueba dinero. En preview se usa un gateway simulado sin red.",
       "sources": [
         {
-          "path": "packages/adapters/pey/src/index.ts",
-          "line": 64,
-          "end_line": 103,
+          "path": "packages/adapters/pey/src/client.ts",
+          "line": 27,
+          "end_line": 66,
           "label": "create"
         },
         {
-          "path": "packages/adapters/mongo/src/payments.ts",
-          "line": 174,
-          "end_line": 191,
+          "path": "packages/adapters/mongo/src/payments/lifecycle.ts",
+          "line": 15,
+          "end_line": 32,
           "label": "creationResult"
         },
         {
-          "path": "apps/worker/src/payments.ts",
-          "line": 26,
-          "end_line": 27,
+          "path": "apps/worker/src/main.ts",
+          "line": 40,
+          "end_line": 43,
           "label": "live / preview"
         }
       ]
@@ -171,21 +171,21 @@
       "explanation": "Se programa una sola vez y solo sale si el cobro sigue pending, la cita no está cancelada y, al releer al paciente, conserva consentimiento y recordatorios. En live exige plantilla aprobada en Kapso.",
       "sources": [
         {
-          "path": "packages/application/src/operations.ts",
-          "line": 300,
-          "end_line": 308,
+          "path": "packages/application/src/operations/handlers/schedule.ts",
+          "line": 25,
+          "end_line": 33,
           "label": "Recordar"
         },
         {
-          "path": "packages/application/src/payments.ts",
-          "line": 218,
-          "end_line": 235,
+          "path": "packages/application/src/use-cases/run-payment-maintenance.ts",
+          "line": 43,
+          "end_line": 60,
           "label": "enviar si pending"
         },
         {
-          "path": "apps/worker/src/payments.ts",
-          "line": 151,
-          "end_line": 165,
+          "path": "apps/worker/src/main.ts",
+          "line": 54,
+          "end_line": 67,
           "label": "plantilla Kapso"
         }
       ]
@@ -201,9 +201,9 @@
       "explanation": "El push CoDi se dirige al teléfono de 10 dígitos del paciente y vence en 600 s. Un «Confirmo» en WhatsApp no cuenta como pago.",
       "sources": [
         {
-          "path": "packages/adapters/pey/src/index.ts",
-          "line": 75,
-          "end_line": 85,
+          "path": "packages/adapters/pey/src/client.ts",
+          "line": 38,
+          "end_line": 48,
           "label": "teléfono y vigencia"
         }
       ]
@@ -219,21 +219,21 @@
       "explanation": "La API valida firma Standard Webhooks, timestamp de ±300 s, apiKeyId y cuenta. Guarda el evento con el hash del webhook-id como clave: un duplicado no crea otro evento.",
       "sources": [
         {
-          "path": "packages/adapters/pey/src/index.ts",
-          "line": 149,
-          "end_line": 243,
+          "path": "packages/adapters/pey/src/webhook.ts",
+          "line": 62,
+          "end_line": 99,
           "label": "receptor"
         },
         {
           "path": "apps/api/src/main.ts",
-          "line": 51,
-          "end_line": 65,
+          "line": 52,
+          "end_line": 66,
           "label": "POST /webhooks/pey"
         },
         {
-          "path": "packages/adapters/mongo/src/payments.ts",
-          "line": 192,
-          "end_line": 211,
+          "path": "packages/adapters/mongo/src/payments/events.ts",
+          "line": 17,
+          "end_line": 36,
           "label": "receive"
         }
       ]
@@ -250,15 +250,15 @@
       "href": "cobro-estados.html",
       "sources": [
         {
-          "path": "packages/application/src/payments.ts",
-          "line": 125,
-          "end_line": 180,
+          "path": "packages/domain/src/payments/match.ts",
+          "line": 5,
+          "end_line": 30,
           "label": "conciliar"
         },
         {
-          "path": "packages/adapters/mongo/src/payments.ts",
-          "line": 266,
-          "end_line": 293,
+          "path": "packages/adapters/mongo/src/payments/lifecycle.ts",
+          "line": 33,
+          "end_line": 60,
           "label": "settle"
         }
       ]
@@ -273,15 +273,15 @@
       "explanation": "El aviso se encola una vez al verificar y se envía solo si la operadora tiene sesión activa; se marca accepted o unknown y no se repite.",
       "sources": [
         {
-          "path": "packages/application/src/payments.ts",
-          "line": 199,
-          "end_line": 217,
+          "path": "packages/application/src/use-cases/run-payment-maintenance.ts",
+          "line": 24,
+          "end_line": 42,
           "label": "aviso"
         },
         {
-          "path": "packages/adapters/mongo/src/payments.ts",
-          "line": 324,
-          "end_line": 358,
+          "path": "packages/adapters/mongo/src/payments/notifications.ts",
+          "line": 15,
+          "end_line": 25,
           "label": "canNotify"
         }
       ]
@@ -297,21 +297,21 @@
       "explanation": "Mariana envía el XML con pie «CEP ID». Requiere cobro verified, clave de rastreo y banco emisor del evento de pey. Si coincide y el sello es válido, se adjunta con huella única cdaSha256. No verifica el pago.",
       "sources": [
         {
-          "path": "apps/worker/src/payments.ts",
-          "line": 64,
-          "end_line": 113,
+          "path": "apps/worker/src/payments/cep-evidence.ts",
+          "line": 14,
+          "end_line": 58,
           "label": "CEP"
         },
         {
-          "path": "packages/adapters/cep/src/index.ts",
-          "line": 22,
-          "end_line": 63,
+          "path": "packages/adapters/cep/src/verifier.ts",
+          "line": 17,
+          "end_line": 58,
           "label": "Banxico"
         },
         {
-          "path": "packages/adapters/mongo/src/payments.ts",
-          "line": 449,
-          "end_line": 466,
+          "path": "packages/adapters/mongo/src/payments/evidence.ts",
+          "line": 23,
+          "end_line": 40,
           "label": "attachEvidence"
         }
       ]
@@ -325,9 +325,9 @@
       "sublabel": "Sin match o consentimiento",
       "sources": [
         {
-          "path": "packages/application/src/operations.ts",
-          "line": 179,
-          "end_line": 189,
+          "path": "packages/application/src/operations/handlers/drafts.ts",
+          "line": 25,
+          "end_line": 35,
           "label": "validar lote"
         }
       ],
@@ -342,15 +342,15 @@
       "sublabel": "unknown nunca se reenvía",
       "sources": [
         {
-          "path": "packages/adapters/pey/src/index.ts",
-          "line": 86,
-          "end_line": 102,
+          "path": "packages/adapters/pey/src/client.ts",
+          "line": 49,
+          "end_line": 65,
           "label": "resultado"
         },
         {
-          "path": "packages/application/src/operations.ts",
-          "line": 240,
-          "end_line": 249,
+          "path": "packages/application/src/operations/handlers/charges.ts",
+          "line": 34,
+          "end_line": 43,
           "label": "no repetir"
         }
       ],
@@ -366,21 +366,21 @@
       "explanation": "La API atiende BAJA antes que cualquier comando de operadora: firma Kapso, remitente 52 + 10 dígitos y antigüedad válida.",
       "sources": [
         {
-          "path": "packages/adapters/kapso/src/business-access.ts",
-          "line": 209,
-          "end_line": 248,
+          "path": "packages/adapters/kapso/src/patient-opt-out.ts",
+          "line": 7,
+          "end_line": 40,
           "label": "BAJA"
         },
         {
-          "path": "apps/api/src/index.ts",
-          "line": 297,
-          "end_line": 303,
+          "path": "apps/api/src/http/routes/kapso-webhook.ts",
+          "line": 14,
+          "end_line": 17,
           "label": "primero"
         },
         {
-          "path": "packages/adapters/mongo/src/payments.ts",
-          "line": 109,
-          "end_line": 115,
+          "path": "packages/adapters/mongo/src/payments/patients.ts",
+          "line": 44,
+          "end_line": 50,
           "label": "optOut"
         }
       ],
@@ -396,21 +396,21 @@
       "explanation": "Sin coincidencia el evento queda en review; si falta cobro, GET falla o sigue PENDING, en retry hasta 20 intentos. Verificar ID lo reencola. Un cobro pending pasa a expired tras expiresAt + 60 s si pey sigue PENDING, pero aún puede verificarse con evidencia tardía.",
       "sources": [
         {
-          "path": "packages/application/src/payments.ts",
-          "line": 159,
-          "end_line": 198,
+          "path": "packages/application/src/use-cases/reconcile-payment.ts",
+          "line": 13,
+          "end_line": 34,
           "label": "retry / review"
         },
         {
-          "path": "packages/adapters/mongo/src/payments.ts",
-          "line": 250,
-          "end_line": 265,
+          "path": "packages/adapters/mongo/src/payments/events.ts",
+          "line": 75,
+          "end_line": 90,
           "label": "eventResult"
         },
         {
-          "path": "packages/adapters/mongo/src/payments.ts",
-          "line": 431,
-          "end_line": 448,
+          "path": "packages/adapters/mongo/src/payments/events.ts",
+          "line": 91,
+          "end_line": 108,
           "label": "Verificar"
         }
       ],

@@ -10,10 +10,12 @@
     "repository": {
       "url": "https://example.invalid/en-corto.git",
       "link_mode": "local-only",
-      "revision": "60e034c0a4bb3704c974108119231a28986793a5"
+      "revision": "6e4522f50f62cd228c5141e9de50d6d5e9e695a8"
     }
   },
-  "layout": { "mode": "auto" },
+  "layout": {
+    "mode": "auto"
+  },
   "components": [
     {
       "id": "portal",
@@ -23,7 +25,12 @@
       "href": "recorrido.html",
       "explanation": "La operadora canjea con clic un enlace de un uso, obtiene sesión y regresa al chat. Solo /acceso, /auth/exchange, /auth/me y /auth/logout; sin métricas ni botones operativos. El canje tiene límite por IP y por empresa.",
       "sources": [
-        { "path": "apps/api/src/index.ts", "line": 189, "end_line": 278, "label": "Rutas de acceso" }
+        {
+          "path": "apps/api/src/index.ts",
+          "line": 35,
+          "end_line": 45,
+          "label": "Rutas de acceso"
+        }
       ]
     },
     {
@@ -34,9 +41,24 @@
       "href": "mensajeria.html",
       "explanation": "Kapso entrega webhooks firmados (HMAC x-webhook-signature) de la operadora y del paciente. Un paciente que responde BAJA queda sin consentimiento ni recordatorios. El worker usa la API de Kapso para enviar texto y plantillas y para descargar audio, imagen o XML adjuntos, solo desde hosts permitidos.",
       "sources": [
-        { "path": "packages/adapters/kapso/src/receiver.ts", "line": 41, "end_line": 55, "label": "Firma del webhook" },
-        { "path": "packages/adapters/kapso/src/business-access.ts", "line": 209, "end_line": 240, "label": "Decodifica BAJA" },
-        { "path": "packages/adapters/kapso/src/media.ts", "line": 22, "end_line": 60, "label": "Descarga de media" }
+        {
+          "path": "packages/adapters/kapso/src/signature.ts",
+          "line": 5,
+          "end_line": 17,
+          "label": "Firma del webhook"
+        },
+        {
+          "path": "packages/adapters/kapso/src/patient-opt-out.ts",
+          "line": 7,
+          "end_line": 40,
+          "label": "Decodifica BAJA"
+        },
+        {
+          "path": "packages/adapters/kapso/src/media.ts",
+          "line": 23,
+          "end_line": 97,
+          "label": "Descarga de media"
+        }
       ]
     },
     {
@@ -45,14 +67,37 @@
       "label": "API",
       "sublabel": "Verifica firmas y encola",
       "drilldowns": [
-        { "href": "acceso.html", "label": "Acceso de operadora", "diagram_type": "sequence" },
-        { "href": "gcp.html", "label": "Despliegue en GCP", "diagram_type": "architecture" }
+        {
+          "href": "acceso.html",
+          "label": "Acceso de operadora",
+          "diagram_type": "sequence"
+        },
+        {
+          "href": "aws.html",
+          "label": "Despliegue en AWS",
+          "diagram_type": "architecture"
+        }
       ],
       "explanation": "POST /webhooks/kapso: primero BAJA del paciente; luego Entrar pide enlace y el resto de comandos de operadora se encolan en Mongo. POST /webhooks/pey: valida firma estilo webhook-id/timestamp/signature (ventana 300 s) y guarda el evento de pago para conciliar. La API no llama a pey ni a OpenAI.",
       "sources": [
-        { "path": "apps/api/src/index.ts", "line": 181, "end_line": 188, "label": "Webhook pey" },
-        { "path": "apps/api/src/index.ts", "line": 296, "end_line": 336, "label": "Webhook Kapso + BAJA" },
-        { "path": "apps/api/src/main.ts", "line": 14, "end_line": 68, "label": "Composición de pagos" }
+        {
+          "path": "apps/api/src/http/routes/pey-webhook.ts",
+          "line": 6,
+          "end_line": 15,
+          "label": "Webhook pey"
+        },
+        {
+          "path": "apps/api/src/http/routes/kapso-webhook.ts",
+          "line": 8,
+          "end_line": 56,
+          "label": "Webhook Kapso + BAJA"
+        },
+        {
+          "path": "apps/api/src/main.ts",
+          "line": 15,
+          "end_line": 69,
+          "label": "Composición de pagos"
+        }
       ]
     },
     {
@@ -63,8 +108,18 @@
       "href": "datos.html",
       "explanation": "Guarda solicitudes de acceso, comandos de chat, trabajos de plantilla, respuestas, pacientes, cobros y eventos de pago. La API inserta eventos de pey y marca bajas; el worker reclama, concilia y actualiza.",
       "sources": [
-        { "path": "packages/adapters/mongo/src/payments.ts", "line": 109, "end_line": 115, "label": "Baja de paciente" },
-        { "path": "packages/adapters/mongo/src/payments.ts", "line": 192, "end_line": 200, "label": "Inbox de eventos pey" }
+        {
+          "path": "packages/adapters/mongo/src/payments/patients.ts",
+          "line": 44,
+          "end_line": 50,
+          "label": "Baja de paciente"
+        },
+        {
+          "path": "packages/adapters/mongo/src/payments/events.ts",
+          "line": 17,
+          "end_line": 25,
+          "label": "Inbox de eventos pey"
+        }
       ]
     },
     {
@@ -73,14 +128,37 @@
       "label": "Worker",
       "sublabel": "Ejecuta, cobra y concilia",
       "drilldowns": [
-        { "href": "cobro.html", "label": "Flujo de cobro", "diagram_type": "workflow" },
-        { "href": "paquetes.html", "label": "Paquetes del monorepo", "diagram_type": "architecture" }
+        {
+          "href": "cobro.html",
+          "label": "Flujo de cobro",
+          "diagram_type": "workflow"
+        },
+        {
+          "href": "paquetes.html",
+          "label": "Paquetes del monorepo",
+          "diagram_type": "architecture"
+        }
       ],
       "explanation": "Bucle de sondeo: acceso, comandos de chat, plantillas y mantenimiento de pagos. Revalida grant y directorio antes de ejecutar. Cobrar aprobado dispara push CoDi; la conciliación exige evento firmado más consulta de la transacción en pey. En preview usa un gateway pey simulado y nunca envía media ni texto a OpenAI.",
       "sources": [
-        { "path": "apps/worker/src/main.ts", "line": 16, "end_line": 85, "label": "Composición del worker" },
-        { "path": "apps/worker/src/payments.ts", "line": 16, "end_line": 60, "label": "Pagos: pey, LLM, media, CEP" },
-        { "path": "packages/application/src/payments.ts", "line": 152, "end_line": 198, "label": "Conciliación" }
+        {
+          "path": "apps/worker/src/main.ts",
+          "line": 76,
+          "end_line": 162,
+          "label": "Composición del worker"
+        },
+        {
+          "path": "apps/worker/src/payments/flows.ts",
+          "line": 11,
+          "end_line": 70,
+          "label": "Pagos: pey, LLM, media, CEP"
+        },
+        {
+          "path": "packages/application/src/use-cases/reconcile-payment.ts",
+          "line": 6,
+          "end_line": 34,
+          "label": "Conciliación"
+        }
       ]
     },
     {
@@ -90,20 +168,45 @@
       "sublabel": "api.pey.mx",
       "explanation": "Implementado y probado con simulaciones; aún sin evidencia con dinero real. El worker crea el cobro con POST /codi/pn (expira en 600 s) y consulta GET /transaction/{id}. pey avisa el pago con webhook firmado a la API.",
       "sources": [
-        { "path": "packages/adapters/pey/src/index.ts", "line": 44, "end_line": 107, "label": "Push y consulta" },
-        { "path": "packages/adapters/pey/src/index.ts", "line": 149, "end_line": 197, "label": "Firma del webhook" }
+        {
+          "path": "packages/adapters/pey/src/client.ts",
+          "line": 7,
+          "end_line": 78,
+          "label": "Push y consulta"
+        },
+        {
+          "path": "packages/adapters/pey/src/webhook.ts",
+          "line": 62,
+          "end_line": 99,
+          "label": "Firma del webhook"
+        }
       ]
     },
     {
       "id": "llm",
       "type": "external",
-      "label": "OpenAI",
-      "sublabel": "Propuestas de cobro",
-      "explanation": "Solo el worker, solo en live y solo si hay LLM configurado. Transcribe voz y extrae propuestas desde texto o imagen; nunca aprueba ni confirma pagos. La operadora aprueba cada propuesta.",
+      "label": "Modelo (LLM)",
+      "sublabel": "Planes y propuestas",
+      "explanation": "Solo el worker, solo en live y solo si hay LLM configurado. Transcribe voz y arma un plan numerado desde texto o imagen con skills de solo lectura; todo lo que escribe queda como borrador. La operadora aprueba cada paso (ADR 0014).",
       "sources": [
-        { "path": "packages/adapters/llm/src/index.ts", "line": 16, "end_line": 38, "label": "Cliente OpenAI" },
-        { "path": "packages/adapters/llm/src/index.ts", "line": 84, "end_line": 128, "label": "Propuesta" },
-        { "path": "apps/worker/src/payments.ts", "line": 56, "end_line": 60, "label": "Preview sin LLM" }
+        {
+          "path": "packages/adapters/llm/src/client.ts",
+          "line": 10,
+          "end_line": 46,
+          "label": "Cliente OpenAI"
+        },
+        {
+          "path": "packages/adapters/llm/src/interpreter.ts",
+          "line": 51,
+          "end_line": 69,
+          "label": "Propuesta"
+        },
+        {
+          "path": "packages/adapters/llm/src/planner.ts",
+          "line": 1,
+          "end_line": 135,
+          "label": "Planner"
+        }
       ]
     },
     {
@@ -113,25 +216,140 @@
       "sublabel": "Validador oficial",
       "explanation": "Un XML con pie CEP <id> solo se adjunta como evidencia adicional de un cobro ya conciliado con pey; el archivo nunca acredita un pago por sí solo.",
       "sources": [
-        { "path": "packages/adapters/cep/src/banxico.ts", "line": 61, "end_line": 115, "label": "Validador Banxico" },
-        { "path": "apps/worker/src/payments.ts", "line": 64, "end_line": 113, "label": "Uso en el worker" }
+        {
+          "path": "packages/adapters/cep/src/banxico.ts",
+          "line": 5,
+          "end_line": 59,
+          "label": "Validador Banxico"
+        },
+        {
+          "path": "apps/worker/src/payments/interpret.ts",
+          "line": 27,
+          "end_line": 35,
+          "label": "Uso en el worker"
+        }
+      ]
+    },
+    {
+      "id": "google",
+      "type": "external",
+      "label": "Google Calendar",
+      "sublabel": "OAuth · solo lectura",
+      "explanation": "Conexión por empresa con Conectar en WhatsApp y /conectar en la web. La API cifra el refresh token con la llave pública; solo el worker lo descifra para consultar eventos (ADR 0015).",
+      "sources": [
+        {
+          "path": "apps/api/src/http/routes/connections.ts",
+          "line": 1,
+          "end_line": 113,
+          "label": "Rutas /conectar y /oauth"
+        },
+        {
+          "path": "apps/worker/src/connections.ts",
+          "line": 1,
+          "end_line": 73,
+          "label": "Flujos del worker"
+        }
       ]
     }
   ],
   "connections": [
-    { "id": "portal-api", "from": "portal", "to": "api", "label": "Canje y sesión", "variant": "security" },
-    { "id": "webhook", "from": "canal", "to": "api", "label": "Webhook firmado", "variant": "security" },
-    { "id": "pey-webhook", "from": "pey", "to": "api", "label": "Pago firmado", "variant": "security" },
-    { "id": "estado-api", "from": "api", "to": "mongo", "label": "Encola y guarda eventos", "variant": "emphasis" },
-    { "id": "estado-worker", "from": "worker", "to": "mongo", "label": "Reclama y concilia" },
-    { "id": "envio", "from": "worker", "to": "canal", "label": "Texto, plantilla, media", "variant": "dashed" },
-    { "id": "push", "from": "worker", "to": "pey", "label": "Push CoDi y consulta", "variant": "emphasis" },
-    { "id": "propuesta", "from": "worker", "to": "llm", "label": "Propuesta (solo live)", "variant": "dashed" },
-    { "id": "cep", "from": "worker", "to": "banxico", "label": "Valida XML", "variant": "dashed" }
+    {
+      "id": "portal-api",
+      "from": "portal",
+      "to": "api",
+      "label": "Canje y sesión",
+      "variant": "security"
+    },
+    {
+      "id": "webhook",
+      "from": "canal",
+      "to": "api",
+      "label": "Webhook firmado",
+      "variant": "security"
+    },
+    {
+      "id": "pey-webhook",
+      "from": "pey",
+      "to": "api",
+      "label": "Pago firmado",
+      "variant": "security"
+    },
+    {
+      "id": "estado-api",
+      "from": "api",
+      "to": "mongo",
+      "label": "Encola y guarda eventos",
+      "variant": "emphasis"
+    },
+    {
+      "id": "estado-worker",
+      "from": "worker",
+      "to": "mongo",
+      "label": "Reclama y concilia"
+    },
+    {
+      "id": "envio",
+      "from": "worker",
+      "to": "canal",
+      "label": "Texto, plantilla, media",
+      "variant": "dashed"
+    },
+    {
+      "id": "push",
+      "from": "worker",
+      "to": "pey",
+      "label": "Push CoDi y consulta",
+      "variant": "emphasis"
+    },
+    {
+      "id": "propuesta",
+      "from": "worker",
+      "to": "llm",
+      "label": "Plan y propuesta (solo live)",
+      "variant": "dashed"
+    },
+    {
+      "id": "cep",
+      "from": "worker",
+      "to": "banxico",
+      "label": "Valida XML",
+      "variant": "dashed"
+    },
+    {
+      "from": "api",
+      "to": "google",
+      "label": "Cambio de código"
+    },
+    {
+      "from": "worker",
+      "to": "google",
+      "label": "Eventos (solo lectura)"
+    }
   ],
   "cards": [
-    { "dot": "cyan", "title": "Cómo leer el mapa", "items": ["Las flechas indican quién inicia la conexión. API y worker son procesos distintos que solo se coordinan a través de Mongo.", "Entran a la API: la web de acceso y dos webhooks firmados (Kapso y pey). Salen del worker: Kapso, pey, OpenAI y Banxico."] },
-    { "dot": "emerald", "title": "Clean Architecture", "items": ["Domain define estados y plantillas. Application define casos de uso y puertos de almacenamiento, envío y pago.", "Los puntos de composición de API y worker inyectan los adaptadores; el núcleo no depende de HTTP, Mongo, Kapso ni pey."] },
-    { "dot": "amber", "title": "Estado real", "items": ["Push CoDi, conciliación, recordatorios y CEP están implementados y cubiertos por pruebas y E2E simulados; falta probarlos con dinero real.", "Un pago solo cuenta como verificado con webhook firmado de pey y consulta coincidente; una captura o un CEP aislado no lo acreditan."] }
+    {
+      "dot": "cyan",
+      "title": "Cómo leer el mapa",
+      "items": [
+        "Las flechas indican quién inicia la conexión. API y worker son procesos distintos que solo se coordinan a través de Mongo.",
+        "Entran a la API: la web de acceso y dos webhooks firmados (Kapso y pey). Salen del worker: Kapso, pey, OpenAI y Banxico."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Clean Architecture",
+      "items": [
+        "Domain define estados y plantillas. Application define casos de uso y puertos de almacenamiento, envío y pago.",
+        "Los puntos de composición de API y worker inyectan los adaptadores; el núcleo no depende de HTTP, Mongo, Kapso ni pey."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Estado real",
+      "items": [
+        "Push CoDi, conciliación, recordatorios y CEP están implementados y cubiertos por pruebas y E2E simulados; falta probarlos con dinero real.",
+        "Un pago solo cuenta como verificado con webhook firmado de pey y consulta coincidente; una captura o un CEP aislado no lo acreditan."
+      ]
+    }
   ]
 }

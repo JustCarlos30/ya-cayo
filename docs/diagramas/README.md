@@ -16,6 +16,7 @@ Todos los diagramas de En Corto se generan con [Archify](https://github.com/tt-a
 | [acceso](acceso.svg) | sequence | [Acceso](../sistema/acceso.md) |
 | [mensajeria](mensajeria.svg) | sequence | [Mensajería](../sistema/mensajeria.md) |
 | [datos](datos.svg) | dataflow | [Datos](../sistema/datos.md) |
+| [asistente](asistente.svg) | dataflow | [ADR 0014](../decisiones/0014-asistente-multiaccion.md) · [ADR 0015](../decisiones/0015-conexiones-oauth.md) |
 | [cobro](cobro.svg) | workflow | [Cobros](../sistema/cobros.md) |
 | [cobro-estados](cobro-estados.svg) | lifecycle | [Cobros · Estados](../sistema/cobros.md#estados) |
 | [aws](aws.svg) | architecture | [AWS y Terraform](../operacion/aws.md) |

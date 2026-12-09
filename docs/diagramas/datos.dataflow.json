@@ -10,7 +10,7 @@
     "repository": {
       "url": "https://example.invalid/en-corto.git",
       "link_mode": "local-only",
-      "revision": "60e034c0a4bb3704c974108119231a28986793a5"
+      "revision": "6e4522f50f62cd228c5141e9de50d6d5e9e695a8"
     }
   },
   "stages": [
@@ -40,9 +40,9 @@
       "row": 0,
       "sources": [
         {
-          "path": "apps/api/src/index.ts",
-          "line": 304,
-          "end_line": 321,
+          "path": "apps/api/src/http/routes/kapso-webhook.ts",
+          "line": 18,
+          "end_line": 39,
           "label": "Entrar"
         }
       ]
@@ -57,9 +57,9 @@
       "href": "mensajeria.html",
       "sources": [
         {
-          "path": "packages/adapters/kapso/src/business-access.ts",
-          "line": 38,
-          "end_line": 129,
+          "path": "packages/adapters/kapso/src/operator-decoder.ts",
+          "line": 24,
+          "end_line": 101,
           "label": "decodificar"
         }
       ]
@@ -73,15 +73,15 @@
       "row": 2,
       "sources": [
         {
-          "path": "apps/api/src/index.ts",
-          "line": 337,
-          "end_line": 348,
+          "path": "apps/api/src/http/routes/kapso-webhook.ts",
+          "line": 47,
+          "end_line": 56,
           "label": "receptor"
         },
         {
           "path": "packages/adapters/kapso/src/receiver.ts",
-          "line": 93,
-          "end_line": 110,
+          "line": 59,
+          "end_line": 76,
           "label": "scope del chat"
         }
       ]
@@ -95,15 +95,15 @@
       "row": 0,
       "sources": [
         {
-          "path": "packages/adapters/mongo/src/business-access.ts",
-          "line": 96,
-          "end_line": 125,
+          "path": "packages/adapters/mongo/src/business-access/login.ts",
+          "line": 19,
+          "end_line": 46,
           "label": "queueLogin"
         },
         {
-          "path": "packages/adapters/mongo/src/business-access.ts",
-          "line": 146,
-          "end_line": 234,
+          "path": "packages/adapters/mongo/src/business-access/login.ts",
+          "line": 67,
+          "end_line": 89,
           "label": "emitir, canjear, revocar"
         }
       ]
@@ -117,15 +117,15 @@
       "row": 1,
       "sources": [
         {
-          "path": "packages/adapters/mongo/src/operator-chat.ts",
-          "line": 70,
-          "end_line": 130,
+          "path": "packages/adapters/mongo/src/operator-chat/store.ts",
+          "line": 34,
+          "end_line": 94,
           "label": "enqueue"
         },
         {
-          "path": "packages/application/src/operator-chat.ts",
-          "line": 153,
-          "end_line": 188,
+          "path": "packages/application/src/use-cases/process-next-operator-command.ts",
+          "line": 89,
+          "end_line": 124,
           "label": "plantillas"
         }
       ]
@@ -139,9 +139,9 @@
       "row": 2,
       "sources": [
         {
-          "path": "packages/application/src/test-replies.ts",
-          "line": 28,
-          "end_line": 42,
+          "path": "packages/application/src/use-cases/record-test-reply.ts",
+          "line": 7,
+          "end_line": 21,
           "label": "clasificar"
         }
       ]
@@ -156,19 +156,19 @@
       "explanation": "business_auth_requests conserva hashes de enlace y sesión. business_exchange_limits reserva el cupo por minuto, empresa y modo: un total y contadores por par TCP seudonimizado, sin IP ni tokens. Ninguna alimenta las métricas de uso.",
       "sources": [
         {
-          "path": "packages/adapters/mongo/src/business-access.ts",
-          "line": 10,
-          "end_line": 30,
+          "path": "packages/adapters/mongo/src/business-access/records.ts",
+          "line": 2,
+          "end_line": 22,
           "label": "documento"
         },
         {
-          "path": "packages/adapters/mongo/src/business-access.ts",
-          "line": 54,
-          "end_line": 94,
+          "path": "packages/adapters/mongo/src/business-access/indexes.ts",
+          "line": 8,
+          "end_line": 48,
           "label": "índices y TTL"
         },
         {
-          "path": "packages/adapters/mongo/src/business-exchange-limit.ts",
+          "path": "packages/adapters/mongo/src/business-access/exchange-limit.ts",
           "line": 4,
           "end_line": 32,
           "label": "cupo"
@@ -185,15 +185,15 @@
       "explanation": "businessId + mode, id, template, status, createdAt, updatedAt y operatorId opaco; preview o providerMessageId según resultado. Cada registro cuenta como solicitud; solo status accepted cuenta como plantilla aceptada.",
       "sources": [
         {
-          "path": "packages/adapters/mongo/src/index.ts",
-          "line": 150,
-          "end_line": 160,
+          "path": "packages/adapters/mongo/src/connect.ts",
+          "line": 53,
+          "end_line": 63,
           "label": "colección"
         },
         {
-          "path": "packages/application/src/template-execution.ts",
-          "line": 10,
-          "end_line": 29,
+          "path": "packages/application/src/use-cases/enqueue-template-test.ts",
+          "line": 4,
+          "end_line": 23,
           "label": "trabajo"
         }
       ]
@@ -224,9 +224,9 @@
       "row": 0,
       "sources": [
         {
-          "path": "packages/adapters/mongo/src/operator-chat.ts",
-          "line": 158,
-          "end_line": 188,
+          "path": "packages/adapters/mongo/src/operator-chat/store.ts",
+          "line": 122,
+          "end_line": 152,
           "label": "authorized"
         }
       ]
@@ -240,9 +240,9 @@
       "row": 1,
       "sources": [
         {
-          "path": "packages/adapters/mongo/src/index.ts",
-          "line": 237,
-          "end_line": 249,
+          "path": "packages/adapters/mongo/src/templates/usage.ts",
+          "line": 6,
+          "end_line": 20,
           "label": "usage()"
         }
       ]
@@ -272,9 +272,9 @@
       "row": 1,
       "sources": [
         {
-          "path": "packages/application/src/operator-chat.ts",
-          "line": 141,
-          "end_line": 145,
+          "path": "packages/application/src/use-cases/process-next-operator-command.ts",
+          "line": 77,
+          "end_line": 81,
           "label": "Uso"
         }
       ]
@@ -288,9 +288,9 @@
       "row": 2,
       "sources": [
         {
-          "path": "packages/application/src/operator-chat.ts",
-          "line": 146,
-          "end_line": 152,
+          "path": "packages/application/src/use-cases/process-next-operator-command.ts",
+          "line": 82,
+          "end_line": 88,
           "label": "Última respuesta"
         }
       ]
@@ -305,21 +305,21 @@
       "explanation": "businessId + mode, operatorId opaco, command, messageKey único, grantId fijado al encolar o null y fechas BSON Date. Si había grant, también guarda operation: alias y teléfono del paciente, consentimiento, entradas de cobro, IDs, texto de Proponer o mediaId con su pie. queued → processing → done / denied / unknown. TTL de 24 h; claim de 5 min.",
       "sources": [
         {
-          "path": "packages/adapters/mongo/src/operator-chat.ts",
-          "line": 11,
-          "end_line": 67,
+          "path": "packages/adapters/mongo/src/operator-chat/records.ts",
+          "line": 4,
+          "end_line": 36,
           "label": "documento e índices"
         },
         {
-          "path": "packages/adapters/mongo/src/operator-chat.ts",
-          "line": 104,
-          "end_line": 123,
+          "path": "packages/adapters/mongo/src/operator-chat/store.ts",
+          "line": 68,
+          "end_line": 87,
           "label": "insert con operation"
         },
         {
-          "path": "packages/application/src/operations.ts",
-          "line": 11,
-          "end_line": 34,
+          "path": "packages/application/src/operations/operation.ts",
+          "line": 5,
+          "end_line": 28,
           "label": "Operation"
         }
       ]
@@ -333,9 +333,9 @@
       "row": 3,
       "sources": [
         {
-          "path": "packages/adapters/mongo/src/operator-chat.ts",
-          "line": 131,
-          "end_line": 188,
+          "path": "packages/adapters/mongo/src/operator-chat/store.ts",
+          "line": 95,
+          "end_line": 152,
           "label": "claim + authorized"
         }
       ]
@@ -349,15 +349,15 @@
       "row": 4,
       "sources": [
         {
-          "path": "packages/adapters/pey/src/index.ts",
-          "line": 149,
-          "end_line": 243,
+          "path": "packages/adapters/pey/src/webhook.ts",
+          "line": 62,
+          "end_line": 99,
           "label": "receptor"
         },
         {
           "path": "apps/api/src/main.ts",
-          "line": 51,
-          "end_line": 65,
+          "line": 52,
+          "end_line": 66,
           "label": "POST /webhooks/pey"
         }
       ]
@@ -372,15 +372,15 @@
       "href": "cobro.html",
       "sources": [
         {
-          "path": "packages/application/src/operations.ts",
-          "line": 149,
-          "end_line": 251,
+          "path": "packages/application/src/operations/execute.ts",
+          "line": 18,
+          "end_line": 63,
           "label": "ejecutar"
         },
         {
-          "path": "packages/adapters/mongo/src/payments.ts",
-          "line": 76,
-          "end_line": 211,
+          "path": "packages/adapters/mongo/src/payments/store.ts",
+          "line": 14,
+          "end_line": 29,
           "label": "escrituras"
         }
       ]
@@ -396,21 +396,21 @@
       "explanation": "payment_patients: _id por empresa, modo y teléfono; teléfono de 10 dígitos, alias, aliasKey, consentimiento y recordatorios. payment_charges: paciente embebido con teléfono, importe, concepto, cita, estado, transactionId, aviso, recordatorio y evidencia CEP; únicos parciales en transactionKey y evidenceKey (cdaSha256). payment_events: _id con el hash SHA-256 del webhook-id (un duplicado choca con el mismo _id), transactionId, importe, chargeId, clave de rastreo, banco emisor, estado y attempts.",
       "sources": [
         {
-          "path": "packages/adapters/mongo/src/payments.ts",
-          "line": 10,
-          "end_line": 75,
+          "path": "packages/adapters/mongo/src/payments/indexes.ts",
+          "line": 14,
+          "end_line": 58,
           "label": "colecciones e índices"
         },
         {
-          "path": "packages/application/src/payments.ts",
-          "line": 11,
-          "end_line": 48,
+          "path": "packages/domain/src/payments/charge.ts",
+          "line": 18,
+          "end_line": 38,
           "label": "Charge y PaymentEvent"
         },
         {
-          "path": "packages/adapters/pey/src/index.ts",
-          "line": 225,
-          "end_line": 240,
+          "path": "packages/adapters/pey/src/webhook.ts",
+          "line": 91,
+          "end_line": 97,
           "label": "hash webhook-id"
         }
       ]
@@ -424,15 +424,15 @@
       "row": 4,
       "sources": [
         {
-          "path": "packages/application/src/payments.ts",
-          "line": 152,
-          "end_line": 198,
+          "path": "packages/application/src/use-cases/reconcile-payment.ts",
+          "line": 6,
+          "end_line": 34,
           "label": "conciliar y expirar"
         },
         {
-          "path": "packages/adapters/mongo/src/payments.ts",
-          "line": 266,
-          "end_line": 323,
+          "path": "packages/adapters/mongo/src/payments/lifecycle.ts",
+          "line": 33,
+          "end_line": 90,
           "label": "settle / expire"
         }
       ]
@@ -446,15 +446,15 @@
       "row": 4,
       "sources": [
         {
-          "path": "packages/application/src/payments.ts",
-          "line": 199,
-          "end_line": 217,
+          "path": "packages/application/src/use-cases/run-payment-maintenance.ts",
+          "line": 24,
+          "end_line": 42,
           "label": "aviso"
         },
         {
-          "path": "packages/application/src/operations.ts",
-          "line": 278,
-          "end_line": 299,
+          "path": "packages/application/src/operations/handlers/schedule.ts",
+          "line": 6,
+          "end_line": 20,
           "label": "Agenda / Historial"
         }
       ]

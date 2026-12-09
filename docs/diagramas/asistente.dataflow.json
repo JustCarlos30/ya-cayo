@@ -1,0 +1,318 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "En Corto · Asistente y conexiones: qué se guarda y quién lo lee",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": "docs/diagramas/asistente.html",
+    "parentHref": "index.html",
+    "repository": {
+      "url": "https://example.invalid/en-corto.git",
+      "link_mode": "local-only",
+      "revision": "6e4522f50f62cd228c5141e9de50d6d5e9e695a8"
+    }
+  },
+  "stages": [
+    {
+      "label": "Entrada de la operadora"
+    },
+    {
+      "label": "Aplicación (worker / API)"
+    },
+    {
+      "label": "Colecciones Mongo"
+    },
+    {
+      "label": "Uso, siempre con aprobación"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "mensaje",
+      "type": "external",
+      "label": "Mensaje libre",
+      "sublabel": "texto, audio o imagen",
+      "stage": 0,
+      "row": 0,
+      "sources": [
+        {
+          "path": "apps/worker/src/payments/interpret.ts",
+          "line": 13,
+          "end_line": 71,
+          "label": "interpretar"
+        }
+      ]
+    },
+    {
+      "id": "recuerda",
+      "type": "external",
+      "label": "Recuerda / Olvida",
+      "sublabel": "solo la operadora",
+      "stage": 0,
+      "row": 1,
+      "sources": [
+        {
+          "path": "packages/application/src/operations/memory.ts",
+          "line": 1,
+          "end_line": 25,
+          "label": "memoryProblem"
+        }
+      ]
+    },
+    {
+      "id": "conectar",
+      "type": "security",
+      "label": "Conectar calendario",
+      "sublabel": "sesión vigente",
+      "stage": 0,
+      "row": 2,
+      "sources": [
+        {
+          "path": "apps/api/src/http/routes/connections.ts",
+          "line": 1,
+          "end_line": 113,
+          "label": "/conectar y /oauth/callback"
+        }
+      ]
+    },
+    {
+      "id": "plan-adapter",
+      "type": "backend",
+      "label": "Asistente",
+      "sublabel": "plan · solo worker",
+      "stage": 1,
+      "row": 0,
+      "sources": [
+        {
+          "path": "packages/application/src/use-cases/plan-from-message.ts",
+          "line": 26,
+          "end_line": 128,
+          "label": "planFromMessage"
+        }
+      ]
+    },
+    {
+      "id": "memoria-filtro",
+      "type": "security",
+      "label": "Filtro de memoria",
+      "sublabel": "sin pagos ni saldos",
+      "stage": 1,
+      "row": 1,
+      "sources": [
+        {
+          "path": "packages/application/src/use-cases/assistant-commands.ts",
+          "line": 9,
+          "end_line": 78,
+          "label": "Recuerda / Olvida / Memoria"
+        }
+      ]
+    },
+    {
+      "id": "oauth-adapter",
+      "type": "security",
+      "label": "Conectar",
+      "sublabel": "PKCE + sealed box",
+      "stage": 1,
+      "row": 2,
+      "sources": [
+        {
+          "path": "packages/application/src/use-cases/connections.ts",
+          "line": 76,
+          "end_line": 137,
+          "label": "completeConnection"
+        },
+        {
+          "path": "packages/adapters/cipher/src/sealed-box.ts",
+          "line": 69,
+          "end_line": 138,
+          "label": "Sealed box"
+        }
+      ]
+    },
+    {
+      "id": "planes",
+      "type": "database",
+      "label": "assistant_plans",
+      "sublabel": "pasos · vence 10 min",
+      "stage": 2,
+      "row": 0,
+      "sources": [
+        {
+          "path": "packages/adapters/mongo/src/assistant/store.ts",
+          "line": 40,
+          "end_line": 168,
+          "label": "openAssistantStore"
+        }
+      ]
+    },
+    {
+      "id": "memoria",
+      "type": "database",
+      "label": "business_memory",
+      "sublabel": "hechos aprobados",
+      "stage": 2,
+      "row": 1,
+      "sources": [
+        {
+          "path": "packages/adapters/mongo/src/assistant/store.ts",
+          "line": 40,
+          "end_line": 168,
+          "label": "openAssistantStore"
+        }
+      ]
+    },
+    {
+      "id": "oauth",
+      "type": "database",
+      "label": "Conexiones OAuth",
+      "sublabel": "oauth_requests · oauth_connections",
+      "stage": 2,
+      "row": 2,
+      "sources": [
+        {
+          "path": "packages/adapters/mongo/src/connections/store.ts",
+          "line": 33,
+          "end_line": 156,
+          "label": "openConnectionStore"
+        }
+      ]
+    },
+    {
+      "id": "aprobar",
+      "type": "security",
+      "label": "Aprobar todo / 1,3",
+      "sublabel": "cada paso una vez",
+      "stage": 3,
+      "row": 0,
+      "sources": [
+        {
+          "path": "packages/application/src/use-cases/assistant-commands.ts",
+          "line": 9,
+          "end_line": 78,
+          "label": "executeAssistantOperation"
+        }
+      ]
+    },
+    {
+      "id": "contexto",
+      "type": "backend",
+      "label": "Contexto del LLM",
+      "sublabel": "datos, no instrucciones",
+      "stage": 3,
+      "row": 1,
+      "sources": [
+        {
+          "path": "packages/application/src/use-cases/assistant-skills.ts",
+          "line": 1,
+          "end_line": 187,
+          "label": "Skills y persona"
+        }
+      ]
+    },
+    {
+      "id": "calendario",
+      "type": "backend",
+      "label": "Skill calendario",
+      "sublabel": "solo lectura · worker",
+      "stage": 3,
+      "row": 2,
+      "sources": [
+        {
+          "path": "packages/application/src/use-cases/connections.ts",
+          "line": 140,
+          "end_line": 163,
+          "label": "accessToken"
+        },
+        {
+          "path": "packages/adapters/google/src/calendar.ts",
+          "line": 6,
+          "end_line": 64,
+          "label": "calendarSkill"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "m-plan",
+      "from": "mensaje",
+      "to": "plan-adapter",
+      "label": "lecturas + borradores",
+      "variant": "security"
+    },
+    {
+      "id": "p-guardar",
+      "from": "plan-adapter",
+      "to": "planes",
+      "label": "pasos numerados",
+      "variant": "emphasis"
+    },
+    {
+      "id": "p-aprobar",
+      "from": "planes",
+      "to": "aprobar",
+      "label": "plan vigente",
+      "variant": "security"
+    },
+    {
+      "id": "r-filtro",
+      "from": "recuerda",
+      "to": "memoria-filtro",
+      "label": "hecho propuesto",
+      "variant": "security"
+    },
+    {
+      "id": "f-guardar",
+      "from": "memoria-filtro",
+      "to": "memoria",
+      "label": "quién y cuándo",
+      "variant": "emphasis"
+    },
+    {
+      "id": "mem-contexto",
+      "from": "memoria",
+      "to": "contexto",
+      "label": "solo lectura"
+    },
+    {
+      "id": "c-oauth",
+      "from": "conectar",
+      "to": "oauth-adapter",
+      "label": "state + PKCE",
+      "variant": "security"
+    },
+    {
+      "id": "o-guardar",
+      "from": "oauth-adapter",
+      "to": "oauth",
+      "label": "token sellado · AAD empresa",
+      "variant": "emphasis"
+    },
+    {
+      "id": "o-leer",
+      "from": "oauth",
+      "to": "calendario",
+      "label": "solo el worker descifra",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "violet",
+      "title": "Asistente y conexiones (ADR 0014 y 0015)",
+      "items": [
+        "La memoria solo guarda lo que la operadora aprueba con Recuerda; nunca pagos, saldos ni descuentos, y nada de lo que llega en medios.",
+        "El refresh token se guarda cifrado con la llave pública; solo el worker tiene la privada. El LLM ve el calendario como datos, nunca el token."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Lo que nunca pasa",
+      "items": [
+        "Un paciente, audio, imagen o documento no escribe memoria ni aprueba nada.",
+        "El LLM no tiene herramientas de escritura ni ve tokens; cobrar, enviar o crear un evento siempre espera Aprobar."
+      ]
+    }
+  ]
+}

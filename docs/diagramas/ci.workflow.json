@@ -10,7 +10,7 @@
     "repository": {
       "url": "https://example.invalid/en-corto.git",
       "link_mode": "local-only",
-      "revision": "60e034c0a4bb3704c974108119231a28986793a5"
+      "revision": "6e4522f50f62cd228c5141e9de50d6d5e9e695a8"
     },
     "legend": {
       "entries": {
@@ -70,8 +70,8 @@
       "sources": [
         {
           "path": "package.json",
-          "line": 22,
-          "end_line": 22,
+          "line": 26,
+          "end_line": 26,
           "label": "prepare: lefthook install"
         }
       ],
@@ -88,8 +88,8 @@
       "sources": [
         {
           "path": "lefthook.yml",
-          "line": 2,
-          "end_line": 6
+          "line": 10,
+          "end_line": 14
         }
       ]
     },
@@ -103,8 +103,8 @@
       "sources": [
         {
           "path": "lefthook.yml",
-          "line": 8,
-          "end_line": 11
+          "line": 16,
+          "end_line": 19
         },
         {
           "path": "commitlint.config.cjs"
@@ -156,8 +156,8 @@
         },
         {
           "path": "package.json",
-          "line": 8,
-          "end_line": 10
+          "line": 10,
+          "end_line": 12
         }
       ]
     },
@@ -177,8 +177,8 @@
         },
         {
           "path": "package.json",
-          "line": 12,
-          "end_line": 13
+          "line": 14,
+          "end_line": 15
         }
       ]
     },
@@ -314,8 +314,8 @@
       "col": 0,
       "type": "external",
       "label": "PR con rutas infra",
-      "sublabel": "infra/**, scripts/gcp/**…",
-      "explanation": "Solo si el PR toca infra/**, scripts/gcp/**, scripts/setup-terraform.sh, .terraform-version, el propio workflow o docs/operacion/gcp.md.",
+      "sublabel": "infra/**, scripts/aws/**…",
+      "explanation": "Solo si el PR toca infra/**, scripts/aws/**, scripts/setup-terraform.sh, release.yml, .terraform-version, el propio workflow o docs/operacion/aws.md.",
       "sources": [
         {
           "path": ".github/workflows/infra.yml",
@@ -335,8 +335,8 @@
       "sources": [
         {
           "path": ".github/workflows/infra.yml",
-          "line": 22,
-          "end_line": 22
+          "line": 23,
+          "end_line": 23
         },
         {
           "path": "scripts/setup-terraform.sh"
@@ -348,20 +348,20 @@
       "lane": "infra",
       "col": 2,
       "type": "security",
-      "label": "gcp/check.sh",
+      "label": "aws/check.sh",
       "sublabel": "fmt · validate · test",
       "explanation": "terraform fmt -check; init sin backend y validate en los 4 stacks; terraform test en atlas y runtime; bash -n de scripts y docs:check.",
-      "href": "gcp.html",
+      "href": "aws.html",
       "sources": [
         {
           "path": ".github/workflows/infra.yml",
-          "line": 23,
-          "end_line": 23
+          "line": 24,
+          "end_line": 24
         },
         {
-          "path": "scripts/gcp/check.sh",
+          "path": "scripts/aws/check.sh",
           "line": 1,
-          "end_line": 14
+          "end_line": 15
         }
       ],
       "width": 190
