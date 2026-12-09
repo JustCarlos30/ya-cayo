@@ -4,7 +4,7 @@
 
 | Rama | Qué es | Recibe PR desde |
 | --- | --- | --- |
-| `develop` | Integración diaria | `feature/*`, `fix/*`, `chore/*`, `docs/*`, `refactor/*`, `test/*`, `ci/*`, `perf/*`, `build/*`, `hotfix/*` y `main` (para regresar un hotfix) |
+| `develop` | Integración diaria | `feature/*`, `fix/*`, `chore/*`, `docs/*`, `refactor/*`, `test/*`, `ci/*`, `perf/*`, `build/*`, `hotfix/*`, `dependabot/*` y `main` (para regresar un hotfix) |
 | `sbx` | Sandbox: lo que se prueba contra servicios reales antes de producción | `develop` o `hotfix/*` |
 | `main` | Producción; el workflow `release` solo despliega desde aquí | `sbx` o `hotfix/*` |
 
