@@ -72,7 +72,13 @@ test("dependencias compartidas incluyen acceso sin ampliar a flujos ajenos", () 
 });
 
 test("la landing estática no levanta servicios; su package.json sí", () => {
-  assert.deepEqual(paths("apps/landing/index.html").selected, []);
+  for (const path of [
+    "apps/landing/src/pages/index.astro",
+    "apps/landing/src/scripts/scenes.js",
+    "apps/landing/astro.config.mjs",
+    "apps/landing/public/og.png",
+  ])
+    assert.deepEqual(paths(path).selected, [], path);
   assert.deepEqual(paths("apps/landing/package.json").selected, all);
 });
 

@@ -1,0 +1,37 @@
+---
+import ChatTemplates from "../components/ChatTemplates.astro";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import Icons from "../components/Icons.astro";
+import Agenda from "../components/sections/Agenda.astro";
+import Close from "../components/sections/Close.astro";
+import Codi from "../components/sections/Codi.astro";
+import Connect from "../components/sections/Connect.astro";
+import Hero from "../components/sections/Hero.astro";
+import Prompts from "../components/sections/Prompts.astro";
+import Reschedule from "../components/sections/Reschedule.astro";
+import Verified from "../components/sections/Verified.astro";
+import Base from "../layouts/Base.astro";
+---
+<Base>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <div class="progress" aria-hidden="true"></div>
+  <Icons />
+  <ChatTemplates />
+  <Header />
+  <main id="contenido">
+    <Hero />
+    <Prompts />
+    <Connect />
+    <Codi />
+    <Agenda />
+    <Verified />
+    <Reschedule />
+    <Close />
+  </main>
+  <Footer />
+</Base>
+
+<script>
+  import "../scripts/landing.js";
+</script>

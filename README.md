@@ -12,7 +12,7 @@ Monorepo TypeScript con pnpm y Turbo, en capas (Clean Architecture): las depende
 apps/
   api/            HTTP: acceso por enlace, webhooks firmados de Kapso y pey, /health
   worker/         Cola en Mongo: comandos de la operadora, plantillas, cobros y verificación
-  landing/        Landing estática (un solo index.html, sin build)
+  landing/        Landing en Astro (sitio estático, animaciones y SEO)
 packages/
   domain/         Tipos y reglas puras, sin E/S
   application/    Casos de uso y puertos
@@ -38,7 +38,7 @@ pnpm install
 cp .env.example .env   # sin credenciales basta para el modo preview
 pnpm check             # lint, typecheck, build, tests y enlaces de docs
 pnpm e2e --all         # demo sintética completa en un stack aislado
-pnpm landing           # landing en http://127.0.0.1:4173
+pnpm landing           # landing en http://127.0.0.1:4173 (Astro dev)
 ```
 
 El runner E2E simula WhatsApp firmado en `preview` y elimina el stack al terminar; no acredita envíos reales. Para probar un chat real sigue [la guía de plantillas](docs/prueba-plantillas.md).
@@ -68,3 +68,7 @@ La web ofrece `/acceso` y sus recursos, `POST /auth/exchange`, `GET /auth/me` y 
 - [GCP y Terraform](docs/gcp.md) · [E2E por impacto](docs/e2e.md) · [Flujo Git](docs/git-workflow.md)
 - [Seguridad y CybOps](SECURITY.md) · [Producto](PRODUCT.md)
 - [Guía visual en Archify](docs/archify/README.md)
+
+## Landing
+
+`apps/landing` es Astro y genera un sitio estático en `apps/landing/dist`. Variables de build opcionales: `SITE_URL` (canonical, Open Graph absoluto y sitemap), `PUBLIC_WHATSAPP` (lada + número para los botones «Pruébalo») y `PUBLIC_REPO_URL` (enlaces a la documentación en el pie).

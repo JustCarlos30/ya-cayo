@@ -1,0 +1,16 @@
+---
+import Icons from "../components/Icons.astro";
+import TryButton from "../components/TryButton.astro";
+import Base from "../layouts/Base.astro";
+---
+<Base title="Página no encontrada · En Corto" noindex>
+  <Icons />
+  <main class="close lost" id="contenido">
+    <div class="wrap">
+      <div class="hero-mark" aria-hidden="true"><svg><use href="#i-mark"/></svg></div>
+      <h1>Esto no cayó.</h1>
+      <p class="lede">La página que buscas no existe. Lo demás sigue en su lugar.</p>
+      <div class="ctas"><a class="btn btn-s" href="/">Volver al inicio</a><TryButton /></div>
+    </div>
+  </main>
+</Base>
