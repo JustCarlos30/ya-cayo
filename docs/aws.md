@@ -4,7 +4,7 @@ Infraestructura mínima para correr la API y el worker en AWS con Atlas M0. Todo
 
 | Capa | Qué crea |
 | --- | --- |
-| [`bootstrap`](../infra/aws/bootstrap) | Bucket S3 del estado: versionado, cifrado, sin acceso público. El bloqueo usa el lockfile nativo de S3 (`use_lockfile`), sin DynamoDB. |
+| [`bootstrap`](../infra/aws/bootstrap) | Bucket S3 del estado (versionado, cifrado, sin acceso público, bloqueo con `use_lockfile`), proveedor OIDC de GitHub y los roles IAM de CI y de operador. |
 | [`foundation`](../infra/aws/foundation) | ECR (un repositorio por servicio, etiquetas inmutables), Secrets Manager (solo contenedores), rol de ejecución por servicio, clúster ECS, logs (14 días), ALB con HTTPS, certificado ACM y alias en Route 53. |
 | [`atlas`](../infra/aws/atlas) | Clúster M0 respaldado en AWS, un usuario y rol mínimo por servicio, y la URI de cada uno escrita en su secreto sin quedar en el estado. |
 | [`runtime`](../infra/aws/runtime) | Definiciones de tarea y servicios ECS Fargate de API y worker, con imágenes fijadas por digest. |
@@ -26,9 +26,47 @@ Infraestructura mínima para correr la API y el worker en AWS con Atlas M0. Todo
 
 Costo aproximado en reposo: ALB ~18 USD/mes, WAF ~13 USD/mes (ACL, 7 reglas y peticiones), dos tareas Fargate de 0.25 vCPU/512 MiB ~18 USD/mes, dos IPv4 públicas ~7 USD/mes; Atlas M0, ECR y logs quedan en centavos con poco uso.
 
+## Credenciales: solo temporales y un rol por tarea
+
+No existe ninguna access key de larga duración. Las personas entran con SSO o con un usuario con MFA y asumen un rol; GitHub Actions usa OIDC. Toda sesión dura como máximo una hora, y `scripts/aws/assert-temporary-credentials.sh` rechaza credenciales sin token de sesión.
+
+| Rol | Quién lo asume | Puede | No puede |
+| --- | --- | --- | --- |
+| `<name>-github-images` | Job `images` de [release](../.github/workflows/release.yml), solo desde el environment `release-images` | Subir imágenes a los repositorios ECR del proyecto | Leer estado, desplegar, tocar IAM |
+| `<name>-github-runtime` | Job `runtime`, solo desde el environment `release-runtime` | Leer el estado de foundation, escribir el de runtime, registrar definiciones de tarea y actualizar servicios ECS, pasar los roles de ejecución a ECS | Publicar imágenes, tocar red, WAF, secretos o IAM |
+| `<name>-operator-secrets` | Personas en `operator_arns`: usuario IAM con MFA o rol de SSO | Cargar o rotar valores en `<name>/*` | Leer valores, borrar secretos |
+| `<name>-operator-infra` | Personas en `operator_arns`: usuario IAM con MFA o rol de SSO | Aplicar foundation y atlas (PowerUserAccess; IAM solo sobre los roles de ejecución) | Leer valores de secretos, cambiar el bucket de estado, tocar los roles de bootstrap |
+| `<name>-api-execution`, `<name>-worker-execution` | ECS al arrancar cada tarea | Descargar su imagen, escribir sus logs, leer sus propios secretos | Leer los secretos del otro servicio |
+
+Solo el rol de ejecución de cada servicio lee valores de secretos. Bootstrap lo aplica una vez una identidad administradora con MFA, porque crea los roles anteriores.
+
+Perfiles locales en `~/.aws/config` (con SSO, cambia `source_profile` por el perfil de SSO y quita `mfa_serial`):
+
+```ini
+[profile encorto-infra]
+role_arn       = <operator_role_arns.infra>
+source_profile = <tu perfil base>
+mfa_serial     = arn:aws:iam::<cuenta>:mfa/<dispositivo>
+duration_seconds = 3600
+
+[profile encorto-secrets]
+role_arn       = <operator_role_arns.secrets>
+source_profile = <tu perfil base>
+mfa_serial     = arn:aws:iam::<cuenta>:mfa/<dispositivo>
+```
+
+En GitHub crea los environments `release-images` y `release-runtime` (con protección: solo `main` y revisor obligatorio) y define sus variables:
+
+| Environment | Variables |
+| --- | --- |
+| `release-images` | `AWS_ROLE_ARN` (`github_role_arns.images`), `AWS_REGION`, `IMAGE_REPOSITORIES` (salida `image_repositories` de foundation, en JSON) |
+| `release-runtime` | `AWS_ROLE_ARN` (`github_role_arns.runtime`), `AWS_REGION`, `TF_STATE_BUCKET`, `TF_STATE_PREFIX`, `RUNTIME_TFVARS_JSON` (el `terraform.tfvars` de runtime en JSON, sin `images`) |
+
+Ninguna es secreta: los secretos viven solo en Secrets Manager.
+
 ## Requisitos
 
-Linux x86_64, AWS CLI con credenciales de la cuenta, Docker, Node y Python 3. Terraform verificado:
+Linux x86_64, AWS CLI v2, Docker, Node y Python 3. Terraform verificado:
 
 ```sh
 pnpm setup:tools                  # gitleaks 8.30.1 y Terraform 1.14.0 en .tools/bin
@@ -43,26 +81,28 @@ Copia cada `*.example` sin el sufijo y rellénalo; esos archivos están ignorado
 
 ```sh
 tf=.tools/bin/terraform
+# Una vez, como administrador con MFA: estado, OIDC y roles.
 $tf -chdir=infra/aws/bootstrap init && $tf -chdir=infra/aws/bootstrap apply
+
+export AWS_PROFILE=encorto-infra && bash scripts/aws/assert-temporary-credentials.sh
 
 for stack in foundation atlas runtime; do
   $tf -chdir=infra/aws/$stack init -backend-config=backend.tfbackend
 done
 
 $tf -chdir=infra/aws/foundation apply          # espera a que ACM valide el certificado
-# Carga los secretos de Kapso, pey y LLM en Secrets Manager.
+# Con AWS_PROFILE=encorto-secrets: carga los secretos de Kapso, pey y LLM.
 export TF_VAR_mongo_passwords='{"api":"…","worker":"…"}'
 $tf -chdir=infra/aws/atlas apply
-bash scripts/aws/publish-images.sh             # escribe runtime/release.auto.tfvars.json
-$tf -chdir=infra/aws/runtime apply
-bash scripts/aws/verify.sh                     # /health, /acceso, /auth/me, /templates
 ```
+
+El primer runtime y cada versión nueva se despliegan con el workflow **release** (Actions → release → Run workflow sobre `main`): publica las imágenes, aplica runtime y corre `verify.sh` (`/health`, `/acceso`, `/auth/me`, `/templates`).
 
 Después configura en Kapso y pey los webhooks hacia `https://<dominio>/webhooks/kapso` y `https://<dominio>/webhooks/pey`, y prueba Entrar → Ayuda → Uso → Salir en WhatsApp ([flujos](flujos-whatsapp.md)).
 
 ## Operar
 
-- **Nueva versión:** `publish-images.sh` y `apply` de runtime. ECS reemplaza las tareas; si la nueva no queda sana, el circuit breaker revierte.
+- **Nueva versión:** workflow release. ECS reemplaza las tareas; si la nueva no queda sana, el circuit breaker revierte.
 - **Pausar el worker:** `worker_instances = 0`. **Apagar la API:** `api_instances = 0` (los webhooks fallarán).
 - **Rotar contraseñas de Mongo:** nuevas contraseñas, `credential_revision + 1` en atlas, aplicar atlas y luego runtime con `secrets_revision + 1`.
 - **Logs:** `aws logs tail /ecs/<name>/api --follow` (o `worker`).
