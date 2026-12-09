@@ -108,6 +108,8 @@ Después configura en Kapso y pey los webhooks hacia `https://<dominio>/webhooks
 
 ## Operar
 
+- **`Not authorized to perform sts:AssumeRoleWithWebIdentity` en el release:** GitHub usa sujetos inmutables por defecto (`repo:dueño@ID/nombre@ID:…`). Consulta el prefijo con `gh api repos/<dueño>/<nombre>/actions/oidc/customization/sub` (`sub_claim_prefix`), ponlo en `github_subject_prefix` del bootstrap y vuelve a aplicarlo.
+
 - **Errores `lookup …: i/o timeout` en Terraform:** el resolvedor propio de Go a veces falla con routers que anuncian DNS IPv4 e IPv6. Usa el del sistema: `GODEBUG=netdns=cgo` (en fish, `set -x GODEBUG netdns=cgo`).
 - **Clúster de Atlas creado pero ausente del estado** (la creación se cortó a medias): impórtalo antes de reintentar, o Atlas rechazará el nombre duplicado: `terraform -chdir=infra/aws/atlas import mongodbatlas_advanced_cluster.test <project_id>-encorto-test`.
 
