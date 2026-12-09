@@ -111,6 +111,9 @@ Después configura en Kapso y pey los webhooks hacia `https://<dominio>/webhooks
 
 ## Operar
 
+- **Atlas M0 solo acepta SCRAM-SHA-1.** La URI no fija `authMechanism`; el driver lo negocia. Forzar `SCRAM-SHA-256` da `AtlasError 8000 bad auth` aunque la contraseña sea correcta.
+- **Rotar las contraseñas de Mongo:** sube `credential_revision` en `infra/aws/atlas/terraform.tfvars`, aplica con un `TF_VAR_mongo_passwords` nuevo y reinicia los servicios con `aws ecs update-service --force-new-deployment`.
+
 - **`Not authorized to perform sts:AssumeRoleWithWebIdentity` en el release:** GitHub usa sujetos inmutables por defecto (`repo:dueño@ID/nombre@ID:…`). Consulta el prefijo con `gh api repos/<dueño>/<nombre>/actions/oidc/customization/sub` (`sub_claim_prefix`), ponlo en `github_subject_prefix` del bootstrap y vuelve a aplicarlo.
 
 - **Errores `lookup …: i/o timeout` en Terraform:** el resolvedor propio de Go a veces falla con routers que anuncian DNS IPv4 e IPv6. Usa el del sistema: `GODEBUG=netdns=cgo` (en fish, `set -x GODEBUG netdns=cgo`).
