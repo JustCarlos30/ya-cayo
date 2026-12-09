@@ -1,10 +1,11 @@
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { appendFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runBusinessAccess } from "../../testing/e2e/business-access.mjs";
 import { runKapsoReplies } from "../../testing/e2e/kapso-replies.mjs";
+import { runPayments } from "../../testing/e2e/payments.mjs";
 import { runPreviewTemplates } from "../../testing/e2e/preview-templates.mjs";
 import { flows, getPlan } from "./impact.mjs";
 
@@ -63,6 +64,13 @@ async function run() {
       .map((key) => [key, process.env[key]]),
   );
   const safe = {
+    PAYMENTS_ENABLED: business ? "1" : "0",
+    PEY_API_KEY_ID: business ? "01AAAAAAAAAAAAAAAAAAAAAAAA" : "",
+    PEY_BANK_ACCOUNT_ID: business ? "01BBBBBBBBBBBBBBBBBBBBBBBB" : "",
+    PEY_WEBHOOK_SECRET: business
+      ? `whsec_${randomBytes(32).toString("base64")}`
+      : "",
+    PEY_API_KEY: "",
     MONGO_URI: "mongodb://mongo:27017/yacayo?replicaSet=rs0",
     TEMPLATE_TEST_MODE: "preview",
     AUTH_EXCHANGE_PER_PEER: business ? "1" : "10",
@@ -190,6 +198,19 @@ async function run() {
               { capture: true },
             );
           });
+          await runPayments(env, session.chat);
+          await docker([
+            "exec",
+            "-T",
+            "worker",
+            "node",
+            "--input-type=module",
+            "-e",
+            readFileSync(
+              join(cwd, "testing/e2e/support/payment-store.mjs"),
+              "utf8",
+            ),
+          ]);
         } else if (session && id === "templates") {
           await runPreviewTemplates(session.chat);
         } else if (session && id === "kapso-replies") {
