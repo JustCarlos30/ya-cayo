@@ -1,0 +1,608 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "En Corto · Qué se ejecuta en cada commit y PR (implementado)",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": "docs/diagramas/ci.html",
+    "parentHref": "index.html",
+    "repository": {
+      "url": "https://example.invalid/en-corto.git",
+      "link_mode": "local-only",
+      "revision": "60e034c0a4bb3704c974108119231a28986793a5"
+    },
+    "legend": {
+      "entries": {
+        "external": {
+          "label": "Disparador"
+        },
+        "backend": {
+          "label": "Paso de verificación"
+        },
+        "security": {
+          "label": "Control de seguridad o compuerta"
+        },
+        "messagebus": {
+          "label": "Selección por impacto"
+        }
+      }
+    }
+  },
+  "lanes": [
+    {
+      "id": "local",
+      "label": "Local · lefthook"
+    },
+    {
+      "id": "pr",
+      "label": "pr.yml · todos los PR"
+    },
+    {
+      "id": "e2e",
+      "label": "e2e.yml · por impacto"
+    },
+    {
+      "id": "infra",
+      "label": "infra.yml · solo rutas de infra"
+    },
+    {
+      "id": "cybops",
+      "label": "cybops.yml · seguridad"
+    }
+  ],
+  "mainPath": [
+    "p_on",
+    "p_install",
+    "p_quality",
+    "p_test",
+    "p_docs",
+    "p_commits"
+  ],
+  "nodes": [
+    {
+      "id": "l_commit",
+      "lane": "local",
+      "col": 0,
+      "type": "external",
+      "label": "git commit",
+      "sublabel": "Hooks instalados por prepare",
+      "sources": [
+        {
+          "path": "package.json",
+          "line": 22,
+          "end_line": 22,
+          "label": "prepare: lefthook install"
+        }
+      ],
+      "width": 190
+    },
+    {
+      "id": "l_biome",
+      "lane": "local",
+      "col": 1,
+      "type": "backend",
+      "label": "pre-commit: Biome",
+      "sublabel": "Solo archivos staged",
+      "explanation": "biome check sobre los archivos staged js, mjs, cjs, ts, tsx y json.",
+      "sources": [
+        {
+          "path": "lefthook.yml",
+          "line": 2,
+          "end_line": 6
+        }
+      ]
+    },
+    {
+      "id": "l_msg",
+      "lane": "local",
+      "col": 2,
+      "type": "security",
+      "label": "commit-msg: commitlint",
+      "sublabel": "Conventional Commits",
+      "sources": [
+        {
+          "path": "lefthook.yml",
+          "line": 8,
+          "end_line": 11
+        },
+        {
+          "path": "commitlint.config.cjs"
+        }
+      ]
+    },
+    {
+      "id": "p_on",
+      "lane": "pr",
+      "col": 0,
+      "type": "external",
+      "label": "pull_request",
+      "sublabel": "Cualquier ruta",
+      "sources": [
+        {
+          "path": ".github/workflows/pr.yml",
+          "line": 1,
+          "end_line": 6
+        }
+      ]
+    },
+    {
+      "id": "p_install",
+      "lane": "pr",
+      "col": 1,
+      "type": "backend",
+      "label": "pnpm install",
+      "sublabel": "--frozen-lockfile",
+      "sources": [
+        {
+          "path": ".github/workflows/pr.yml",
+          "line": 12,
+          "end_line": 21
+        }
+      ]
+    },
+    {
+      "id": "p_quality",
+      "lane": "pr",
+      "col": 2,
+      "type": "backend",
+      "label": "lint · typecheck · build",
+      "sublabel": "Turbo en todo el monorepo",
+      "sources": [
+        {
+          "path": ".github/workflows/pr.yml",
+          "line": 22,
+          "end_line": 24
+        },
+        {
+          "path": "package.json",
+          "line": 8,
+          "end_line": 10
+        }
+      ]
+    },
+    {
+      "id": "p_test",
+      "lane": "pr",
+      "col": 3,
+      "type": "backend",
+      "label": "test · test:scripts",
+      "sublabel": "Vitest + selectores",
+      "explanation": "test corre Vitest por paquete con Turbo; test:scripts prueba los selectores de impacto de E2E y CybOps.",
+      "sources": [
+        {
+          "path": ".github/workflows/pr.yml",
+          "line": 25,
+          "end_line": 26
+        },
+        {
+          "path": "package.json",
+          "line": 12,
+          "end_line": 13
+        }
+      ]
+    },
+    {
+      "id": "p_docs",
+      "lane": "pr",
+      "col": 4,
+      "type": "backend",
+      "label": "docs:check",
+      "sublabel": "Enlaces Markdown",
+      "explanation": "Recorre README, SECURITY y docs/**/*.md y falla ante enlaces relativos rotos.",
+      "sources": [
+        {
+          "path": ".github/workflows/pr.yml",
+          "line": 27,
+          "end_line": 27
+        },
+        {
+          "path": "scripts/docs-check.mjs",
+          "line": 1,
+          "end_line": 35
+        }
+      ]
+    },
+    {
+      "id": "p_commits",
+      "lane": "pr",
+      "col": 5,
+      "type": "security",
+      "label": "Commits del PR",
+      "sublabel": "commitlint + sin Co-Authored-By",
+      "explanation": "commitlint sobre el rango base..head del PR. Además falla si algún mensaje del rango contiene una línea Co-Authored-By.",
+      "sources": [
+        {
+          "path": ".github/workflows/pr.yml",
+          "line": 28,
+          "end_line": 34
+        }
+      ]
+    },
+    {
+      "id": "e_on",
+      "lane": "e2e",
+      "col": 0,
+      "type": "external",
+      "label": "PR · nightly · manual",
+      "sublabel": "Cron diario 04:23 UTC",
+      "explanation": "Un PR nuevo cancela la ejecución anterior del mismo PR.",
+      "sources": [
+        {
+          "path": ".github/workflows/e2e.yml",
+          "line": 3,
+          "end_line": 14
+        }
+      ]
+    },
+    {
+      "id": "e_plan",
+      "lane": "e2e",
+      "col": 1,
+      "type": "messagebus",
+      "label": "Selector + plan",
+      "sublabel": "PR: --base · resto: --all",
+      "explanation": "Primero prueba el selector con node --test. Luego run.mjs --plan decide los recorridos sin Docker y publica required=true|false.",
+      "sources": [
+        {
+          "path": ".github/workflows/e2e.yml",
+          "line": 32,
+          "end_line": 43
+        },
+        {
+          "path": "scripts/e2e/run.mjs",
+          "line": 14,
+          "end_line": 25
+        }
+      ],
+      "href": "e2e.html",
+      "width": 190
+    },
+    {
+      "id": "e_skip",
+      "lane": "e2e",
+      "col": 2,
+      "type": "backend",
+      "label": "Sin Docker",
+      "sublabel": "required=false: termina",
+      "sources": [
+        {
+          "path": ".github/workflows/e2e.yml",
+          "line": 44,
+          "end_line": 48
+        }
+      ],
+      "yOffset": -46,
+      "width": 190
+    },
+    {
+      "id": "e_cache",
+      "lane": "e2e",
+      "col": 2,
+      "type": "backend",
+      "label": "Caché de deps",
+      "sublabel": "Buildx + caché GHA",
+      "sources": [
+        {
+          "path": ".github/workflows/e2e.yml",
+          "line": 44,
+          "end_line": 57
+        }
+      ],
+      "yOffset": 46
+    },
+    {
+      "id": "e_run",
+      "lane": "e2e",
+      "col": 3,
+      "type": "security",
+      "label": "E2E en Compose",
+      "sublabel": "Flujos elegidos o todos",
+      "href": "e2e.html",
+      "sources": [
+        {
+          "path": ".github/workflows/e2e.yml",
+          "line": 58,
+          "end_line": 68
+        }
+      ],
+      "width": 190
+    },
+    {
+      "id": "i_on",
+      "lane": "infra",
+      "col": 0,
+      "type": "external",
+      "label": "PR con rutas infra",
+      "sublabel": "infra/**, scripts/gcp/**…",
+      "explanation": "Solo si el PR toca infra/**, scripts/gcp/**, scripts/setup-terraform.sh, .terraform-version, el propio workflow o docs/operacion/gcp.md.",
+      "sources": [
+        {
+          "path": ".github/workflows/infra.yml",
+          "line": 1,
+          "end_line": 10
+        }
+      ],
+      "width": 190
+    },
+    {
+      "id": "i_setup",
+      "lane": "infra",
+      "col": 1,
+      "type": "backend",
+      "label": "setup-terraform.sh",
+      "sublabel": "Versión fijada",
+      "sources": [
+        {
+          "path": ".github/workflows/infra.yml",
+          "line": 22,
+          "end_line": 22
+        },
+        {
+          "path": "scripts/setup-terraform.sh"
+        }
+      ]
+    },
+    {
+      "id": "i_check",
+      "lane": "infra",
+      "col": 2,
+      "type": "security",
+      "label": "gcp/check.sh",
+      "sublabel": "fmt · validate · test",
+      "explanation": "terraform fmt -check; init sin backend y validate en los 4 stacks; terraform test en atlas y runtime; bash -n de scripts y docs:check.",
+      "href": "gcp.html",
+      "sources": [
+        {
+          "path": ".github/workflows/infra.yml",
+          "line": 23,
+          "end_line": 23
+        },
+        {
+          "path": "scripts/gcp/check.sh",
+          "line": 1,
+          "end_line": 14
+        }
+      ],
+      "width": 190
+    },
+    {
+      "id": "c_on",
+      "lane": "cybops",
+      "col": 0,
+      "type": "external",
+      "label": "PR · push main · semanal",
+      "sublabel": "También manual",
+      "explanation": "En PR solo analiza lo cambiado; push a main, el cron de los lunes y la ejecución manual hacen auditoría completa.",
+      "sources": [
+        {
+          "path": ".github/workflows/cybops.yml",
+          "line": 3,
+          "end_line": 16
+        }
+      ],
+      "yOffset": -46
+    },
+    {
+      "id": "c_impact",
+      "lane": "cybops",
+      "col": 1,
+      "type": "messagebus",
+      "label": "Impacto",
+      "sublabel": "Decide qué controles corren",
+      "explanation": "Solo docs: ningún control pesado. Workflows, scripts/cybops o manifiestos pnpm: todo. JS/TS: CodeQL. apps/api o apps/worker: su imagen y Mongo. packages/ o ruta no clasificada: CodeQL, Mongo e imágenes api y worker.",
+      "sources": [
+        {
+          "path": ".github/workflows/cybops.yml",
+          "line": 23,
+          "end_line": 46
+        },
+        {
+          "path": "scripts/cybops/impact.mjs",
+          "line": 7,
+          "end_line": 58
+        }
+      ],
+      "yOffset": -46
+    },
+    {
+      "id": "c_secrets",
+      "lane": "cybops",
+      "col": 1,
+      "type": "security",
+      "label": "Gitleaks",
+      "sublabel": "Siempre, también solo docs",
+      "explanation": "PR: rango base..HEAD; resto: historial completo. Salida descartada y redactada; cualquier hallazgo o error bloquea.",
+      "sources": [
+        {
+          "path": ".github/workflows/cybops.yml",
+          "line": 48,
+          "end_line": 84
+        }
+      ],
+      "yOffset": 138
+    },
+    {
+      "id": "c_codeql",
+      "lane": "cybops",
+      "col": 2,
+      "type": "security",
+      "label": "CodeQL",
+      "sublabel": "security-extended",
+      "sources": [
+        {
+          "path": ".github/workflows/cybops.yml",
+          "line": 86,
+          "end_line": 117
+        }
+      ],
+      "yOffset": -138
+    },
+    {
+      "id": "c_trivy",
+      "lane": "cybops",
+      "col": 2,
+      "type": "security",
+      "label": "Trivy",
+      "sublabel": "lockfile · imagen api · worker",
+      "explanation": "Bloquea vulnerabilidades HIGH/CRITICAL en dependencias de producción del lockfile o en la imagen final construida localmente (nunca se publica).",
+      "sources": [
+        {
+          "path": ".github/workflows/cybops.yml",
+          "line": 119,
+          "end_line": 171
+        }
+      ],
+      "yOffset": -46
+    },
+    {
+      "id": "c_mongo",
+      "lane": "cybops",
+      "col": 2,
+      "type": "security",
+      "label": "Mongo auth",
+      "sublabel": "Suites contra Mongo 7 real",
+      "explanation": "Acceso, límite de canje y chat de operadora contra un servicio Mongo real; falla si falta algún archivo de suite.",
+      "sources": [
+        {
+          "path": ".github/workflows/cybops.yml",
+          "line": 173,
+          "end_line": 214
+        }
+      ],
+      "yOffset": 46
+    },
+    {
+      "id": "c_result",
+      "lane": "cybops",
+      "col": 3,
+      "type": "security",
+      "label": "CybOps / resultado",
+      "sublabel": "Éxito u omisión coherente",
+      "explanation": "Exige impact y secrets en éxito; cada control elegido en éxito y cada no elegido en skipped.",
+      "sources": [
+        {
+          "path": ".github/workflows/cybops.yml",
+          "line": 216,
+          "end_line": 237
+        }
+      ],
+      "yOffset": -46
+    }
+  ],
+  "edges": [
+    {
+      "from": "l_commit",
+      "to": "l_biome"
+    },
+    {
+      "from": "l_biome",
+      "to": "l_msg"
+    },
+    {
+      "from": "p_on",
+      "to": "p_install"
+    },
+    {
+      "from": "p_install",
+      "to": "p_quality"
+    },
+    {
+      "from": "p_quality",
+      "to": "p_test"
+    },
+    {
+      "from": "p_test",
+      "to": "p_docs"
+    },
+    {
+      "from": "p_docs",
+      "to": "p_commits"
+    },
+    {
+      "from": "e_on",
+      "to": "e_plan"
+    },
+    {
+      "from": "e_plan",
+      "to": "e_skip",
+      "label": "Ningún flujo",
+      "role": "branch"
+    },
+    {
+      "from": "e_plan",
+      "to": "e_cache",
+      "label": "required=true"
+    },
+    {
+      "from": "e_cache",
+      "to": "e_run"
+    },
+    {
+      "from": "i_on",
+      "to": "i_setup"
+    },
+    {
+      "from": "i_setup",
+      "to": "i_check"
+    },
+    {
+      "from": "c_on",
+      "to": "c_impact"
+    },
+    {
+      "from": "c_on",
+      "to": "c_secrets",
+      "label": "Siempre"
+    },
+    {
+      "from": "c_impact",
+      "to": "c_codeql",
+      "label": "codeql"
+    },
+    {
+      "from": "c_impact",
+      "to": "c_trivy",
+      "label": "supply"
+    },
+    {
+      "from": "c_impact",
+      "to": "c_mongo",
+      "label": "mongo"
+    },
+    {
+      "from": "c_secrets",
+      "to": "c_result"
+    },
+    {
+      "from": "c_codeql",
+      "to": "c_result"
+    },
+    {
+      "from": "c_trivy",
+      "to": "c_result"
+    },
+    {
+      "from": "c_mongo",
+      "to": "c_result"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "En cada PR",
+      "items": [
+        "Siempre: pr.yml completo, el selector de e2e.yml y en cybops.yml impacto, Gitleaks y el resultado agregado.",
+        "Según lo cambiado: recorridos E2E con Docker, CodeQL, Trivy, Mongo auth e infra.yml."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Límites",
+      "items": [
+        "Los hooks locales se pueden saltar; pr.yml repite commitlint en CI.",
+        "Este diagrama describe la configuración del repositorio; las reglas de protección de rama viven en GitHub y no están versionadas aquí."
+      ]
+    }
+  ]
+}

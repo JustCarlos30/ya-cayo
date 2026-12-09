@@ -118,7 +118,7 @@ function classify(path) {
     return { ids: [], reason: "documentación sin ejecución" };
   }
   if (
-    /^docs\/archify\/(?:[\w-]+\.(?:html|svg)|[\w-]+\.(?:architecture|workflow|sequence|dataflow|lifecycle|erd|class|tree|timeline|waterfall)\.json|\.gitignore|licenses\/(?:LICENSE(?:-MIT)?|NOTICE|JetBrainsMono-OFL\.txt))$/.test(
+    /^docs\/diagramas\/(?:[\w-]+\.(?:html|svg)|[\w-]+\.(?:architecture|workflow|sequence|dataflow|lifecycle|erd|class|tree|timeline|waterfall)\.json|\.gitignore|licenses\/(?:LICENSE(?:-MIT)?|NOTICE|JetBrainsMono-OFL\.txt))$/.test(
       path,
     )
   ) {

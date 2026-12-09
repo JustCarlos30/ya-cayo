@@ -12,7 +12,7 @@ export function selectImpact(paths, full = false) {
     if (
       /\.(?:md|markdown)$/i.test(path) ||
       /^docs\/.*\.(?:svg|png|jpe?g|webp)$/i.test(path) ||
-      /^docs\/archify\/(?:[\w-]+\.html|[\w-]+\.(?:architecture|workflow|sequence|dataflow|lifecycle|erd|class|tree|timeline|waterfall)\.json|\.gitignore|licenses\/(?:LICENSE(?:-MIT)?|NOTICE|JetBrainsMono-OFL\.txt))$/.test(
+      /^docs\/diagramas\/(?:[\w-]+\.html|[\w-]+\.(?:architecture|workflow|sequence|dataflow|lifecycle|erd|class|tree|timeline|waterfall)\.json|\.gitignore|licenses\/(?:LICENSE(?:-MIT)?|NOTICE|JetBrainsMono-OFL\.txt))$/.test(
         path,
       ) ||
       /^(LICENSE|NOTICE)$/.test(path)

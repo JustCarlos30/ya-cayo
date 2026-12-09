@@ -1,0 +1,535 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "En Corto · Despliegue GCP definido en Terraform (infra/gcp)",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": "docs/diagramas/gcp.html",
+    "parentHref": "index.html",
+    "repository": {
+      "url": "https://example.invalid/en-corto.git",
+      "link_mode": "local-only",
+      "revision": "60e034c0a4bb3704c974108119231a28986793a5"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "navegador",
+      "type": "external",
+      "label": "Navegador",
+      "sublabel": "Enlace de acceso",
+      "explanation": "La operadora abre el enlace de un uso en la URL run.app de la API. No hay balanceador ni dominio propio en Terraform.",
+      "sources": [
+        {
+          "path": "infra/gcp/runtime/versions.tf",
+          "line": 20,
+          "end_line": 26,
+          "label": "Origen run.app"
+        }
+      ],
+      "pos": [
+        400,
+        40
+      ],
+      "size": [
+        170,
+        60
+      ]
+    },
+    {
+      "id": "kapso",
+      "type": "external",
+      "label": "Kapso · WhatsApp",
+      "sublabel": "Webhook y API",
+      "explanation": "Entra a la API con webhook firmado; el worker la llama para enviar texto o plantillas y descargar media. La API solo recibe kapso-webhook-secret y el worker solo kapso-api-key.",
+      "sources": [
+        {
+          "path": "infra/gcp/foundation/main.tf",
+          "line": 25,
+          "end_line": 33,
+          "label": "Acceso a secretos"
+        }
+      ],
+      "pos": [
+        640,
+        40
+      ],
+      "size": [
+        180,
+        60
+      ]
+    },
+    {
+      "id": "pey",
+      "type": "external",
+      "label": "pey · CoDi",
+      "sublabel": "Si hay payments",
+      "explanation": "Opcional: solo con var.payments se fijan PAYMENTS_ENABLED, el secreto de webhook en la API y la API key de pey en el worker.",
+      "sources": [
+        {
+          "path": "infra/gcp/runtime/main.tf",
+          "line": 1,
+          "end_line": 6,
+          "label": "payments_env"
+        },
+        {
+          "path": "infra/gcp/runtime/main.tf",
+          "line": 34,
+          "end_line": 47,
+          "label": "Secretos por servicio"
+        }
+      ],
+      "pos": [
+        900,
+        40
+      ],
+      "size": [
+        160,
+        60
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Cloud Run service api",
+      "sublabel": "Público :3000 · máx 2",
+      "tag": "runtime",
+      "href": "sistema.html",
+      "explanation": "Ingress público con invoker IAM desactivado: la app valida firmas y sesiones. Escala de 0 o 1 a 2 instancias, timeout 30 s, startup probe /health y liveness TCP. Imagen obligatoria del repositorio de foundation.",
+      "sources": [
+        {
+          "path": "infra/gcp/runtime/main.tf",
+          "line": 50,
+          "end_line": 122,
+          "label": "Servicio api"
+        },
+        {
+          "path": "infra/gcp/runtime/variables.tf",
+          "line": 100,
+          "end_line": 107,
+          "label": "min 0 o 1"
+        }
+      ],
+      "pos": [
+        380,
+        220
+      ],
+      "size": [
+        220,
+        70
+      ]
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "Cloud Run worker pool",
+      "sublabel": "Manual 0 o 1 instancia",
+      "tag": "runtime",
+      "href": "sistema.html",
+      "explanation": "Sin puerto de entrada: sondea Mongo. Escalado MANUAL con 1 instancia (0 pausa el procesamiento). Recibe Mongo URI, Kapso API key y, si se configuran, pey y LLM.",
+      "sources": [
+        {
+          "path": "infra/gcp/runtime/main.tf",
+          "line": 124,
+          "end_line": 171,
+          "label": "Worker pool"
+        },
+        {
+          "path": "infra/gcp/runtime/variables.tf",
+          "line": 91,
+          "end_line": 98,
+          "label": "0 o 1 instancia"
+        }
+      ],
+      "pos": [
+        380,
+        460
+      ],
+      "size": [
+        220,
+        70
+      ]
+    },
+    {
+      "id": "nat",
+      "type": "security",
+      "label": "VPC + Cloud NAT",
+      "sublabel": "IP de salida estática",
+      "tag": "foundation",
+      "explanation": "API y worker usan Direct VPC egress con ALL_TRAFFIC sobre la subred 10.42.0.0/26. Cloud NAT sale solo por la dirección reservada, que se publica como /32 para la lista de acceso de Atlas.",
+      "sources": [
+        {
+          "path": "infra/gcp/foundation/network.tf",
+          "line": 1,
+          "end_line": 42,
+          "label": "Red, router y NAT"
+        },
+        {
+          "path": "infra/gcp/foundation/outputs.tf",
+          "line": 37,
+          "end_line": 39,
+          "label": "CIDR /32"
+        }
+      ],
+      "pos": [
+        700,
+        300
+      ],
+      "size": [
+        200,
+        150
+      ]
+    },
+    {
+      "id": "secretos",
+      "type": "security",
+      "label": "Secret Manager + SAs",
+      "sublabel": "7 secretos · 2 cuentas",
+      "tag": "foundation",
+      "explanation": "Terraform crea solo los contenedores; los valores se cargan fuera, salvo las Mongo URI que escribe el stack atlas. Cada service account (api, worker) solo tiene secretAccessor sobre sus secretos.",
+      "sources": [
+        {
+          "path": "infra/gcp/foundation/main.tf",
+          "line": 15,
+          "end_line": 33,
+          "label": "Secretos y accesos"
+        },
+        {
+          "path": "infra/gcp/foundation/main.tf",
+          "line": 50,
+          "end_line": 74,
+          "label": "SAs e IAM"
+        },
+        {
+          "path": "infra/gcp/atlas/main.tf",
+          "line": 79,
+          "end_line": 89,
+          "label": "Versiones Mongo URI"
+        }
+      ],
+      "pos": [
+        60,
+        340
+      ],
+      "size": [
+        200,
+        70
+      ]
+    },
+    {
+      "id": "registry",
+      "type": "cloud",
+      "label": "Artifact Registry",
+      "sublabel": "Repositorio Docker",
+      "tag": "foundation",
+      "explanation": "Repositorio DOCKER de API y worker. runtime rechaza imágenes que no vengan de este repositorio fijadas por digest (api@ o worker@). Relación de despliegue, no de tráfico.",
+      "sources": [
+        {
+          "path": "infra/gcp/foundation/main.tf",
+          "line": 42,
+          "end_line": 48,
+          "label": "Repositorio"
+        },
+        {
+          "path": "infra/gcp/runtime/main.tf",
+          "line": 116,
+          "end_line": 121,
+          "label": "Precondición de imagen"
+        }
+      ],
+      "pos": [
+        60,
+        460
+      ],
+      "size": [
+        200,
+        70
+      ]
+    },
+    {
+      "id": "monitoreo",
+      "type": "cloud",
+      "label": "Cloud Monitoring",
+      "sublabel": "Uptime y alertas",
+      "tag": "foundation + runtime",
+      "explanation": "Uptime check HTTPS a /health cada 60 s; alertas api_unavailable (3 min) y worker_missing (5 min sin instancias). foundation añade una alerta de errores en logs y el canal de correo si alert_email no está vacío; presupuesto mensual solo con billing_account_id.",
+      "sources": [
+        {
+          "path": "infra/gcp/runtime/monitoring.tf",
+          "line": 1,
+          "end_line": 61,
+          "label": "Uptime y alertas"
+        },
+        {
+          "path": "infra/gcp/foundation/observability.tf",
+          "line": 1,
+          "end_line": 35,
+          "label": "Canal y errores"
+        },
+        {
+          "path": "infra/gcp/foundation/observability.tf",
+          "line": 37,
+          "end_line": 66,
+          "label": "Presupuesto opcional"
+        }
+      ],
+      "pos": [
+        60,
+        220
+      ],
+      "size": [
+        200,
+        70
+      ]
+    },
+    {
+      "id": "estado",
+      "type": "database",
+      "label": "Bucket GCS de estado",
+      "sublabel": "Versionado, no público",
+      "tag": "bootstrap",
+      "explanation": "Lo crea bootstrap. foundation, atlas y runtime guardan su estado aquí; atlas y runtime leen las salidas de foundation como remote state.",
+      "sources": [
+        {
+          "path": "infra/gcp/bootstrap/main.tf",
+          "line": 36,
+          "end_line": 49,
+          "label": "Bucket"
+        },
+        {
+          "path": "infra/gcp/runtime/versions.tf",
+          "line": 12,
+          "end_line": 22,
+          "label": "Remote state"
+        }
+      ],
+      "pos": [
+        60,
+        580
+      ],
+      "size": [
+        200,
+        70
+      ]
+    },
+    {
+      "id": "atlas",
+      "type": "database",
+      "label": "MongoDB Atlas M0",
+      "sublabel": "Solo IP del NAT",
+      "tag": "atlas",
+      "href": "datos.html",
+      "explanation": "Clúster M0 compartido sobre GCP con protección contra borrado. Lista de acceso: la IP /32 del NAT. Dos roles a medida (api, worker) con permisos por colección sobre 8 colecciones de yacayo y un usuario por servicio.",
+      "sources": [
+        {
+          "path": "infra/gcp/atlas/main.tf",
+          "line": 1,
+          "end_line": 22,
+          "label": "Clúster y lista IP"
+        },
+        {
+          "path": "infra/gcp/atlas/main.tf",
+          "line": 24,
+          "end_line": 77,
+          "label": "Roles y usuarios"
+        }
+      ],
+      "pos": [
+        1040,
+        250
+      ],
+      "size": [
+        180,
+        70
+      ]
+    },
+    {
+      "id": "openai",
+      "type": "external",
+      "label": "OpenAI",
+      "sublabel": "Si hay llm",
+      "explanation": "Opcional: con var.llm el worker recibe LLM_MODEL, LLM_AUDIO_MODEL y el secreto llm-api-key.",
+      "sources": [
+        {
+          "path": "infra/gcp/runtime/main.tf",
+          "line": 29,
+          "end_line": 29,
+          "label": "Modelos"
+        },
+        {
+          "path": "infra/gcp/runtime/main.tf",
+          "line": 42,
+          "end_line": 44,
+          "label": "Secreto LLM"
+        }
+      ],
+      "pos": [
+        1040,
+        380
+      ],
+      "size": [
+        180,
+        60
+      ]
+    },
+    {
+      "id": "banxico",
+      "type": "external",
+      "label": "Banxico CEP",
+      "sublabel": "Validador público",
+      "explanation": "El worker llama al validador sin credenciales; Terraform solo provee los datos bancarios del receptor cuando hay payments.",
+      "sources": [
+        {
+          "path": "infra/gcp/runtime/main.tf",
+          "line": 21,
+          "end_line": 28,
+          "label": "Datos CEP"
+        }
+      ],
+      "pos": [
+        1040,
+        500
+      ],
+      "size": [
+        180,
+        60
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Proyecto GCP",
+      "wraps": [
+        "api",
+        "worker",
+        "nat",
+        "secretos",
+        "registry",
+        "monitoreo",
+        "estado"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Direct VPC egress · subred 10.42.0.0/26",
+      "wraps": [
+        "api",
+        "worker",
+        "nat"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "MongoDB Atlas",
+      "wraps": [
+        "atlas"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "navegador",
+      "to": "api",
+      "label": "HTTPS /acceso",
+      "variant": "emphasis"
+    },
+    {
+      "from": "kapso",
+      "to": "api",
+      "label": "Webhook firmado",
+      "variant": "security"
+    },
+    {
+      "from": "pey",
+      "to": "api",
+      "label": "Webhook firmado",
+      "variant": "security"
+    },
+    {
+      "from": "monitoreo",
+      "to": "api",
+      "label": "GET /health",
+      "variant": "dashed"
+    },
+    {
+      "from": "api",
+      "to": "nat",
+      "label": "Salida a Mongo"
+    },
+    {
+      "from": "worker",
+      "to": "nat",
+      "label": "Toda la salida",
+      "variant": "emphasis"
+    },
+    {
+      "from": "nat",
+      "to": "atlas",
+      "label": "Mongo TLS",
+      "variant": "security"
+    },
+    {
+      "from": "nat",
+      "to": "kapso",
+      "label": "Envío y media"
+    },
+    {
+      "from": "nat",
+      "to": "pey",
+      "label": "Push CoDi"
+    },
+    {
+      "from": "nat",
+      "to": "openai",
+      "label": "Propuestas"
+    },
+    {
+      "from": "nat",
+      "to": "banxico",
+      "label": "Valida CEP"
+    },
+    {
+      "from": "secretos",
+      "to": "api",
+      "label": "Secretos env",
+      "variant": "dashed"
+    },
+    {
+      "from": "secretos",
+      "to": "worker",
+      "label": "Secretos env",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Cómo leer el despliegue",
+      "items": [
+        "Entrada: solo el servicio api es público. Navegador, Kapso y pey llegan a su URL run.app.",
+        "Salida: api y worker salen por la VPC y el NAT con una IP fija. La API solo habla con Atlas; Kapso, pey, OpenAI y Banxico los llama el worker."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Cuatro stacks en orden",
+      "items": [
+        "bootstrap: bucket de estado. foundation: APIs, registro, SAs, secretos, red y observabilidad.",
+        "atlas: clúster, lista IP, roles, usuarios y versiones de Mongo URI. runtime: servicio api, worker pool, uptime y alertas."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Estado real",
+      "items": [
+        "Definido y validado con terraform validate y test en CI; este diagrama no acredita que el entorno esté aplicado.",
+        "pey y OpenAI dependen de var.payments y var.llm; sin ellos no se montan sus secretos."
+      ]
+    }
+  ]
+}

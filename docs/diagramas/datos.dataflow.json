@@ -1,0 +1,680 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Datos, aislamiento y cobros · Implementado",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": "docs/diagramas/datos.html",
+    "parentHref": "index.html",
+    "repository": {
+      "url": "https://example.invalid/en-corto.git",
+      "link_mode": "local-only",
+      "revision": "60e034c0a4bb3704c974108119231a28986793a5"
+    }
+  },
+  "stages": [
+    {
+      "label": "Entradas"
+    },
+    {
+      "label": "Aplicación + adaptador"
+    },
+    {
+      "label": "Colecciones Mongo"
+    },
+    {
+      "label": "Lecturas acotadas"
+    },
+    {
+      "label": "Chat de operadora"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "acceso",
+      "type": "security",
+      "label": "Acceso empresa",
+      "sublabel": "operadora permitida",
+      "stage": 0,
+      "row": 0,
+      "sources": [
+        {
+          "path": "apps/api/src/index.ts",
+          "line": 304,
+          "end_line": 321,
+          "label": "Entrar"
+        }
+      ]
+    },
+    {
+      "id": "peticion",
+      "type": "external",
+      "label": "Comando firmado",
+      "sublabel": "operadora por Kapso",
+      "stage": 0,
+      "row": 1,
+      "href": "mensajeria.html",
+      "sources": [
+        {
+          "path": "packages/adapters/kapso/src/business-access.ts",
+          "line": 38,
+          "end_line": 129,
+          "label": "decodificar"
+        }
+      ]
+    },
+    {
+      "id": "evento",
+      "type": "external",
+      "label": "Webhook firmado",
+      "sublabel": "chat configurado",
+      "stage": 0,
+      "row": 2,
+      "sources": [
+        {
+          "path": "apps/api/src/index.ts",
+          "line": 337,
+          "end_line": 348,
+          "label": "receptor"
+        },
+        {
+          "path": "packages/adapters/kapso/src/receiver.ts",
+          "line": 93,
+          "end_line": 110,
+          "label": "scope del chat"
+        }
+      ]
+    },
+    {
+      "id": "auth-adapter",
+      "type": "security",
+      "label": "Acceso + Mongo",
+      "sublabel": "hash y caducidad",
+      "stage": 1,
+      "row": 0,
+      "sources": [
+        {
+          "path": "packages/adapters/mongo/src/business-access.ts",
+          "line": 96,
+          "end_line": 125,
+          "label": "queueLogin"
+        },
+        {
+          "path": "packages/adapters/mongo/src/business-access.ts",
+          "line": 146,
+          "end_line": 234,
+          "label": "emitir, canjear, revocar"
+        }
+      ]
+    },
+    {
+      "id": "job-adapter",
+      "type": "backend",
+      "label": "API / worker",
+      "sublabel": "grant antes de ejecutar",
+      "stage": 1,
+      "row": 1,
+      "sources": [
+        {
+          "path": "packages/adapters/mongo/src/operator-chat.ts",
+          "line": 70,
+          "end_line": 130,
+          "label": "enqueue"
+        },
+        {
+          "path": "packages/application/src/operator-chat.ts",
+          "line": 153,
+          "end_line": 188,
+          "label": "plantillas"
+        }
+      ]
+    },
+    {
+      "id": "reply-adapter",
+      "type": "backend",
+      "label": "Clasificar",
+      "sublabel": "insertar o duplicado",
+      "stage": 1,
+      "row": 2,
+      "sources": [
+        {
+          "path": "packages/application/src/test-replies.ts",
+          "line": 28,
+          "end_line": 42,
+          "label": "clasificar"
+        }
+      ]
+    },
+    {
+      "id": "auth",
+      "type": "database",
+      "label": "Acceso y cupo",
+      "sublabel": "Dos colecciones con TTL",
+      "stage": 2,
+      "row": 0,
+      "explanation": "business_auth_requests conserva hashes de enlace y sesión. business_exchange_limits reserva el cupo por minuto, empresa y modo: un total y contadores por par TCP seudonimizado, sin IP ni tokens. Ninguna alimenta las métricas de uso.",
+      "sources": [
+        {
+          "path": "packages/adapters/mongo/src/business-access.ts",
+          "line": 10,
+          "end_line": 30,
+          "label": "documento"
+        },
+        {
+          "path": "packages/adapters/mongo/src/business-access.ts",
+          "line": 54,
+          "end_line": 94,
+          "label": "índices y TTL"
+        },
+        {
+          "path": "packages/adapters/mongo/src/business-exchange-limit.ts",
+          "line": 4,
+          "end_line": 32,
+          "label": "cupo"
+        }
+      ]
+    },
+    {
+      "id": "jobs",
+      "type": "database",
+      "label": "Trabajos",
+      "sublabel": "tenant_template_jobs",
+      "stage": 2,
+      "row": 1,
+      "explanation": "businessId + mode, id, template, status, createdAt, updatedAt y operatorId opaco; preview o providerMessageId según resultado. Cada registro cuenta como solicitud; solo status accepted cuenta como plantilla aceptada.",
+      "sources": [
+        {
+          "path": "packages/adapters/mongo/src/index.ts",
+          "line": 150,
+          "end_line": 160,
+          "label": "colección"
+        },
+        {
+          "path": "packages/application/src/template-execution.ts",
+          "line": 10,
+          "end_line": 29,
+          "label": "trabajo"
+        }
+      ]
+    },
+    {
+      "id": "replies",
+      "type": "database",
+      "label": "Respuestas",
+      "sublabel": "tenant_test_replies",
+      "stage": 2,
+      "row": 2,
+      "explanation": "Append-only: businessId + mode + scope, deliveryKey, messageKey, choice, sentAt y receivedAt. Dos índices únicos deduplican entrega y mensaje. No hay texto libre ni relación con cita o pago.",
+      "sources": [
+        {
+          "path": "packages/adapters/mongo/src/test-replies.ts",
+          "line": 20,
+          "end_line": 69,
+          "label": "append-only"
+        }
+      ]
+    },
+    {
+      "id": "sesion",
+      "type": "security",
+      "label": "Worker valida grant",
+      "sublabel": "vigencia + directorio",
+      "stage": 3,
+      "row": 0,
+      "sources": [
+        {
+          "path": "packages/adapters/mongo/src/operator-chat.ts",
+          "line": 158,
+          "end_line": 188,
+          "label": "authorized"
+        }
+      ]
+    },
+    {
+      "id": "usage",
+      "type": "backend",
+      "label": "mongo.usage()",
+      "sublabel": "conteos derivados",
+      "stage": 3,
+      "row": 1,
+      "sources": [
+        {
+          "path": "packages/adapters/mongo/src/index.ts",
+          "line": 237,
+          "end_line": 249,
+          "label": "usage()"
+        }
+      ]
+    },
+    {
+      "id": "latest",
+      "type": "backend",
+      "label": "latest(scope)",
+      "sublabel": "opción + fechas",
+      "stage": 3,
+      "row": 2,
+      "sources": [
+        {
+          "path": "packages/adapters/mongo/src/test-replies.ts",
+          "line": 77,
+          "end_line": 105,
+          "label": "latest"
+        }
+      ]
+    },
+    {
+      "id": "portal-uso",
+      "type": "external",
+      "label": "Uso · texto",
+      "sublabel": "operadora autorizada",
+      "stage": 4,
+      "row": 1,
+      "sources": [
+        {
+          "path": "packages/application/src/operator-chat.ts",
+          "line": 141,
+          "end_line": 145,
+          "label": "Uso"
+        }
+      ]
+    },
+    {
+      "id": "portal-reply",
+      "type": "external",
+      "label": "Última respuesta",
+      "sublabel": "texto a operadora",
+      "stage": 4,
+      "row": 2,
+      "sources": [
+        {
+          "path": "packages/application/src/operator-chat.ts",
+          "line": 146,
+          "end_line": 152,
+          "label": "Última respuesta"
+        }
+      ]
+    },
+    {
+      "id": "commands",
+      "type": "database",
+      "label": "Comandos",
+      "sublabel": "operator_chat_commands",
+      "stage": 2,
+      "row": 3,
+      "explanation": "businessId + mode, operatorId opaco, command, messageKey único, grantId fijado al encolar o null y fechas BSON Date. Si había grant, también guarda operation: alias y teléfono del paciente, consentimiento, entradas de cobro, IDs, texto de Proponer o mediaId con su pie. queued → processing → done / denied / unknown. TTL de 24 h; claim de 5 min.",
+      "sources": [
+        {
+          "path": "packages/adapters/mongo/src/operator-chat.ts",
+          "line": 11,
+          "end_line": 67,
+          "label": "documento e índices"
+        },
+        {
+          "path": "packages/adapters/mongo/src/operator-chat.ts",
+          "line": 104,
+          "end_line": 123,
+          "label": "insert con operation"
+        },
+        {
+          "path": "packages/application/src/operations.ts",
+          "line": 11,
+          "end_line": 34,
+          "label": "Operation"
+        }
+      ]
+    },
+    {
+      "id": "claim-command",
+      "type": "security",
+      "label": "Claim + revalidación",
+      "sublabel": "sin grant: Entrar y repetir",
+      "stage": 3,
+      "row": 3,
+      "sources": [
+        {
+          "path": "packages/adapters/mongo/src/operator-chat.ts",
+          "line": 131,
+          "end_line": 188,
+          "label": "claim + authorized"
+        }
+      ]
+    },
+    {
+      "id": "pey-webhook",
+      "type": "external",
+      "label": "Webhook pey",
+      "sublabel": "Standard Webhooks",
+      "stage": 0,
+      "row": 4,
+      "sources": [
+        {
+          "path": "packages/adapters/pey/src/index.ts",
+          "line": 149,
+          "end_line": 243,
+          "label": "receptor"
+        },
+        {
+          "path": "apps/api/src/main.ts",
+          "line": 51,
+          "end_line": 65,
+          "label": "POST /webhooks/pey"
+        }
+      ]
+    },
+    {
+      "id": "pagos-adapter",
+      "type": "backend",
+      "label": "Pagos · API + worker",
+      "sublabel": "operaciones y eventos",
+      "stage": 1,
+      "row": 4,
+      "href": "cobro.html",
+      "sources": [
+        {
+          "path": "packages/application/src/operations.ts",
+          "line": 149,
+          "end_line": 251,
+          "label": "ejecutar"
+        },
+        {
+          "path": "packages/adapters/mongo/src/payments.ts",
+          "line": 76,
+          "end_line": 211,
+          "label": "escrituras"
+        }
+      ]
+    },
+    {
+      "id": "pagos",
+      "type": "database",
+      "label": "Cobros",
+      "sublabel": "payment_charges · events · patients",
+      "stage": 2,
+      "row": 4,
+      "href": "cobro-estados.html",
+      "explanation": "payment_patients: _id por empresa, modo y teléfono; teléfono de 10 dígitos, alias, aliasKey, consentimiento y recordatorios. payment_charges: paciente embebido con teléfono, importe, concepto, cita, estado, transactionId, aviso, recordatorio y evidencia CEP; únicos parciales en transactionKey y evidenceKey (cdaSha256). payment_events: _id con el hash SHA-256 del webhook-id (un duplicado choca con el mismo _id), transactionId, importe, chargeId, clave de rastreo, banco emisor, estado y attempts.",
+      "sources": [
+        {
+          "path": "packages/adapters/mongo/src/payments.ts",
+          "line": 10,
+          "end_line": 75,
+          "label": "colecciones e índices"
+        },
+        {
+          "path": "packages/application/src/payments.ts",
+          "line": 11,
+          "end_line": 48,
+          "label": "Charge y PaymentEvent"
+        },
+        {
+          "path": "packages/adapters/pey/src/index.ts",
+          "line": 225,
+          "end_line": 240,
+          "label": "hash webhook-id"
+        }
+      ]
+    },
+    {
+      "id": "conciliar",
+      "type": "security",
+      "label": "Conciliar",
+      "sublabel": "GET PAID + settle",
+      "stage": 3,
+      "row": 4,
+      "sources": [
+        {
+          "path": "packages/application/src/payments.ts",
+          "line": 152,
+          "end_line": 198,
+          "label": "conciliar y expirar"
+        },
+        {
+          "path": "packages/adapters/mongo/src/payments.ts",
+          "line": 266,
+          "end_line": 323,
+          "label": "settle / expire"
+        }
+      ]
+    },
+    {
+      "id": "aviso-cobro",
+      "type": "external",
+      "label": "«¡Ya cayó!» · Agenda",
+      "sublabel": "texto a operadora",
+      "stage": 4,
+      "row": 4,
+      "sources": [
+        {
+          "path": "packages/application/src/payments.ts",
+          "line": 199,
+          "end_line": 217,
+          "label": "aviso"
+        },
+        {
+          "path": "packages/application/src/operations.ts",
+          "line": 278,
+          "end_line": 299,
+          "label": "Agenda / Historial"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "login",
+      "from": "acceso",
+      "to": "auth-adapter",
+      "label": "solicitud acceso",
+      "variant": "security"
+    },
+    {
+      "id": "guardar-auth",
+      "from": "auth-adapter",
+      "to": "auth",
+      "label": "hashes + fechas",
+      "variant": "security"
+    },
+    {
+      "id": "entrada-job",
+      "from": "peticion",
+      "to": "job-adapter",
+      "label": "firma + directorio",
+      "variant": "security"
+    },
+    {
+      "id": "guardar-job",
+      "from": "job-adapter",
+      "to": "jobs",
+      "label": "estado + fechas",
+      "variant": "emphasis"
+    },
+    {
+      "id": "entrada-reply",
+      "from": "evento",
+      "to": "reply-adapter",
+      "label": "HMAC + filtro",
+      "variant": "security"
+    },
+    {
+      "id": "guardar-reply",
+      "from": "reply-adapter",
+      "to": "replies",
+      "label": "opción + claves",
+      "variant": "emphasis"
+    },
+    {
+      "id": "leer-sesion",
+      "from": "auth",
+      "to": "sesion",
+      "label": "grant activo",
+      "variant": "security"
+    },
+    {
+      "id": "contar-jobs",
+      "from": "jobs",
+      "to": "usage",
+      "label": "total / accepted"
+    },
+    {
+      "id": "contar-replies",
+      "from": "replies",
+      "to": "usage",
+      "label": "respuestas únicas"
+    },
+    {
+      "id": "leer-latest",
+      "from": "replies",
+      "to": "latest",
+      "label": "scope + fechas"
+    },
+    {
+      "id": "autorizar-uso",
+      "from": "sesion",
+      "to": "portal-uso",
+      "label": "operadora válida",
+      "variant": "security"
+    },
+    {
+      "id": "metricas",
+      "from": "usage",
+      "to": "portal-uso",
+      "label": "tres métricas",
+      "variant": "emphasis"
+    },
+    {
+      "id": "observacion",
+      "from": "latest",
+      "to": "portal-reply",
+      "label": "resumen o sin respuesta"
+    },
+    {
+      "id": "encolar-comando",
+      "from": "job-adapter",
+      "to": "commands",
+      "label": "messageKey + grant"
+    },
+    {
+      "id": "claim",
+      "from": "commands",
+      "to": "claim-command",
+      "label": "claim atómico"
+    },
+    {
+      "id": "grant-comando",
+      "from": "auth",
+      "to": "claim-command",
+      "label": "mismo operador y ámbito",
+      "variant": "security"
+    },
+    {
+      "id": "autorizar-respuesta",
+      "from": "sesion",
+      "to": "portal-reply",
+      "label": "antes de divulgar",
+      "variant": "security"
+    },
+    {
+      "id": "operacion-cobro",
+      "from": "peticion",
+      "to": "pagos-adapter",
+      "label": "operación",
+      "variant": "security"
+    },
+    {
+      "id": "evento-pey",
+      "from": "pey-webhook",
+      "to": "pagos-adapter",
+      "label": "evento firmado",
+      "variant": "security"
+    },
+    {
+      "id": "guardar-pagos",
+      "from": "pagos-adapter",
+      "to": "pagos",
+      "label": "cobro + evento",
+      "variant": "emphasis"
+    },
+    {
+      "id": "leer-pagos",
+      "from": "pagos",
+      "to": "conciliar",
+      "label": "evento + cobro"
+    },
+    {
+      "id": "verificado",
+      "from": "conciliar",
+      "to": "aviso-cobro",
+      "label": "verified",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Aislamiento implementado: businessId + mode",
+      "items": [
+        "El servidor abre el adaptador Mongo con una copia de la configuración de empresa y modo (preview/live). El cliente no escoge el ámbito mediante el body ni un teléfono.",
+        "Filtros, claves e índices preservan ese ámbito en trabajos, respuestas, accesos, comandos y cobros. Es aislamiento de aplicación, no permisos por fila impuestos por Mongo.",
+        "template_jobs y test_replies del laboratorio sin empresa están separados de tenant_template_jobs y tenant_test_replies; no se migran ni suman implícitamente."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Trabajos: estados, fechas y qué cuenta",
+      "items": [
+        "tenant_template_jobs: queued → processing → previewed (preview) o accepted / failed / unknown (live). Un corte en processing requiere revisión; no hay reencolado automático.",
+        "createdAt permanece; updatedAt cambia con la transición. Nuevas fechas de empresa son BSON Date; API devuelve UTC ISO 8601. Clave _id incluye empresa, modo e ID del trabajo.",
+        "templateRequests cuenta todos los registros del ámbito; acceptedTemplates solo status=accepted. Aceptación del proveedor no acredita entrega o lectura."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Respuestas: eventos append-only",
+      "items": [
+        "tenant_test_replies guarda choice (confirmo, reprogramar, otra), sentAt del proveedor, receivedAt del servidor y claves derivadas; no guarda answer ni teléfono en claro.",
+        "Dos índices únicos: (businessId, mode, scope, deliveryKey) y (businessId, mode, scope, messageKey). Una redelivery no crea otra respuesta ni aumenta replies.",
+        "latest filtra el scope del chat, normaliza fechas antiguas y ordena sentAt, receivedAt, _id descendentes. El worker revalida acceso antes de divulgar por WhatsApp; no hay endpoint de empresa para esta lectura.",
+        "El paciente responde sin sesión; su respuesta no acredita pagos."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Accesos y ventanas de protección",
+      "items": [
+        "business_auth_requests: queued → processing → issued → active → revoked. Fechas según etapa: createdAt, updatedAt, claimedAt, linkExpiresAt, sessionExpiresAt, revokedAt y purgeAt.",
+        "messageKey se hashea; operatorId es opaco. Enlaces de un uso (10 min) y sesiones (8 h) se verifican mediante linkHash / sessionHash, no tokens o cookies utilizables guardados en Mongo.",
+        "Un índice deduplica el mensaje y otro limita la emisión por operadora y minuto. Unos índices parciales permiten validar los hashes de enlace y sesión. La solicitud se purga tras 24 h o, si fue canjeada, 24 h después de vencer la sesión.",
+        "Antes de canjear se reserva cupo atómicamente en otra colección: por defecto 10 intentos por par y 60 por empresa/modo en cada minuto UTC. La ventana se purga después de su uso. Ningún TTL de acceso se aplica a trabajos o respuestas."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Uso derivado y datos personales de cobro",
+      "items": [
+        "Uso es un comando de WhatsApp: mongo.usage() cuenta trabajos, aceptadas por Kapso y respuestas por businessId + mode. Ni accesos, comandos ni cobros suman al uso.",
+        "Las colecciones de pagos sí guardan datos personales: teléfono y alias del paciente, importes y citas. operator_chat_commands también puede guardar teléfono, alias y textos de la operación.",
+        "Los números autorizados y secretos viven en la configuración privada; solo el worker usa la API key de envío.",
+        "En empresa GET /empresa/uso, /templates, /template-tests y /test-chat/replies/latest dan 404 incluso con cookie."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Comando ligado al acceso previo",
+      "items": [
+        "operator_chat_commands deduplica por businessId + mode + messageKey; grantId pertenece al mismo operador, empresa y modo y debe existir al recibir el mensaje.",
+        "operation se guarda solo si había grant; sin grant el worker deniega y pide Entrar y repetir.",
+        "Revalida grant y directorio antes de ejecutar y antes de divulgar; Salir revoca los grants activos de la operadora."
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "Cobros: claves únicas y deduplicación",
+      "items": [
+        "payment_charges: _id por empresa, modo e ID; únicos parciales en transactionKey y evidenceKey = cdaSha256 del CEP.",
+        "payment_events: _id derivado del hash del webhook-id; una reentrega es duplicate y no crea otro evento.",
+        "payment_patients: un documento por teléfono; BAJA pone consentimiento y recordatorios en false. Sin TTL en las colecciones de pago."
+      ]
+    }
+  ]
+}

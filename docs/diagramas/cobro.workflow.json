@@ -1,0 +1,533 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Cobro CoDi por WhatsApp · Implementado; cuenta real pendiente",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": "docs/diagramas/cobro.html",
+    "parentHref": "index.html",
+    "legend": {
+      "mode": "hidden"
+    },
+    "repository": {
+      "url": "https://example.invalid/en-corto.git",
+      "link_mode": "local-only",
+      "revision": "60e034c0a4bb3704c974108119231a28986793a5"
+    }
+  },
+  "lanes": [
+    {
+      "id": "operadora",
+      "label": "Mariana · WhatsApp con sesión"
+    },
+    {
+      "id": "worker",
+      "label": "Worker · aplicación"
+    },
+    {
+      "id": "pey",
+      "label": "pey · CoDi"
+    },
+    {
+      "id": "paciente",
+      "label": "Paciente"
+    }
+  ],
+  "mainPath": [
+    "pedir",
+    "borradores",
+    "aprobar",
+    "push",
+    "paga",
+    "webhook",
+    "conciliar",
+    "aviso"
+  ],
+  "nodes": [
+    {
+      "id": "pedir",
+      "lane": "operadora",
+      "col": 0,
+      "type": "external",
+      "icon": "person",
+      "label": "Cobrar o Proponer",
+      "sublabel": "Texto, audio o imagen",
+      "explanation": "Mariana escribe Cobrar o Cita con paciente | importe | fecha ISO con zona | concepto, o envía texto con Proponer, una nota de voz o una imagen. El comando solo se ejecuta si su grant sigue vigente.",
+      "sources": [
+        {
+          "path": "packages/adapters/kapso/src/business-access.ts",
+          "line": 78,
+          "end_line": 125,
+          "label": "texto o media"
+        },
+        {
+          "path": "packages/application/src/operations.ts",
+          "line": 61,
+          "end_line": 88,
+          "label": "Cobrar / Cita"
+        },
+        {
+          "path": "packages/application/src/operations.ts",
+          "line": 162,
+          "end_line": 163,
+          "label": "sesión"
+        }
+      ]
+    },
+    {
+      "id": "borradores",
+      "lane": "worker",
+      "col": 1,
+      "type": "backend",
+      "label": "Borradores · máx. 15",
+      "sublabel": "1 paciente + consentimiento",
+      "tag": "El LLM solo propone",
+      "explanation": "Audio se transcribe e imagen o texto se interpretan solo en live; el intérprete devuelve un comando Cobrar que se valida igual que uno escrito. Cada entrada debe coincidir con exactamente un paciente con consentimiento. Responde IDs, teléfono, importe y cita: «no enviadas».",
+      "sources": [
+        {
+          "path": "packages/application/src/operations.ts",
+          "line": 179,
+          "end_line": 218,
+          "label": "drafts"
+        },
+        {
+          "path": "apps/worker/src/payments.ts",
+          "line": 56,
+          "end_line": 134,
+          "label": "interpretar"
+        },
+        {
+          "path": "packages/adapters/llm/src/index.ts",
+          "line": 84,
+          "end_line": 128,
+          "label": "propose"
+        }
+      ]
+    },
+    {
+      "id": "aprobar",
+      "lane": "operadora",
+      "col": 2,
+      "type": "security",
+      "label": "Aprobar ID",
+      "sublabel": "Antes de 10 minutos",
+      "tag": "mismo operador",
+      "explanation": "Revalida consentimiento y cambia draft a sending de forma atómica: mismo operador, borrador vigente. Si la sesión vence antes del POST, el cobro termina rejected sin llamar a pey.",
+      "href": "cobro-estados.html",
+      "sources": [
+        {
+          "path": "packages/application/src/operations.ts",
+          "line": 219,
+          "end_line": 239,
+          "label": "Aprobar"
+        },
+        {
+          "path": "packages/adapters/mongo/src/payments.ts",
+          "line": 144,
+          "end_line": 162,
+          "label": "approve"
+        }
+      ]
+    },
+    {
+      "id": "push",
+      "lane": "pey",
+      "col": 3,
+      "type": "cloud",
+      "label": "POST /codi/pn",
+      "sublabel": "Push CoDi al aprobar",
+      "tag": "200 → pending",
+      "explanation": "El worker pide a pey un push CoDi de 600 s con chargeId en metadata. Un 200 con transactionId y codiId válidos deja el cobro pending; aceptar el push no prueba dinero. En preview se usa un gateway simulado sin red.",
+      "sources": [
+        {
+          "path": "packages/adapters/pey/src/index.ts",
+          "line": 64,
+          "end_line": 103,
+          "label": "create"
+        },
+        {
+          "path": "packages/adapters/mongo/src/payments.ts",
+          "line": 174,
+          "end_line": 191,
+          "label": "creationResult"
+        },
+        {
+          "path": "apps/worker/src/payments.ts",
+          "line": 26,
+          "end_line": 27,
+          "label": "live / preview"
+        }
+      ]
+    },
+    {
+      "id": "recordatorio",
+      "lane": "paciente",
+      "col": 3,
+      "type": "messagebus",
+      "label": "Recordatorio opcional",
+      "sublabel": "Recordar ID | fecha",
+      "tag": "plantilla aprobada",
+      "explanation": "Se programa una sola vez y solo sale si el cobro sigue pending, la cita no está cancelada y, al releer al paciente, conserva consentimiento y recordatorios. En live exige plantilla aprobada en Kapso.",
+      "sources": [
+        {
+          "path": "packages/application/src/operations.ts",
+          "line": 300,
+          "end_line": 308,
+          "label": "Recordar"
+        },
+        {
+          "path": "packages/application/src/payments.ts",
+          "line": 218,
+          "end_line": 235,
+          "label": "enviar si pending"
+        },
+        {
+          "path": "apps/worker/src/payments.ts",
+          "line": 151,
+          "end_line": 165,
+          "label": "plantilla Kapso"
+        }
+      ]
+    },
+    {
+      "id": "paga",
+      "lane": "paciente",
+      "col": 4,
+      "type": "external",
+      "icon": "person",
+      "label": "Autoriza en su banco",
+      "sublabel": "El push no llega por WhatsApp",
+      "explanation": "El push CoDi se dirige al teléfono de 10 dígitos del paciente y vence en 600 s. Un «Confirmo» en WhatsApp no cuenta como pago.",
+      "sources": [
+        {
+          "path": "packages/adapters/pey/src/index.ts",
+          "line": 75,
+          "end_line": 85,
+          "label": "teléfono y vigencia"
+        }
+      ]
+    },
+    {
+      "id": "webhook",
+      "lane": "pey",
+      "col": 4,
+      "type": "security",
+      "label": "Webhook firmado",
+      "sublabel": "codi.pn.payment_received",
+      "tag": "payment_events",
+      "explanation": "La API valida firma Standard Webhooks, timestamp de ±300 s, apiKeyId y cuenta. Guarda el evento con el hash del webhook-id como clave: un duplicado no crea otro evento.",
+      "sources": [
+        {
+          "path": "packages/adapters/pey/src/index.ts",
+          "line": 149,
+          "end_line": 243,
+          "label": "receptor"
+        },
+        {
+          "path": "apps/api/src/main.ts",
+          "line": 51,
+          "end_line": 65,
+          "label": "POST /webhooks/pey"
+        },
+        {
+          "path": "packages/adapters/mongo/src/payments.ts",
+          "line": 192,
+          "end_line": 211,
+          "label": "receive"
+        }
+      ]
+    },
+    {
+      "id": "conciliar",
+      "lane": "worker",
+      "col": 4,
+      "type": "security",
+      "label": "GET /transaction",
+      "sublabel": "PAID + importe + IDs",
+      "tag": "→ verified",
+      "explanation": "El worker toma el evento y consulta activamente a pey. Solo PAID, MXN, CODI, API_CODI_PN con mismo importe, transactionId y chargeId marcan verified.",
+      "href": "cobro-estados.html",
+      "sources": [
+        {
+          "path": "packages/application/src/payments.ts",
+          "line": 125,
+          "end_line": 180,
+          "label": "conciliar"
+        },
+        {
+          "path": "packages/adapters/mongo/src/payments.ts",
+          "line": 266,
+          "end_line": 293,
+          "label": "settle"
+        }
+      ]
+    },
+    {
+      "id": "aviso",
+      "lane": "operadora",
+      "col": 4,
+      "type": "backend",
+      "label": "Un solo «¡Ya cayó!»",
+      "sublabel": "Si la sesión sigue activa",
+      "explanation": "El aviso se encola una vez al verificar y se envía solo si la operadora tiene sesión activa; se marca accepted o unknown y no se repite.",
+      "sources": [
+        {
+          "path": "packages/application/src/payments.ts",
+          "line": 199,
+          "end_line": 217,
+          "label": "aviso"
+        },
+        {
+          "path": "packages/adapters/mongo/src/payments.ts",
+          "line": 324,
+          "end_line": 358,
+          "label": "canNotify"
+        }
+      ]
+    },
+    {
+      "id": "cep",
+      "lane": "operadora",
+      "col": 5,
+      "type": "database",
+      "label": "CEP XML · pie CEP ID",
+      "sublabel": "Validador Banxico",
+      "tag": "solo si ya verified",
+      "explanation": "Mariana envía el XML con pie «CEP ID». Requiere cobro verified, clave de rastreo y banco emisor del evento de pey. Si coincide y el sello es válido, se adjunta con huella única cdaSha256. No verifica el pago.",
+      "sources": [
+        {
+          "path": "apps/worker/src/payments.ts",
+          "line": 64,
+          "end_line": 113,
+          "label": "CEP"
+        },
+        {
+          "path": "packages/adapters/cep/src/index.ts",
+          "line": 22,
+          "end_line": 63,
+          "label": "Banxico"
+        },
+        {
+          "path": "packages/adapters/mongo/src/payments.ts",
+          "line": 449,
+          "end_line": 466,
+          "label": "attachEvidence"
+        }
+      ]
+    },
+    {
+      "id": "sin-borrador",
+      "lane": "worker",
+      "col": 0,
+      "type": "external",
+      "label": "Ningún borrador",
+      "sublabel": "Sin match o consentimiento",
+      "sources": [
+        {
+          "path": "packages/application/src/operations.ts",
+          "line": 179,
+          "end_line": 189,
+          "label": "validar lote"
+        }
+      ],
+      "tag": "sin cobro ni abono"
+    },
+    {
+      "id": "sin-push",
+      "lane": "worker",
+      "col": 3,
+      "type": "external",
+      "label": "rejected o unknown",
+      "sublabel": "unknown nunca se reenvía",
+      "sources": [
+        {
+          "path": "packages/adapters/pey/src/index.ts",
+          "line": 86,
+          "end_line": 102,
+          "label": "resultado"
+        },
+        {
+          "path": "packages/application/src/operations.ts",
+          "line": 240,
+          "end_line": 249,
+          "label": "no repetir"
+        }
+      ],
+      "tag": "sin cobro ni abono"
+    },
+    {
+      "id": "baja",
+      "lane": "paciente",
+      "col": 2,
+      "type": "external",
+      "label": "Paciente: BAJA",
+      "sublabel": "Sin consentimiento",
+      "explanation": "La API atiende BAJA antes que cualquier comando de operadora: firma Kapso, remitente 52 + 10 dígitos y antigüedad válida.",
+      "sources": [
+        {
+          "path": "packages/adapters/kapso/src/business-access.ts",
+          "line": 209,
+          "end_line": 248,
+          "label": "BAJA"
+        },
+        {
+          "path": "apps/api/src/index.ts",
+          "line": 297,
+          "end_line": 303,
+          "label": "primero"
+        },
+        {
+          "path": "packages/adapters/mongo/src/payments.ts",
+          "line": 109,
+          "end_line": 115,
+          "label": "optOut"
+        }
+      ],
+      "tag": "sin cobro ni abono"
+    },
+    {
+      "id": "sin-abono",
+      "lane": "worker",
+      "col": 5,
+      "type": "external",
+      "label": "Evento retry / review",
+      "sublabel": "o expired con PENDING",
+      "explanation": "Sin coincidencia el evento queda en review; si falta cobro, GET falla o sigue PENDING, en retry hasta 20 intentos. Verificar ID lo reencola. Un cobro pending pasa a expired tras expiresAt + 60 s si pey sigue PENDING, pero aún puede verificarse con evidencia tardía.",
+      "sources": [
+        {
+          "path": "packages/application/src/payments.ts",
+          "line": 159,
+          "end_line": 198,
+          "label": "retry / review"
+        },
+        {
+          "path": "packages/adapters/mongo/src/payments.ts",
+          "line": 250,
+          "end_line": 265,
+          "label": "eventResult"
+        },
+        {
+          "path": "packages/adapters/mongo/src/payments.ts",
+          "line": 431,
+          "end_line": 448,
+          "label": "Verificar"
+        }
+      ],
+      "tag": "sin cobro ni abono"
+    }
+  ],
+  "edges": [
+    {
+      "id": "proponer",
+      "from": "pedir",
+      "to": "borradores",
+      "label": "Propuesta"
+    },
+    {
+      "id": "resumen",
+      "from": "borradores",
+      "to": "aprobar",
+      "label": "IDs + resumen"
+    },
+    {
+      "id": "lote-invalido",
+      "from": "borradores",
+      "to": "sin-borrador",
+      "label": "Falla una entrada",
+      "role": "error"
+    },
+    {
+      "id": "enviar-push",
+      "from": "aprobar",
+      "to": "push",
+      "label": "draft → sending",
+      "variant": "security"
+    },
+    {
+      "id": "push-falla",
+      "from": "push",
+      "to": "sin-push",
+      "label": "4xx / 5xx / timeout",
+      "role": "error"
+    },
+    {
+      "id": "cobro-banco",
+      "from": "push",
+      "to": "paga",
+      "label": "Push CoDi",
+      "variant": "emphasis"
+    },
+    {
+      "id": "recordar",
+      "from": "push",
+      "to": "recordatorio",
+      "label": "Recordar ID",
+      "role": "async",
+      "variant": "dashed"
+    },
+    {
+      "id": "baja-paciente",
+      "from": "recordatorio",
+      "to": "baja",
+      "label": "BAJA",
+      "role": "branch"
+    },
+    {
+      "id": "pagado",
+      "from": "paga",
+      "to": "webhook",
+      "label": "Pago"
+    },
+    {
+      "id": "consultar",
+      "from": "webhook",
+      "to": "conciliar",
+      "label": "Evento firmado",
+      "variant": "security"
+    },
+    {
+      "id": "verificado",
+      "from": "conciliar",
+      "to": "aviso",
+      "label": "verified",
+      "variant": "emphasis"
+    },
+    {
+      "id": "no-coincide",
+      "from": "conciliar",
+      "to": "sin-abono",
+      "label": "No coincide / PENDING",
+      "role": "error"
+    },
+    {
+      "id": "adjuntar-cep",
+      "from": "aviso",
+      "to": "cep",
+      "label": "XML opcional",
+      "role": "branch",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Implementado en código",
+      "items": [
+        "Propuesta → Aprobar ID → push CoDi → webhook firmado + GET PAID → verified → un aviso. Ver estados en cobro-estados.html.",
+        "El intérprete nunca aprueba, registra consentimiento ni confirma pagos; un comprobante en imagen no prepara cobros.",
+        "Preview usa gateway simulado y no envía audio, imágenes ni CEP a servicios externos."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Propuesto / pendiente",
+      "items": [
+        "Cuenta pey real con push CoDi demostrado en producción.",
+        "Número Kapso real y plantilla de recordatorio aprobada.",
+        "Política para SPEI externo, que no produce el webhook del push.",
+        "Descarga automática de CEP: hoy Mariana envía el XML."
+      ]
+    }
+  ]
+}

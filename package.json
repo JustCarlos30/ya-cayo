@@ -19,7 +19,8 @@
     "docs:check": "node scripts/docs-check.mjs",
     "verify:release": "node scripts/verify-release.mjs",
     "clean": "rm -rf apps/*/dist packages/*/dist packages/adapters/*/dist .turbo apps/*/.turbo packages/*/.turbo packages/adapters/*/.turbo testing/*/.turbo",
-    "prepare": "lefthook install"
+    "prepare": "lefthook install",
+    "docs:diagrams": "node scripts/docs-diagrams.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",

@@ -7,7 +7,7 @@ on:
       - 'scripts/setup-terraform.sh'
       - '.terraform-version'
       - '.github/workflows/infra.yml'
-      - 'docs/gcp.md'
+      - 'docs/operacion/gcp.md'
 
 permissions:
   contents: read
