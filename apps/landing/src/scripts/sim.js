@@ -82,15 +82,27 @@ const DAYS = {
   viernes: "viernes",
   sabado: "sábado",
 };
-/** Quién, qué día y a qué hora, si la frase lo dice. */
+/** Número entero de un texto, o undefined: así nada de lo escrito llega al HTML. */
+const toInt = (digits) => {
+  const n = Number.parseInt(String(digits ?? "").replace(/,/g, ""), 10);
+  return Number.isSafeInteger(n) ? n : undefined;
+};
+
+/**
+ * Quién, qué día y a qué hora, si la frase lo dice. Solo devuelve valores
+ * propios (nombres y días de las listas, números): nunca el texto del usuario,
+ * porque las respuestas se pintan como HTML.
+ */
 const parse = (text) => {
   const t = norm(text);
   const day = Object.keys(DAYS).find((d) => t.includes(d));
+  const hour = toInt((t.match(/a las? (\d{1,2})/) || [])[1]);
+  const amount = toInt((text.match(/\$\s?(\d[\d,]*)/) || [])[1]);
   return {
     who: NAMES.find((n) => new RegExp(`\\b${norm(n)}\\b`).test(t)),
     day: day && DAYS[day],
-    hour: (t.match(/a las? (\d{1,2})/) || [])[1],
-    amount: (text.match(/\$\s?(\d[\d,]*)/) || [])[1],
+    hour: hour !== undefined && hour <= 24 ? String(hour) : undefined,
+    amount: amount !== undefined ? amount.toLocaleString("es-MX") : undefined,
   };
 };
 
