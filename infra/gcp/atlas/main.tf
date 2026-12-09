@@ -32,10 +32,10 @@ locals {
       CREATE_INDEX = ["tenant_template_jobs", "business_auth_requests", "business_exchange_limits", "operator_chat_commands", "tenant_test_replies", "payment_charges", "payment_events", "payment_patients"]
     }
     worker = {
-      FIND         = ["tenant_template_jobs", "business_auth_requests", "operator_chat_commands", "tenant_test_replies", "payment_charges", "payment_events", "payment_patients"]
-      INSERT       = ["tenant_template_jobs", "payment_charges", "payment_patients"]
-      UPDATE       = ["tenant_template_jobs", "business_auth_requests", "operator_chat_commands", "payment_charges", "payment_events", "payment_patients"]
-      CREATE_INDEX = ["tenant_template_jobs", "business_auth_requests", "business_exchange_limits", "operator_chat_commands", "tenant_test_replies", "payment_charges", "payment_events", "payment_patients"]
+      FIND         = ["tenant_template_jobs", "business_auth_requests", "operator_chat_commands", "tenant_test_replies", "payment_charges", "payment_events", "payment_patients", "assistant_plans", "business_memory"]
+      INSERT       = ["tenant_template_jobs", "payment_charges", "payment_patients", "assistant_plans", "business_memory"]
+      UPDATE       = ["tenant_template_jobs", "business_auth_requests", "operator_chat_commands", "payment_charges", "payment_events", "payment_patients", "assistant_plans", "business_memory"]
+      CREATE_INDEX = ["tenant_template_jobs", "business_auth_requests", "business_exchange_limits", "operator_chat_commands", "tenant_test_replies", "payment_charges", "payment_events", "payment_patients", "assistant_plans", "business_memory"]
     }
   }
 }

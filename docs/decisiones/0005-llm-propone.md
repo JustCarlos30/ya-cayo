@@ -1,6 +1,6 @@
 # 0005 · El LLM propone; nunca aprueba ni verifica
 
-- **Estado:** vigente
+- **Estado:** vigente; ampliada por [0014](0014-asistente-multiaccion.md) (planes multiacción con aprobación)
 - **Vista:** [flujo de cobro](../diagramas/cobro.svg)
 
 ## Decisión

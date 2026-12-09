@@ -27,6 +27,8 @@ El ámbito es **`businessId` + `mode`** (`preview` o `live`), fijado por el serv
 | [`payment_charges`](../../packages/adapters/mongo/src/payments.ts) | [Estados del cobro](cobros.md#estados). Teléfono, monto en centavos, concepto, cita, aviso y recordatorio. | Únicos parciales `transactionKey` (un pago acredita un cobro) y `evidenceKey` (un CEP por cobro); colas por `nextCheck`, `reminderAt`, `notification`. Sin TTL. |
 | [`payment_events`](../../packages/adapters/mongo/src/payments.ts) | Webhooks pey firmados: `queued / retry / review / done`, `attempts`, `dueAt`. `_id` derivado de `webhook-id`. | Por `(status, dueAt)` y `transactionId`. Sin TTL. |
 | [`payment_patients`](../../packages/adapters/mongo/src/payments.ts) | Alias, teléfono de 10 dígitos, consentimiento y BAJA. | Por `aliasKey`. Sin TTL. |
+| [`assistant_plans`](../../packages/adapters/mongo/src/assistant.ts) | Plan numerado del asistente: pasos (borradores de cobro, recordatorios, asistencia, memoria propuesta) y `pending`. No guarda el texto del mensaje. | Por operadora y fecha; solo vale el plan vigente más reciente (10 min); cada paso se reclama una vez; TTL vencimiento +24 h. |
+| [`business_memory`](../../packages/adapters/mongo/src/assistant.ts) | Hechos que la operadora aprobó (`Recuerda`): sujeto, hecho, `approvedBy`, `approvedAt`. Nunca pagos, saldos ni descuentos. Al `Olvida` se borra el contenido y queda quién y cuándo. | Por empresa y modo; máximo 500 activos; sin TTL. |
 
 `template_jobs` y `test_replies` (sin prefijo) pertenecen solo al laboratorio sin empresa.
 

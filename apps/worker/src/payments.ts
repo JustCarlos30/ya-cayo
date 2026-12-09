@@ -6,9 +6,12 @@ import {
 import { createProposalInterpreter } from "@yacayo/adapter-llm";
 import { createPeyGateway, createPreviewPeyGateway } from "@yacayo/adapter-pey";
 import {
+  type AssistantStore,
   type ChatTask,
   type PaymentStore,
+  executeAssistantOperation,
   executeOperation,
+  planFromMessage,
   runPaymentMaintenance,
 } from "@yacayo/application";
 import type { readWorkerConfig } from "@yacayo/config";
@@ -18,6 +21,7 @@ export function createPaymentFlows(
   store: PaymentStore,
   reply: (operatorId: string, id: string, text: string) => Promise<void>,
   hasOperator: (id: string) => boolean,
+  assistant?: AssistantStore,
 ) {
   const config = cfg.payments;
   const business = cfg.business;
@@ -53,6 +57,21 @@ export function createPaymentFlows(
       allowed,
       now,
       simulated,
+      ...(assistant
+        ? {
+            assistant: (operation) =>
+              executeAssistantOperation({
+                operation,
+                task,
+                store,
+                assistant,
+                gateway,
+                allowed,
+                now,
+                simulated,
+              }),
+          }
+        : {}),
       interpret: async (input) => {
         if (!(await allowed())) return "Sesión vencida. Escribe Entrar.";
         // Preview never sends patient media or text to an external AI/provider.
@@ -120,6 +139,20 @@ export function createPaymentFlows(
           }
           if (!llm)
             return "Falta configurar el intérprete. Usa Cobrar con datos completos.";
+          if (assistant)
+            return await planFromMessage({
+              planner: llm.plan,
+              text,
+              ...(image ? { image } : {}),
+              origin: input.kind === "proposal" ? "text" : "media",
+              task,
+              store,
+              assistant,
+              gateway,
+              allowed,
+              now,
+              simulated,
+            });
           const proposal = await llm.propose(text, now(), image);
           if (!proposal)
             return "No preparé cobros. Si es una captura de transferencia: no cuenta como pago verificado; solo PEY o un CEP de Banxico lo confirman. Para cobrar envía Cobrar Nombre | importe | fecha ISO con zona | concepto.";

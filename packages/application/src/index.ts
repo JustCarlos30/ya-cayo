@@ -26,6 +26,7 @@ export {
 export const packageName = "@yacayo/application";
 export * from "./payments.js";
 export * from "./operations.js";
+export * from "./assistant.js";
 
 export {
   processNextOperatorCommand,

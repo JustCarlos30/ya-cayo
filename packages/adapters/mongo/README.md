@@ -14,6 +14,7 @@
 | [`src/operator-chat.ts`](src/operator-chat.ts) | `operator_chat_commands` |
 | [`src/test-replies.ts`](src/test-replies.ts) | `tenant_test_replies` / `test_replies` (laboratorio) |
 | [`src/payments.ts`](src/payments.ts) | `payment_charges`, `payment_events`, `payment_patients` |
+| [`src/assistant.ts`](src/assistant.ts) | `assistant_plans`, `business_memory` ([ADR 0014](../../../docs/decisiones/0014-asistente-multiaccion.md)) |
 | [`src/live-mongo.ts`](src/live-mongo.ts) | En `live` exige TLS verificado y SCRAM |
 
 ## Garantías

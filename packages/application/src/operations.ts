@@ -31,13 +31,48 @@ export type Operation =
       mediaType: "audio" | "image" | "document";
       caption: string;
     }
+  | { kind: "approvePlan"; items: number[] | "all" }
+  | { kind: "remember"; subject: string; fact: string }
+  | { kind: "forget"; id: string }
+  | { kind: "memory"; subject?: string }
   | { kind: "help" };
+
+/** Operaciones del asistente: planes aprobables y memoria de la operadora (ADR 0014). */
+export type AssistantOperation = Extract<
+  Operation,
+  { kind: "approvePlan" | "remember" | "forget" | "memory" }
+>;
 
 const norm = (v: string) =>
   v.normalize("NFKD").replace(/\p{M}/gu, "").trim().toLowerCase();
 const ids = /^[a-f0-9]{16}$/;
 /** Máximo de propuestas por mensaje; un día de consultorio cabe en un lote. */
 export const MAX_DRAFTS = 15;
+/** Máximo de pasos numerados en un plan del asistente. */
+export const MAX_PLAN_STEPS = 20;
+
+// Una memoria nunca afirma estados de dinero: el estado de un cobro sale solo
+// de la conciliación con pey (ADR 0007). Evita «Ana ya pagó», «Ana paga $0».
+const moneyState =
+  /\b(pago|pagos|pagado|pagada|pagaron|abono|abonado|abonada|saldo|saldos|debe|deben|debia|adeudo|adeuda|adeudos|liquido|liquidado|liquidada|transfirio|transferencia|verificado|verificada|cayo|cobrado|cobrada|pendiente|exento|exenta|gratis|condonado|condonada|reembolso|descuento)\b/;
+const zeroAmount =
+  /\$\s*0+(?:[.,]0+)?(?!\d)|\b0+(?:[.,]0+)?\s*(?:pesos|mxn)\b|\bcero pesos\b|\bno (?:le )?cobr/;
+/**
+ * Motivo por el que un hecho no puede guardarse en memoria, o `null` si es válido.
+ * Se aplica igual a `Recuerda …` de la operadora y a los pasos propuestos por el LLM.
+ */
+export function memoryProblem(subject: string, fact: string): string | null {
+  const s = subject.trim();
+  const f = fact.trim();
+  if (s.length === 0 || s.length > 80 || f.length === 0 || f.length > 160)
+    return "Usa Recuerda Sujeto | hecho (sujeto hasta 80 y hecho hasta 160 caracteres).";
+  const text = norm(`${s} ${f}`);
+  if (moneyState.test(text) || zeroAmount.test(text))
+    return "La memoria no guarda pagos, saldos, adeudos ni descuentos: el estado de cada cobro solo sale de su conciliación con pey.";
+  if (/[<>{}`]|https?:|www\./i.test(f))
+    return "La memoria solo guarda texto simple, sin enlaces ni código.";
+  return null;
+}
 export function parseOperation(text: string): Operation | null {
   if (text.length > 4096) return { kind: "help" };
   const [head = "", ...rest] = text.trim().split(/\s+/);
@@ -86,6 +121,31 @@ export function parseOperation(text: string): Operation | null {
       ? { kind: "drafts", entries }
       : { kind: "help" };
   }
+  if (command === "aprobar") {
+    // Pasos de un plan del asistente: "Aprobar todo" o "Aprobar 1,3".
+    if (norm(args) === "todo") return { kind: "approvePlan", items: "all" };
+    const steps = args.split(/[,\s]+/).filter(Boolean);
+    if (steps.length > 0 && steps.every((s) => /^\d{1,2}$/.test(s))) {
+      const items = [...new Set(steps.map(Number))];
+      return items.every((n) => n >= 1 && n <= MAX_PLAN_STEPS)
+        ? { kind: "approvePlan", items }
+        : { kind: "help" };
+    }
+  }
+  if (command === "recuerda") {
+    const [subject = "", fact = ""] = parts;
+    return parts.length === 2 && memoryProblem(subject, fact) === null
+      ? { kind: "remember", subject, fact }
+      : { kind: "help" };
+  }
+  if (command === "olvida")
+    return ids.test(args) ? { kind: "forget", id: args } : { kind: "help" };
+  if (command === "memoria")
+    return args.length === 0
+      ? { kind: "memory" }
+      : args.length <= 80
+        ? { kind: "memory", subject: args }
+        : { kind: "help" };
   if (["aprobar", "cancelar", "estado", "verificar"].includes(command)) {
     const selected = args.split(/[,\s]+/).filter(Boolean);
     const kind =
@@ -144,7 +204,63 @@ function validInstant(value: string): boolean {
 }
 
 export const operationsHelp =
-  "Pagos: Paciente Nombre | teléfono MX de 10 dígitos | si/no (consentimiento de cobro y recordatorios). Cobrar Nombre o teléfono | importe MXN | fecha ISO con zona | concepto; separa un lote con ;. Revisa cada propuesta y escribe Aprobar ID. También: Cancelar ID, Estado ID, Agenda AAAA-MM-DD, Historial Nombre, Recordar ID | fecha ISO, Asistencia ID | asistio/falto/cancelada. Proponer texto o envía audio para preparar un borrador, nunca para aprobar. Para adjuntar CEP envía XML con pie CEP ID.";
+  "Pagos: Paciente Nombre | teléfono MX de 10 dígitos | si/no (consentimiento de cobro y recordatorios). Cobrar Nombre o teléfono | importe MXN | fecha ISO con zona | concepto; separa un lote con ;. Revisa cada propuesta y escribe Aprobar ID. También: Cancelar ID, Estado ID, Verificar ID, Agenda AAAA-MM-DD, Historial Nombre, Recordar ID | fecha ISO, Asistencia ID | asistio/falto/cancelada. Asistente: Proponer texto libre, audio o imagen arma un plan numerado; nada se ejecuta hasta Aprobar todo o Aprobar 1,3. Memoria: Recuerda Sujeto | hecho, Memoria [sujeto], Olvida ID; no guarda pagos ni saldos. Para adjuntar CEP envía XML con pie CEP ID.";
+
+/** Resumen de un borrador para que la operadora confirme destinatario, importe y cita. */
+export function describeDraft(c: Charge): string {
+  return `${c.patient.alias}, teléfono ${c.patient.phone}, $${(c.amountMinor / 100).toFixed(2)} MXN, ${c.appointmentAt}, ${c.concept}.`;
+}
+
+/**
+ * Crea borradores de cobro (status `draft`, vencen en 10 minutos). Resuelve cada
+ * paciente a un registro único con consentimiento; si uno falla no crea ninguno.
+ */
+export async function prepareDrafts(d: {
+  entries: Extract<Operation, { kind: "drafts" }>["entries"];
+  task: ChatTask;
+  store: PaymentStore;
+  allowed: () => Promise<boolean>;
+  now: () => Date;
+}): Promise<{ charges: Charge[] } | { error: string }> {
+  const resolved = [];
+  for (const entry of d.entries) {
+    const patients = await d.store.patients(entry.query);
+    if (patients.length !== 1)
+      return {
+        error: `No hay coincidencia única para ${entry.query}. Registra o usa el teléfono de 10 dígitos; no se crearon cobros.`,
+      };
+    const patient = patients[0];
+    if (!patient?.consent)
+      return {
+        error: "Falta consentimiento del paciente. No se crearon cobros.",
+      };
+    resolved.push({ ...entry, patient });
+  }
+  const charges: Charge[] = [];
+  for (const [i, entry] of resolved.entries()) {
+    if (!(await d.allowed()))
+      return { error: "Sesión vencida; revisa Agenda antes de continuar." };
+    const id = createHash("sha256")
+      .update(JSON.stringify(["charge", d.task.id, i]))
+      .digest("hex")
+      .slice(0, 16);
+    const charge: Charge = {
+      id,
+      operatorId: d.task.operatorId,
+      patient: entry.patient,
+      amountMinor: entry.amountMinor,
+      concept: entry.concept,
+      appointmentAt: entry.appointmentAt,
+      createdAt: d.now().toISOString(),
+      draftExpiresAt: new Date(d.now().getTime() + 600_000).toISOString(),
+      status: "draft",
+      attendance: "scheduled",
+    };
+    await d.store.draft(charge);
+    charges.push(charge);
+  }
+  return { charges };
+}
 
 export async function executeOperation(d: {
   operation: Operation;
@@ -158,6 +274,7 @@ export async function executeOperation(d: {
     operation: Extract<Operation, { kind: "proposal" | "media" }>,
     task: ChatTask,
   ) => Promise<string>;
+  assistant?: (operation: AssistantOperation) => Promise<string>;
 }): Promise<string> {
   const { operation: op, store } = d;
   if (!(await d.allowed())) return "Sesión vencida. Escribe Entrar.";
@@ -177,45 +294,24 @@ export async function executeOperation(d: {
       );
       return `Paciente ${op.alias} guardado, teléfono termina ${op.phone.slice(-4)}. Consentimiento: ${op.consent ? "registrado por operadora" : "no; cobros y recordatorios bloqueados"}.`;
     case "drafts": {
-      const resolved = [];
-      for (const entry of op.entries) {
-        const patients = await store.patients(entry.query);
-        if (patients.length !== 1)
-          return `No hay coincidencia única para ${entry.query}. Registra o usa el teléfono de 10 dígitos; no se crearon cobros.`;
-        const patient = patients[0];
-        if (!patient?.consent)
-          return "Falta consentimiento del paciente. No se crearon cobros.";
-        resolved.push({ ...entry, patient });
-      }
-      const lines = [];
-      const lineIds: string[] = [];
-      for (const [i, entry] of resolved.entries()) {
-        if (!(await d.allowed()))
-          return "Sesión vencida; revisa Agenda antes de continuar.";
-        const id = createHash("sha256")
-          .update(JSON.stringify(["charge", d.task.id, i]))
-          .digest("hex")
-          .slice(0, 16);
-        const charge: Charge = {
-          id,
-          operatorId: d.task.operatorId,
-          patient: entry.patient,
-          amountMinor: entry.amountMinor,
-          concept: entry.concept,
-          appointmentAt: entry.appointmentAt,
-          createdAt: d.now().toISOString(),
-          draftExpiresAt: new Date(d.now().getTime() + 600_000).toISOString(),
-          status: "draft",
-          attendance: "scheduled",
-        };
-        await store.draft(charge);
-        lineIds.push(id);
-        lines.push(
-          `${id}: ${entry.patient.alias}, teléfono ${entry.patient.phone}, $${(entry.amountMinor / 100).toFixed(2)} MXN, ${entry.appointmentAt}, ${entry.concept}.`,
-        );
-      }
-      return `${d.simulated ? "SIMULACIÓN. " : ""}Propuestas (no enviadas):\n${lines.join("\n")}\nConfirma destinatario, importe y cita y, si todo es correcto, envía antes de 10 minutos:\nAprobar ${lineIds.join(", ")}\nCambios requieren nueva propuesta.`;
+      const prepared = await prepareDrafts({
+        entries: op.entries,
+        task: d.task,
+        store,
+        allowed: d.allowed,
+        now: d.now,
+      });
+      if ("error" in prepared) return prepared.error;
+      const lines = prepared.charges.map((c) => `${c.id}: ${describeDraft(c)}`);
+      return `${d.simulated ? "SIMULACIÓN. " : ""}Propuestas (no enviadas):\n${lines.join("\n")}\nConfirma destinatario, importe y cita y, si todo es correcto, envía antes de 10 minutos:\nAprobar ${prepared.charges.map((c) => c.id).join(", ")}\nCambios requieren nueva propuesta.`;
     }
+    case "approvePlan":
+    case "remember":
+    case "forget":
+    case "memory":
+      return d.assistant
+        ? d.assistant(op)
+        : "El asistente no está configurado en este despliegue.";
     case "approve": {
       const lines = [];
       for (const id of op.ids) {

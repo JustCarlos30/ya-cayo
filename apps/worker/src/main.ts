@@ -38,8 +38,12 @@ async function main() {
     const reply = business && createOperatorReply(business);
     const paymentFlows =
       cfg.payments && reply && directory
-        ? createPaymentFlows(cfg, await mongo.openPaymentStore(), reply, (id) =>
-            directory.has(id),
+        ? createPaymentFlows(
+            cfg,
+            await mongo.openPaymentStore(),
+            reply,
+            (id) => directory.has(id),
+            await mongo.openAssistantStore(),
           )
         : undefined;
     const patientScope =
