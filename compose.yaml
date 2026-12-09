@@ -4,17 +4,104 @@ x-phantom:
 
 services:
   mongo:
-    image: mongo:7
+    image: mongo:7.0@sha256:41e8195b2791692695e1dc9bd21cd51d0a3af05fff8ace9304a5c1acf94f1ae1
     command: ["--replSet", "rs0", "--bind_ip_all"]
-    ports:
-      - "27017:27017"
     healthcheck:
-      test: ["CMD-SHELL", "mongosh --quiet --eval \"try{rs.status().ok}catch(e){rs.initiate({_id:'rs0',members:[{_id:0,host:'mongo:27017'}]}).ok}\" | grep -q 1"]
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - "try { rs.status(); } catch (e) { if (e.codeName !== 'NotYetInitialized') throw e; rs.initiate({_id:'rs0',members:[{_id:0,host:'mongo:27017'}]}); } quit(db.hello().isWritablePrimary ? 0 : 1);"
       interval: 5s
       timeout: 10s
       retries: 20
     volumes:
       - mongo-data:/data/db
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      NODE_ENV: production
+      API_PORT: "3000"
+      PEY_WEBHOOK_SECRET: "${PEY_WEBHOOK_SECRET:-}"
+      MONGO_URI: "${API_MONGO_URI:-${MONGO_URI:-mongodb://mongo:27017/yacayo?replicaSet=rs0}}"
+      TEMPLATE_TEST_MODE: "${TEMPLATE_TEST_MODE:-preview}"
+      TEMPLATE_TEST_TOKEN: "${TEMPLATE_TEST_TOKEN:-}"
+      KAPSO_WEBHOOK_SECRET: "${KAPSO_WEBHOOK_SECRET:-}"
+      KAPSO_PHONE_NUMBER_ID: "${KAPSO_PHONE_NUMBER_ID:-}"
+      KAPSO_TEST_TO: "${KAPSO_TEST_TO:-}"
+      BUSINESS_ID: "${BUSINESS_ID:-}"
+      PAYMENTS_ENABLED: "${PAYMENTS_ENABLED:-0}"
+      PEY_API_KEY_ID: "${PEY_API_KEY_ID:-}"
+      PEY_BANK_ACCOUNT_ID: "${PEY_BANK_ACCOUNT_ID:-}"
+      BUSINESS_OPERATOR_PHONES: "${BUSINESS_OPERATOR_PHONES:-}"
+      BUSINESS_PUBLIC_ORIGIN: "${BUSINESS_PUBLIC_ORIGIN:-}"
+      BUSINESS_CHAT_PHONE: "${BUSINESS_CHAT_PHONE:-}"
+      AUTH_EXCHANGE_PER_PEER: "${AUTH_EXCHANGE_PER_PEER:-10}"
+      AUTH_EXCHANGE_PER_BUSINESS: "${AUTH_EXCHANGE_PER_BUSINESS:-60}"
+    ports:
+      - "127.0.0.1:${API_PORT:-3000}:3000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - --input-type=module
+        - -e
+        - "try { const response = await fetch('http://127.0.0.1:3000/health', { signal: AbortSignal.timeout(4000) }); process.exit(response.ok ? 0 : 1); } catch { process.exit(1); }"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  worker:
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=8m,mode=1777
+    environment:
+      NODE_ENV: production
+      MONGO_URI: "${WORKER_MONGO_URI:-${MONGO_URI:-mongodb://mongo:27017/yacayo?replicaSet=rs0}}"
+      TEMPLATE_TEST_MODE: "${TEMPLATE_TEST_MODE:-preview}"
+      PEY_API_KEY: "${PEY_API_KEY:-}"
+      LLM_API_KEY: "${LLM_API_KEY:-}"
+      LLM_MODEL: "${LLM_MODEL:-}"
+      LLM_AUDIO_MODEL: "${LLM_AUDIO_MODEL:-}"
+      PAYMENT_RECEIVER_CLABE: "${PAYMENT_RECEIVER_CLABE:-}"
+      PAYMENT_RECEIVER_BANK_CODE: "${PAYMENT_RECEIVER_BANK_CODE:-}"
+      PAYMENT_RECEIVER_BANK_NAME: "${PAYMENT_RECEIVER_BANK_NAME:-}"
+      CEP_BANK_NAMES: "${CEP_BANK_NAMES:-}"
+      KAPSO_MEDIA_HOSTS: "${KAPSO_MEDIA_HOSTS:-lookaside.fbsbx.com}"
+      TEMPLATE_POLL_MS: "${TEMPLATE_POLL_MS:-1000}"
+      KAPSO_API_KEY: "${KAPSO_API_KEY:-}"
+      KAPSO_PHONE_NUMBER_ID: "${KAPSO_PHONE_NUMBER_ID:-}"
+      KAPSO_TEST_TO: "${KAPSO_TEST_TO:-}"
+      BUSINESS_ID: "${BUSINESS_ID:-}"
+      PAYMENTS_ENABLED: "${PAYMENTS_ENABLED:-0}"
+      PEY_API_KEY_ID: "${PEY_API_KEY_ID:-}"
+      PEY_BANK_ACCOUNT_ID: "${PEY_BANK_ACCOUNT_ID:-}"
+      BUSINESS_OPERATOR_PHONES: "${BUSINESS_OPERATOR_PHONES:-}"
+      BUSINESS_PUBLIC_ORIGIN: "${BUSINESS_PUBLIC_ORIGIN:-}"
+      KAPSO_TEMPLATE_LANGUAGE: "${KAPSO_TEMPLATE_LANGUAGE:-es_MX}"
+      KAPSO_TEMPLATE_RECORDATORIO: "${KAPSO_TEMPLATE_RECORDATORIO:-}"
+      KAPSO_TEMPLATE_CONFIRMACION: "${KAPSO_TEMPLATE_CONFIRMACION:-}"
+    depends_on:
+      mongo:
+        condition: service_healthy
 
 volumes:
   mongo-data:

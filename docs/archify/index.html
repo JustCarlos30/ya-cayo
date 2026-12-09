@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>En Corto · Guía visual</title>
+  <style>
+    :root{color-scheme:light dark;--bg:#f1f6f3;--paper:#fff;--fg:#15352e;--muted:#49675d;--line:#b8cdc2;--link:#005843;--plan:#79511c}
+    @media(prefers-color-scheme:dark){:root{--bg:#101d1a;--paper:#172a24;--fg:#e6f3ec;--muted:#adc8b9;--line:#395249;--link:#89ebbc;--plan:#f1c583}}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.6 system-ui,sans-serif}main{max-width:65rem;margin:auto;padding:clamp(1.3rem,5vw,4rem)}h1{font-size:clamp(2.2rem,6vw,4rem);line-height:1.05;margin:.3em 0}h2{margin:2rem 0 .6rem}p{max-width:66ch;color:var(--muted)}.eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;font-weight:700}ol{padding-left:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.65rem}li,.plan{background:var(--paper);padding:1rem 1.2rem;border:1px solid var(--line);border-radius:.5rem}li p,.plan p{margin:.35rem 0 0}a{color:var(--link);font-weight:650;text-underline-offset:.16em}a:focus-visible{outline:3px solid currentColor;outline-offset:.15em}.plan{border-left:.35rem solid var(--plan)}footer{margin-top:2rem;color:var(--muted);font-size:.9rem}
+  </style>
+</head>
+<body><main>
+  <header><span class="eyebrow">En Corto · Guía visual del hackatón</span>
+    <h1>Del WhatsApp de Mariana al backend</h1>
+    <p>La web solo autentica. Mariana escribe Entrar, canjea el enlace y vuelve a WhatsApp para operar. Cada enlace abre un diagrama interactivo que puedes consultar sin conexión.</p>
+  </header>
+  <section aria-labelledby="hoy"><h2 id="hoy">Lo que está implementado</h2><ol>
+    <li><a href="mariana.html">01 · El recorrido de Mariana</a><p>Entrar → canje web → chat: Uso, Recordatorio, Confirmación, Última respuesta, Ayuda y Salir. El paciente responde sin sesión y no cobra.</p></li>
+    <li><a href="sistema.html">02 · Mapa del sistema</a><p>Cómo se reparten el trabajo la API, el worker, Mongo y Kapso.</p></li>
+    <li><a href="acceso.html">03 · Acceso y sesión</a><p>Enlace de 10 min, grant de hasta 8 h y vuelta al chat. La web no tiene métricas ni botones operativos; las rutas operativas dan 404 aun con cookie.</p></li>
+    <li><a href="plantillas.html">04 · Plantillas y respuestas</a><p>Kapso firmado → cola única → worker revalida acceso. Texto a operadora, plantilla live al paciente configurado; preview sin red.</p></li>
+    <li><a href="datos.html">05 · Datos por empresa</a><p>Comandos ligados al grant, datos aislados y uso calculado en Mongo para responder por chat. Sin grant: Entrar y repetir, nunca ejecución retroactiva.</p></li>
+    <li><a href="e2e.html">06 · E2E por impacto</a><p>Qué recorrido elige el diff y cuándo hace falta arrancar Docker.</p></li>
+  </ol></section>
+  <p>El laboratorio HTTP preview sin empresa sigue separado. Sus rutas y datos no habilitan operación web en empresa.</p>
+  <section aria-labelledby="despues"><h2 id="despues">Siguiente etapa · Propuesta</h2>
+    <div class="plan"><a href="cobro-propuesto.html">07 · De la cita al «¡Ya cayó!»</a><p>El push en el banco, la verificación con pey y el aviso a Mariana son el diseño del demo. Este mapa no acredita un cobro real.</p></div>
+  </section>
+  <footer>Especificaciones editables y fuentes del repositorio en <a href="README.md">la guía de mantenimiento</a>.</footer>
+</main></body></html>

@@ -1,0 +1,180 @@
+/* Capa de movimiento añadida en la versión Astro. Todo se apaga con reduced-motion. */
+
+/* Progreso de lectura: una línea lima que crece con el scroll. */
+.progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 70;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+@supports (animation-timeline: scroll()) {
+  .progress {
+    animation: grow linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@keyframes grow {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Titulares: cada palabra sube desde su propia máscara. */
+.js h2 .w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: .08em;
+  margin-bottom: -.08em;
+}
+.js h2 .w > span {
+  display: inline-block;
+  transform: translateY(105%);
+  transition: transform .9s var(--ease);
+  transition-delay: calc(var(--i) * 70ms);
+}
+.js h2.in .w > span {
+  transform: none;
+}
+
+/* Teléfonos: entran desde abajo con un leve giro que se asienta. */
+.js .stage .wa {
+  opacity: 0;
+  transform: translateY(48px) rotate(-2.5deg) scale(0.96);
+  transition: opacity .8s var(--ease), transform 1.1s var(--ease);
+}
+.js .feat.flip .stage .wa {
+  transform: translateY(48px) rotate(2.5deg) scale(0.96);
+}
+.js .stage.lit .wa {
+  opacity: 1;
+  transform: none;
+}
+.js .feat.duo .stage.lit .side:nth-child(2) .wa {
+  transition-delay: .15s;
+}
+
+/* Hero: las pruebas aparecen en cadena y sus íconos laten una vez. */
+.js .hero .proof li {
+  animation: rise .8s var(--ease) both;
+}
+.js .hero .proof li:nth-child(1) {
+  animation-delay: .65s;
+}
+.js .hero .proof li:nth-child(2) {
+  animation-delay: .73s;
+}
+.js .hero .proof li:nth-child(3) {
+  animation-delay: .81s;
+}
+.js .hero .proof li:nth-child(4) {
+  animation-delay: .89s;
+}
+.js .hero .proof svg {
+  animation: pop .6s var(--ease) both;
+  animation-delay: inherit;
+}
+@keyframes pop {
+  0% {
+    transform: scale(0);
+  }
+  70% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Botón principal: atracción magnética y un brillo que cruza al pasar. */
+.btn-p {
+  position: relative;
+  overflow: hidden;
+  transition: background-color .2s, box-shadow .2s, translate .35s var(--ease);
+}
+.btn-p::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 65%
+  );
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+.btn-p:hover::after {
+  transform: translateX(120%);
+  transition: transform .7s var(--ease);
+}
+
+/* Cierre: la línea lima se dibuja bajo el titular. */
+.close h2 {
+  position: relative;
+  display: inline-block;
+}
+.close h2::after {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: -.12em;
+  height: .07em;
+  border-radius: var(--pill);
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 1.1s var(--ease) .5s;
+}
+.close h2.in::after {
+  transform: scaleX(1);
+}
+
+/* 404 */
+.lost {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+}
+.lost h1 {
+  font-size: clamp(2.75rem, 1.4rem + 5vw, 6rem);
+}
+.lost .lede {
+  margin: 20px auto 0;
+}
+.lost .ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 36px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress {
+    display: none;
+  }
+  .js h2 .w > span,
+  .js .stage .wa {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .js .hero .proof li,
+  .js .hero .proof svg {
+    animation: none;
+  }
+  .btn-p::after {
+    display: none;
+  }
+  .close h2::after {
+    transform: scaleX(1);
+    transition: none;
+  }
+}

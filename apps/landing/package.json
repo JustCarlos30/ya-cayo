@@ -1,0 +1,26 @@
+{
+  "name": "@yacayo/landing",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Landing de En Corto en Astro: sitio estático en dist/.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "typecheck": "astro check",
+    "lint": "biome check src/scripts src/site.ts src/pages/robots.txt.ts astro.config.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.7",
+    "@fontsource/bricolage-grotesque": "5.3.1",
+    "@fontsource/geist-mono": "5.3.1",
+    "@fontsource/geist-sans": "5.3.1",
+    "astro": "7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@biomejs/biome": "catalog:",
+    "typescript": "catalog:"
+  }
+}

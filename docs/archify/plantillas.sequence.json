@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Implementado · Prueba de plantillas y respuesta del chat",
+    "locale": "es",
+    "output": "docs/archify/plantillas.html",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    { "id": "operadora", "type": "external", "label": "Operadora", "sublabel": "WhatsApp + grant" },
+    { "id": "api", "type": "backend", "label": "API", "sublabel": "autoriza y clasifica" },
+    { "id": "mongo", "type": "database", "label": "Mongo", "sublabel": "empresa + modo", "href": "datos.html" },
+    { "id": "worker", "type": "backend", "label": "Worker", "sublabel": "preview o live" },
+    { "id": "kapso", "type": "cloud", "label": "Kapso", "sublabel": "proveedor externo" },
+    { "id": "chat", "type": "external", "label": "Chat de prueba", "sublabel": "único autorizado" }
+  ],
+  "segments": [
+    { "from": 145, "to": 345, "label": "1 · Comando firmado y encolado" },
+    { "from": 355, "to": 725, "label": "2 · Preview o live" },
+    { "from": 735, "to": 975, "label": "3 · Respuesta eventual" },
+    { "from": 985, "to": 1235, "label": "4 · Última respuesta por WhatsApp" }
+  ],
+  "messages": [
+    { "id": "solicitar", "from": "operadora", "to": "api", "y": 175, "label": "Recordatorio / Confirmación vía Kapso", "variant": "security", "note": "POST /webhooks/kapso firmado; remitente preautorizado." },
+    { "id": "encolar", "from": "api", "to": "mongo", "y": 245, "label": "operator_chat_commands · queued", "variant": "emphasis", "note": "messageKey único; fija grant activo del mismo operador/empresa/modo o null." },
+    { "id": "aceptar-cola", "from": "api", "to": "kapso", "y": 325, "label": "200 · queued o duplicate", "variant": "return" },
+    { "id": "reclamar", "from": "worker", "to": "mongo", "y": 385, "label": "Claim y revalidar grant + directorio", "variant": "security" },
+    { "id": "preview", "from": "worker", "to": "mongo", "y": 425, "label": "preview: previewed + texto local", "note": "Solo vista previa; no hay envío a Kapso." },
+    { "id": "enviar", "from": "worker", "to": "kapso", "y": 495, "label": "live: enviar plantilla", "variant": "emphasis", "note": "Un destino configurado; el cliente no elige teléfono." },
+    { "id": "resultado", "from": "kapso", "to": "worker", "y": 565, "label": "accepted / failed / unknown", "variant": "return" },
+    { "id": "persistir", "from": "worker", "to": "mongo", "y": 610, "label": "Guardar resultado y revalidar", "note": "Texto de resultado a operadora; plantilla solo al paciente live configurado." },
+    { "id": "resultado-operadora", "from": "worker", "to": "operadora", "y": 690, "label": "Texto de resultado vía Kapso · live", "variant": "return", "note": "Preview: texto local sin red; no se envía plantilla a la operadora." },
+    { "id": "entrega-eventual", "from": "kapso", "to": "chat", "y": 765, "label": "Si se entrega: plantilla", "variant": "dashed", "note": "accepted no acredita entrega ni lectura." },
+    { "id": "responder", "from": "chat", "to": "kapso", "y": 835, "label": "Respuesta eventual del usuario", "variant": "dashed" },
+    { "id": "webhook", "from": "kapso", "to": "api", "y": 880, "label": "POST /webhooks/kapso · HMAC", "variant": "security" },
+    { "id": "registrar", "from": "api", "to": "mongo", "y": 925, "label": "clasificar + insertar o duplicate", "note": "Solo opción, fechas y claves derivadas; no texto libre." },
+    { "id": "consultar", "from": "operadora", "to": "api", "y": 1015, "label": "Última respuesta · Kapso firmado", "variant": "security" },
+    { "id": "encolar-consulta", "from": "api", "to": "mongo", "y": 1060, "label": "Encolar comando con grant fijado" },
+    { "id": "leer", "from": "worker", "to": "mongo", "y": 1105, "label": "Claim + validar + latest(scope)", "variant": "security" },
+    { "id": "mostrar", "from": "worker", "to": "operadora", "y": 1185, "label": "Texto vía Kapso · opción o sin respuestas", "variant": "return", "note": "Revalida grant y directorio antes de divulgar; preview: salida local sin red." }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "Empresa opera exclusivamente por chat", "items": [
+      "Entrar → canje web explícito → volver al chat con grant de hasta 8 h. Comandos: Uso, Recordatorio, Confirmación, Última respuesta, Ayuda y Salir.",
+      "API persiste operator_chat_commands antes del ACK a Kapso; messageKey único por empresa/modo. El ACK no es respuesta de negocio ni ejecución.",
+      "Worker revalida grant y directorio antes de ejecutar/divulgar. Un comando sin grant queda denegado: Entrar y repetir, sin ejecución retroactiva.",
+      "Fuentes locales: apps/api/src/index.ts; packages/application/src/operator-chat.ts; packages/adapters/mongo/src/operator-chat.ts."
+    ] },
+    { "dot": "amber", "title": "Dos modos; ninguna promesa de entrega", "items": [
+      "preview genera textos locales sin red. live devuelve texto a la operadora y envía la plantilla aprobada solo al paciente configurado, nunca a un teléfono elegido por el comando.",
+      "accepted requiere éxito del proveedor e identificador de mensaje; no significa entregado, leído, cita confirmada ni pago.",
+      "failed indica rechazo; unknown indica resultado ambiguo. No se reencola automáticamente; un corte en processing requiere revisión antes de otro envío.",
+      "Fuentes locales: packages/application/src/operator-chat.ts y template-execution.ts; apps/worker/src/index.ts."
+    ] },
+    { "dot": "rose", "title": "Respuesta observada, sin correlación de negocio", "items": [
+      "El receiver verifica HMAC-SHA256 sobre bytes originales y filtra evento v2 entrante del canal y chat configurados; el usuario del chat no necesita sesión.",
+      "Clasifica confirmo, reprogramar u otra. La inserción append-only deduplica deliveryKey y messageKey por empresa, modo y scope; no conserva answer.",
+      "Última respuesta entrega a la operadora autorizada la observación más reciente del chat; no la vincula a job, cita o pago. El paciente responde sin sesión y no cobra.",
+      "Fuentes locales: packages/adapters/kapso/src/receiver.ts; packages/application/src/test-replies.ts; packages/adapters/mongo/src/test-replies.ts."
+    ] },
+    { "dot": "slate", "title": "Web de acceso y laboratorio separado", "items": [
+      "En empresa la web solo autentica: /acceso, /auth/me, /auth/exchange y /auth/logout. Sin métricas ni botones operativos.",
+      "GET /empresa/uso, /templates, /template-tests y /test-chat/replies/latest: 404 aun con cookie; POST /template-tests y lectura de jobs tampoco se habilitan.",
+      "HTTP de plantillas y respuestas sigue en el laboratorio preview sin empresa; sus datos no se mezclan con los de empresa. Referencias del árbol local, sin atribución a una revisión publicada."
+    ] }
+  ]
+}
