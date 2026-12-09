@@ -4,12 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "lint": "biome check playwright.config.ts *.mjs support ../../scripts/e2e",
-    "typecheck": "tsc --noEmit -p ."
+    "typecheck": "tsc --noEmit -p .",
+    "lint": "biome check playwright.config.ts *.mjs support ../../scripts"
   },
   "devDependencies": {
-    "@biomejs/biome": "1.9.4",
+    "@biomejs/biome": "catalog:",
     "@playwright/test": "1.49.1",
-    "typescript": "5.7.2"
+    "typescript": "catalog:"
   }
 }
