@@ -1,7 +1,15 @@
 // Comprueba que la documentación siga enlazada al código (ADR 0013):
 // enlaces e imágenes, anclas, README por paquete y diagramas Archify con
-// SVG, uso en Markdown y `sources` que existen en el árbol actual.
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+// SVG, uso en Markdown y `sources` que existen y no derivaron respecto de la
+// revisión fijada en cada spec.
+import { spawnSync } from "node:child_process";
+import {
+  existsSync,
+  readFileSync,
+  readdirSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 
 const root = process.cwd();
@@ -119,6 +127,87 @@ const collectHrefs = (node, out = []) => {
   return out;
 };
 
+// Deriva contra la revisión fijada en `meta.repository.revision`.
+// `--fix` re-ancla bloques que solo se movieron y fija la revisión en HEAD;
+// un bloque cuyo texto cambió exige revisar el diagrama a mano.
+const fix = process.argv.includes("--fix");
+const pendingWrites = new Map();
+const review = [];
+const anchored = new Set();
+const gitCache = new Map();
+const git = (...args) => {
+  const key = args.join("\0");
+  if (!gitCache.has(key)) {
+    const result = spawnSync("git", args, { encoding: "utf8" });
+    gitCache.set(key, result.status === 0 ? result.stdout : null);
+  }
+  return gitCache.get(key);
+};
+const current = new Map();
+const currentLines = (path) => {
+  if (!current.has(path))
+    current.set(path, readFileSync(path, "utf8").split("\n"));
+  return current.get(path);
+};
+const head = git("rev-parse", "HEAD")?.trim();
+function checkDrift(revision, source) {
+  if (!revision) return { status: "unavailable" };
+  const before = git("show", `${revision}:${source.path}`);
+  if (before === null) return { status: "unavailable" };
+  const start = source.line - 1;
+  const length = (source.end_line ?? source.line) - source.line + 1;
+  const block = before.split("\n").slice(start, start + length);
+  const now = currentLines(source.path);
+  const same = (at) => block.every((text, i) => now[at + i] === text);
+  if (same(start)) {
+    // En --fix la revisión pasa a HEAD: el bloque debe coincidir también ahí.
+    return { status: "ok" };
+  }
+  let best = -1;
+  for (let at = 0; at + length <= now.length; at++)
+    if (same(at) && (best < 0 || Math.abs(at - start) < Math.abs(best - start)))
+      best = at;
+  if (best >= 0)
+    return { status: "moved", line: best + 1, endLine: best + length };
+  // Contenido distinto: sigue las líneas con el diff de git (como GitHub con
+  // los comentarios de un PR). Siempre requiere revisión humana.
+  const map = lineMap(revision, source.path);
+  if (!map) return { status: "changed" };
+  const line = map(source.line, "start");
+  const endLine = Math.max(line, map(source.end_line ?? source.line, "end"));
+  return { status: "changed", line, endLine };
+}
+
+// Traduce una línea de la revisión a la versión actual con `git diff -U0`.
+// Una línea dentro de un bloque cambiado va al inicio o al final del bloque
+// nuevo, según sea el inicio o el final de la cita.
+function lineMap(revision, path) {
+  const diff = git("diff", "-U0", "--no-color", revision, "--", path);
+  if (diff === null) return null;
+  const hunks = [
+    ...diff.matchAll(/^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/gm),
+  ].map((m) => ({
+    a: Number(m[1]),
+    b: m[2] === undefined ? 1 : Number(m[2]),
+    c: Number(m[3]),
+    d: m[4] === undefined ? 1 : Number(m[4]),
+  }));
+  return (n, side) => {
+    let offset = 0;
+    for (const { a, b, c, d } of hunks) {
+      // b = 0: inserción después de la línea a.
+      const firstOld = b === 0 ? a + 1 : a;
+      if (n < firstOld) break;
+      if (b > 0 && n <= a + b - 1) {
+        if (d === 0) return side === "start" ? c + 1 : c;
+        return side === "start" ? c : c + d - 1;
+      }
+      offset += d - b;
+    }
+    return n + offset;
+  };
+}
+
 const files = existsSync(diagrams) ? readdirSync(diagrams) : [];
 const ids = new Set();
 for (const name of files) {
@@ -145,6 +234,8 @@ for (const name of files) {
   }
   const sources = collectSources(json);
   if (sources.length === 0) fail(spec, "sin `sources` que lo liguen al código");
+  const revision = json.meta?.repository?.revision;
+  let moved = false;
   for (const source of sources) {
     const path = source?.path;
     if (typeof path !== "string" || !existsSync(path)) {
@@ -157,8 +248,35 @@ for (const name of files) {
         spec,
         `source fuera de rango -> ${path}:${last} (${lines(path)} líneas)`,
       );
+      continue;
     }
+    if (!source.line || !statSync(path).isFile()) continue;
+    // Deriva: el bloque citado debe ser el mismo que en la revisión del spec.
+    const drift = checkDrift(revision, source);
+    if (drift.status === "ok") continue;
+    const where = `${path}:${source.line}-${source.end_line ?? source.line} [${source.label ?? ""}]`;
+    if (fix && drift.line) {
+      if (drift.status === "changed")
+        review.push(
+          `${spec}: ${where} -> ${drift.line}-${drift.endLine}; el texto cambió, confirma que el nodo siga siendo cierto`,
+        );
+      source.line = drift.line;
+      if (source.end_line || drift.endLine !== drift.line)
+        source.end_line = drift.endLine;
+      moved = true;
+      anchored.add(path);
+      continue;
+    }
+    fail(
+      spec,
+      drift.status === "moved"
+        ? `cita desplazada -> ${where} ahora está en ${drift.line}-${drift.endLine} (pnpm docs:check --fix)`
+        : drift.status === "changed"
+          ? `el código citado cambió -> ${where}; revisa el diagrama y re-ancla${drift.line ? " (pnpm docs:check --fix propone)" : " a mano"}`
+          : `revisión ${revision} no disponible para ${path}`,
+    );
   }
+  if (moved) pendingWrites.set(spec, json);
   for (const href of collectHrefs(json)) {
     const target = href.split(/[?#]/)[0];
     if (target && !files.includes(target)) {
@@ -171,6 +289,24 @@ for (const name of files) {
   if (match && name !== "index.html" && !ids.has(match[1])) {
     fail(join(diagrams, name), "diagrama sin spec editable");
   }
+}
+
+if (fix && pendingWrites.size > 0) {
+  const dirty = git("status", "--porcelain", "--", ...anchored);
+  if (dirty === null || dirty.trim() !== "" || !head) {
+    console.error(
+      "docs:check --fix: haz commit del código primero; la revisión del spec debe apuntar a un commit con esas líneas.",
+    );
+    process.exit(1);
+  }
+  for (const [spec, json] of pendingWrites) {
+    json.meta.repository.revision = head;
+    writeFileSync(spec, `${JSON.stringify(json, null, 2)}\n`);
+    console.log(`re-anclado: ${spec} @ ${head.slice(0, 7)}`);
+  }
+  if (review.length > 0)
+    console.log(`\nRevisa a mano (${review.length}):\n${review.join("\n")}`);
+  console.log("Regenera HTML y SVG con: pnpm docs:diagrams <id>");
 }
 
 if (errors.length > 0) {
