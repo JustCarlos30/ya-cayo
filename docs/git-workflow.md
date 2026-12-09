@@ -1,5 +1,25 @@
 # Flujo Git
 
+## Ramas protegidas
+
+| Rama | Qué es | Recibe PR desde |
+| --- | --- | --- |
+| `develop` | Integración diaria | `feature/*`, `fix/*`, `chore/*`, `docs/*`, `refactor/*`, `test/*`, `ci/*`, `perf/*`, `build/*`, `hotfix/*` y `main` (para regresar un hotfix) |
+| `sbx` | Sandbox: lo que se prueba contra servicios reales antes de producción | `develop` o `hotfix/*` |
+| `main` | Producción; el workflow `release` solo despliega desde aquí | `sbx` o `hotfix/*` |
+
+Las tres tienen la misma protección y **no hay excepciones, ni siquiera para administradores**:
+
+- Solo se cambian por PR; no se puede hacer push directo, force-push ni borrarlas.
+- Antes del merge deben pasar `checks` (lint, tipos, build, tests y commitlint), `e2e`, `CybOps / resultado` y `promotion` (orden de ramas), con la rama actualizada contra su destino.
+- CodeQL bloquea el merge si el PR introduce una alerta alta o crítica.
+- Toda conversación del PR debe quedar resuelta.
+- Merge commit o squash; nada de rebase.
+
+El orden lo impone [`promotion.yml`](../.github/workflows/promotion.yml). Los PR de forks solo pueden ir a `develop`.
+
+## Reglas
+
 - Una rama `feature/*` y un PR por feature.
 - Un commit final atómico por feature, con Conventional Commits.
 - Prohibido `Co-Authored-By` (lo valida commitlint y el CI).
