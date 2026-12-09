@@ -34,7 +34,7 @@ Variables en [`.env.example`](../.env.example), distribución en
 - Worker: `PEY_API_KEY`; credenciales Kapso del número y plantilla aprobada
   `KAPSO_TEMPLATE_RECORDATORIO`, sin parámetros, con el idioma configurado.
 - Opcional: `LLM_API_KEY` (API key de Anthropic) y `LLM_MODEL` (un modelo de
-  Claude, por ejemplo `claude-opus-5-5`). El modelo se elige explícitamente; no se
+  Claude, por ejemplo `claude-haiku-5-5`). El modelo se elige explícitamente; no se
   activa con solo la key. Los audios no se descargan ni salen de Kapso: se usa la
   transcripción que Kapso adjunta (`message.kapso.transcript.text`). Texto e
   imágenes de operadores autorizados se envían a Claude únicamente en live.
