@@ -4,7 +4,7 @@
 
 **Capa:** adaptador · **Depende de:** `application`, `mongodb` · **Vista:** [datos](../../../docs/diagramas/datos.svg) · **Modelo:** [Datos](../../../docs/sistema/datos.md)
 
-`connectTemplateStore(uri, tenant?)` abre la base del URI y devuelve el store de plantillas y los constructores de los demás stores (`openBusinessAuthStore`, `openOperatorChatStore`, `openReplyStore`, `openPaymentStore`), más `usage()` y `close()`. Sin `tenant` se usan las colecciones del laboratorio.
+`connectTemplateStore(uri, tenant?)` abre la base del URI y devuelve el store de plantillas y los constructores de los demás stores (`openBusinessAuthStore`, `openOperatorChatStore`, `openReplyStore`, `openPaymentStore`, `openAssistantStore`, `openConnectionStore`), más `usage()` y `close()`. Sin `tenant` se usan las colecciones del laboratorio.
 
 | Archivo | Colecciones |
 | --- | --- |
@@ -13,6 +13,8 @@
 | [`src/operator-chat/`](src/operator-chat) | `operator_chat_commands` |
 | [`src/test-replies.ts`](src/test-replies.ts) | `tenant_test_replies` / `test_replies` (laboratorio) |
 | [`src/payments/`](src/payments) | `payment_charges` (`charges`, `lifecycle`, `reminders`, `notifications`, `evidence`), `payment_events` (`events`), `payment_patients` (`patients`) |
+| [`src/assistant/`](src/assistant) | `assistant_plans`, `business_memory` ([ADR 0014](../../../docs/decisiones/0014-asistente-multiaccion.md)) |
+| [`src/connections/`](src/connections) | `oauth_requests`, `oauth_connections` ([ADR 0015](../../../docs/decisiones/0015-conexiones-oauth.md)) |
 | [`src/live-mongo.ts`](src/live-mongo.ts) | En `live` exige TLS verificado y SCRAM |
 
 ## Garantías

@@ -23,7 +23,9 @@ Monorepo TypeScript con pnpm y Turbo, en capas (Clean Architecture): las depende
 | [`packages/adapters/kapso`](packages/adapters/kapso/README.md) | WhatsApp: envío, receptor y medios | Adaptador |
 | [`packages/adapters/pey`](packages/adapters/pey/README.md) | Cobros CoDi | Adaptador |
 | [`packages/adapters/cep`](packages/adapters/cep/README.md) | Validación de XML CEP con Banxico | Adaptador |
-| [`packages/adapters/llm`](packages/adapters/llm/README.md) | Propuestas desde texto, voz o imagen | Adaptador |
+| [`packages/adapters/llm`](packages/adapters/llm/README.md) | Planes del asistente y propuestas desde texto, voz o imagen | Adaptador |
+| [`packages/adapters/google`](packages/adapters/google/README.md) | Conexión OAuth a Google Calendar (solo lectura) | Adaptador |
+| [`packages/adapters/cipher`](packages/adapters/cipher/README.md) | Sealed box para refresh tokens OAuth (la API solo cifra) | Adaptador |
 | [`packages/adapters/mongo`](packages/adapters/mongo/README.md) | Persistencia, índices y colas | Adaptador |
 | [`testing/e2e`](testing/e2e/README.md) | Recorridos E2E sobre Docker Compose | Pruebas |
 | [`scripts`](scripts) | Runner E2E, selectores, docs y AWS | Herramientas |

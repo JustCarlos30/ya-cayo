@@ -24,7 +24,8 @@
     "secrets:scan": ".tools/bin/gitleaks git . --config .gitleaks.toml --ignore-gitleaks-allow --redact=100 --no-banner",
     "setup:tools": "bash scripts/setup-gitleaks.sh && bash scripts/setup-terraform.sh",
     "prepare": "lefthook install",
-    "docs:diagrams": "node scripts/docs-diagrams.mjs"
+    "docs:diagrams": "node scripts/docs-diagrams.mjs",
+    "oauth:keys": "node scripts/oauth-keys.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",

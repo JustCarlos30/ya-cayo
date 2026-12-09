@@ -17,3 +17,5 @@ Decisiones vigentes, cada una con su evidencia en el código. Una decisión nuev
 | [0011](0011-aviso-y-recordatorios.md) | «¡Ya cayó!» y recordatorios sin reenvío |
 | [0012](0012-fuera-de-alcance.md) | Fuera de alcance |
 | [0013](0013-documentacion-con-diagramas.md) | Documentación con diagramas Archify verificados |
+| [0014](0014-asistente-multiaccion.md) | Asistente multiacción: plan con aprobación y memoria sin envenenamiento |
+| [0015](0015-conexiones-oauth.md) | Conexiones OAuth por empresa, solo lectura (calendario) |

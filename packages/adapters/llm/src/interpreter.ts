@@ -1,4 +1,5 @@
 import { createOpenAiRequest } from "./client.js";
+import { createPlanner } from "./planner.js";
 import {
   type DraftOperation,
   parseProposal,
@@ -26,6 +27,8 @@ export function createProposalInterpreter(options: {
     options.transport ?? fetch,
   );
   return {
+    /** Planner del asistente (ADR 0014); ver planner.ts. */
+    plan: createPlanner(request, options.model),
     async transcribe(data: Buffer, mime: string): Promise<string> {
       const form = new FormData();
       const extension = audioExtensions[mime];

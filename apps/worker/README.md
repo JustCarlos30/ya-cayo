@@ -2,7 +2,7 @@
 
 > Proceso de fondo: reclama trabajo de Mongo, revalida el grant y produce los efectos externos.
 
-**Capa:** composición · **Depende de:** `application`, `config`, `adapter-kapso`, `adapter-mongo`, `adapter-pey`, `adapter-cep`, `adapter-llm` · **Vistas:** [sistema](../../docs/diagramas/sistema.svg), [mensajería](../../docs/diagramas/mensajeria.svg), [cobro](../../docs/diagramas/cobro.svg)
+**Capa:** composición · **Depende de:** `application`, `config`, `adapter-kapso`, `adapter-mongo`, `adapter-pey`, `adapter-cep`, `adapter-llm`, `adapter-google`, `adapter-cipher` · **Vistas:** [sistema](../../docs/diagramas/sistema.svg), [mensajería](../../docs/diagramas/mensajeria.svg), [cobro](../../docs/diagramas/cobro.svg)
 
 | Tarea | Detalle |
 | --- | --- |
@@ -19,6 +19,7 @@ Es el único proceso con credenciales de envío (`KAPSO_API_KEY`, `PEY_API_KEY`,
 | [`src/main.ts`](src/main.ts) | Composición y bucle |
 | [`src/business-access.ts`](src/business-access.ts) | Emisión del enlace de un uso |
 | [`src/tasks/`](src/tasks) | Comandos de operadora y plantillas |
+| [`src/connections.ts`](src/connections.ts) | `Conectar` / `Desconectar` / `Conexiones` y la skill `calendario` (único proceso que descifra tokens OAuth) |
 | [`src/payments/`](src/payments) | Flujos de cobro (`flows`), interpretación con LLM (`interpret`), evidencia CEP (`cep-evidence`) |
 
 ## Scripts

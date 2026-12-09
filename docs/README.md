@@ -19,7 +19,7 @@ Cada pregunta tiene un diagrama, un doc y el código que lo respalda. Los diagra
 
 - **Producto y alcance:** [PRODUCT](../PRODUCT.md) · [Alcance](alcance.md) (implementado, pendiente y preguntas abiertas)
 - **Decisiones:** [ADRs](decisiones/README.md) · [Deuda de arquitectura](sistema/deuda.md) (reglas por mover de capa)
-- **Integraciones:** [Kapso](integraciones/kapso.md) · [pey](integraciones/pey.md) · [CEP de Banxico](integraciones/cep.md)
+- **Integraciones:** [Kapso](integraciones/kapso.md) · [pey](integraciones/pey.md) · [CEP de Banxico](integraciones/cep.md) · [Google Calendar](integraciones/google.md)
 - **Paquetes:** cada app y paquete tiene su README; el mapa está en el [README raíz](../README.md#estructura).
 
 ## Estructura
@@ -29,7 +29,7 @@ docs/
   alcance.md        Implementado, pendiente y preguntas abiertas
   decisiones/       ADRs vigentes con evidencia
   diagramas/        Specs Archify (*.TIPO.json), HTML interactivo y SVG
-  integraciones/    Contratos de Kapso, pey y CEP
+  integraciones/    Contratos de Kapso, pey, CEP y Google
   operacion/        E2E, AWS, Git y CI, pruebas por WhatsApp
   sistema/          Arquitectura, deuda, acceso, mensajería, datos y cobros
 ```

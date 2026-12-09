@@ -146,3 +146,16 @@ variable "llm" {
     error_message = "LLM requiere payments y ambos modelos."
   }
 }
+
+variable "oauth" {
+  description = "Conexiones OAuth de solo lectura (ADR 0015). null las apaga. Genera el par con pnpm oauth:keys; la privada va en worker-oauth-token-key."
+  type        = object({ client_id = string, token_public_key = string })
+  default     = null
+  validation {
+    condition = var.oauth == null ? true : (
+      can(regex("^[\\w.-]+\\.apps\\.googleusercontent\\.com$", var.oauth.client_id)) &&
+      can(regex("^[A-Za-z0-9+/]{40,200}={0,2}$", var.oauth.token_public_key))
+    )
+    error_message = "Indica el client ID de Google y la llave pública X25519 en base64 DER."
+  }
+}
