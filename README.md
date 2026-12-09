@@ -35,6 +35,7 @@ Requisitos: Node 22 (`.node-version`), pnpm 9 y Docker Compose.
 
 ```sh
 pnpm install
+pnpm setup:tools       # gitleaks (hook pre-commit) y Terraform
 cp .env.example .env   # sin credenciales basta para el modo preview
 pnpm check             # lint, typecheck, build, tests y enlaces de docs
 pnpm e2e --all         # demo sintética completa en un stack aislado
@@ -54,6 +55,8 @@ El runner E2E simula WhatsApp firmado en `preview` y elimina el stack al termina
 | `pnpm e2e` | Ejecuta esos recorridos |
 | `pnpm docs:check` | Verifica enlaces internos de la documentación |
 | `pnpm clean` | Borra `dist` y cachés de Turbo |
+| `pnpm setup:tools` | Instala gitleaks y Terraform verificados en `.tools/bin` |
+| `pnpm secrets:scan` | Busca secretos en todo el historial con gitleaks |
 
 ## Interfaces HTTP
 

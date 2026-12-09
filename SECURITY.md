@@ -26,7 +26,7 @@ pnpm e2e --flow business-access
 pnpm --filter @yacayo/adapter-mongo exec vitest run src/business-access.test.ts src/business-exchange-limit.test.ts
 ```
 
-Las versiones, SHA-256 de Gitleaks y Trivy y flags reproducibles están en el workflow. Gitleaks en modo `git` examina commits; para revisar cambios aún sin commit, usar su modo `dir` sobre una copia privada de los archivos versionables con `--redact=100`. Nunca adjuntar el reporte crudo.
+Localmente, el hook pre-commit corre la misma versión de Gitleaks sobre lo que está en staging y bloquea el commit si encuentra un secreto (`pnpm setup:tools` lo instala; `pnpm secrets:scan` revisa todo el historial). Las versiones, SHA-256 de Gitleaks y Trivy y flags reproducibles están en el workflow. Gitleaks en modo `git` examina commits; para revisar cambios aún sin commit, usar su modo `dir` sobre una copia privada de los archivos versionables con `--redact=100`. Nunca adjuntar el reporte crudo.
 
 ## Operación de acceso
 

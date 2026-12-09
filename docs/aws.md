@@ -11,20 +11,25 @@ Infraestructura mínima para correr la API y el worker en AWS con Atlas M0. Todo
 
 ## Decisiones
 
-- **Sin VPC propia ni NAT.** Se usa la VPC por defecto; las tareas tienen IP pública para salir a Kapso, pey, Atlas y ECR. Solo el ALB acepta entrada; la API solo acepta tráfico del ALB y el worker no acepta ninguna.
+- **Tráfico cerrado.**
+  - Entrada: solo HTTPS (443) al ALB; no hay puerto 80. El ALB reenvía únicamente las rutas públicas (`/health`, `/acceso`, `/acceso.js`, `/acceso.css`, `/auth/exchange`, `/auth/me`, `/auth/logout`, `/webhooks/kapso`, `/webhooks/pey`); cualquier otra recibe 404 sin tocar la app. Envía HSTS, descarta cabeceras inválidas y usa mitigación de desync estricta.
+  - WAF delante del ALB: reputación de IP, entradas maliciosas conocidas, reglas comunes de AWS y límite de 300 peticiones por IP cada 5 minutos fuera de los webhooks (`access_rate_limit`).
+  - La API solo acepta tráfico del ALB y el worker no acepta ninguno.
+  - Salida: API y worker solo abren TCP 443 (Kapso, pey, LLM, ECR, Secrets Manager, logs) y 27017 (Atlas).
+- **Sin VPC propia ni NAT.** Se usa la VPC por defecto; las tareas tienen IP pública para salir, pero ningún puerto de entrada.
 - **Atlas abierto a internet (`0.0.0.0/0`).** Sin IP fija de salida no hay lista útil. La protección es un usuario por servicio con permisos mínimos, contraseñas de al menos 32 caracteres y TLS. Si más adelante hace falta IP fija: NAT Gateway + Elastic IP (unos 35 USD/mes).
 - **HTTPS obligatorio.** La app rechaza un `BUSINESS_PUBLIC_ORIGIN` sin HTTPS en modo live, y Kapso/pey envían webhooks a esa URL. Por eso foundation pide un dominio en una zona de Route 53; HTTP solo redirige.
 - **Sin alarmas ni presupuesto.** El monitoreo de `/health` queda del lado del operador. Solo hay logs de contenedores y el chequeo de salud del ALB, que decide a qué tarea enrutar.
 - **Secretos.** Terraform crea los contenedores; los valores se cargan con la consola o `aws secretsmanager put-secret-value`. Cada servicio lee solo los suyos: la API verifica firmas (Kapso, pey) y el worker crea cobros, envía mensajes y llama al modelo. ECS lee los valores al arrancar cada tarea: tras cambiar uno, incrementa `secrets_revision` en runtime y aplica.
 
-Costo aproximado en reposo: ALB ~18 USD/mes, dos tareas Fargate de 0.25 vCPU/512 MiB ~18 USD/mes, dos IPv4 públicas ~7 USD/mes; Atlas M0, ECR y logs quedan en centavos con poco uso.
+Costo aproximado en reposo: ALB ~18 USD/mes, WAF ~9 USD/mes (ACL, 4 reglas y peticiones), dos tareas Fargate de 0.25 vCPU/512 MiB ~18 USD/mes, dos IPv4 públicas ~7 USD/mes; Atlas M0, ECR y logs quedan en centavos con poco uso.
 
 ## Requisitos
 
 Linux x86_64, AWS CLI con credenciales de la cuenta, Docker, Node y Python 3. Terraform verificado:
 
 ```sh
-bash scripts/setup-terraform.sh   # instala Terraform 1.14.0 en .tools/bin
+pnpm setup:tools                  # gitleaks 8.30.1 y Terraform 1.14.0 en .tools/bin
 bash scripts/aws/check.sh         # fmt, validate y tests con proveedores simulados
 ```
 
