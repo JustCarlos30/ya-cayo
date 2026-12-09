@@ -131,7 +131,7 @@ function classify(path) {
     return { ids: [], reason: "landing estática, fuera de los servicios" };
   }
   if (
-    /(^|\/)(?:business-(?:access|exchange-limit)|operator-chat)[^/]*$/.test(
+    /(^|\/)(?:business-(?:access|exchange-limit)|operator-chat|operator-(?:decoder|directory)|process-next-operator-command)(?:[^/]*$|\/)/.test(
       path,
     ) &&
     !path.startsWith("testing/e2e/support/")
@@ -174,7 +174,7 @@ function classify(path) {
     return { ids: ["kapso-replies"], reason: "recorrido de respuestas Kapso" };
   }
   if (
-    /^packages\/(?:application|adapters\/mongo)\/src\/test-replies[^/]*$/.test(
+    /^packages\/(?:application\/src\/(?:test-replies|use-cases\/record-test-reply|ports\/test-reply-store)|adapters\/mongo\/src\/test-replies)[^/]*$/.test(
       path,
     ) ||
     path === "apps/api/src/webhooks.test.ts"

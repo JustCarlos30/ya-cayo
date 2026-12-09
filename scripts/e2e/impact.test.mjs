@@ -50,6 +50,10 @@ test("acceso de empresa específico, incluido config extra y nuevos archivos", (
     "apps/worker/src/operator-chat.ts",
     "packages/adapters/kapso/src/operator-chat.ts",
     "packages/adapters/mongo/src/operator-chat.test.ts",
+    "packages/adapters/mongo/src/operator-chat/store.ts",
+    "packages/adapters/mongo/src/business-access/exchange-limit.ts",
+    "packages/adapters/kapso/src/operator-decoder.ts",
+    "packages/application/src/use-cases/process-next-operator-command.ts",
   ])
     assert.deepEqual(paths(path).selected, ["business-access"], path);
   assert.deepEqual(flows["business-access"].services, ["api", "worker"]);
@@ -63,6 +67,8 @@ test("dependencias compartidas incluyen acceso sin ampliar a flujos ajenos", () 
     "packages/adapters/mongo/src/test-replies.ts",
     "packages/adapters/mongo/src/test-replies.test.ts",
     "apps/api/src/webhooks.test.ts",
+    "packages/application/src/use-cases/record-test-reply.ts",
+    "packages/application/src/ports/test-reply-store.ts",
   ])
     assert.deepEqual(
       paths(path).selected,

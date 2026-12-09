@@ -10,6 +10,7 @@
 ## Arquitectura y datos
 
 - [Arquitectura](architecture.md): capas, puertos y adaptadores.
+- [Deuda de arquitectura](deuda-arquitectura.md): reglas de negocio por mover de capa.
 - [Modelos](modelos.md): ciclo de vida, índices y seguridad de los datos.
 - [Acceso de la operadora](acceso-empresa.md): enlace de un uso, sesión y grant.
 
