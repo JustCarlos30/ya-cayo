@@ -1,3 +1,0 @@
-project_id        = "REEMPLAZAR-PROJECT-ID"
-state_bucket_name = "REEMPLAZAR-PROJECT-ID-yacayo-tfstate"
-region            = "us-central1"

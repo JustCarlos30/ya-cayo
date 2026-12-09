@@ -1,9 +1,0 @@
-project_id = "REEMPLAZAR-PROJECT-ID"
-region     = "us-central1"
-name       = "yacayo-test"
-
-# Opcionales: sin estos datos NO se crean las alertas correspondientes.
-alert_email        = ""
-billing_account_id = ""
-monthly_budget     = 25
-billing_currency   = "USD"

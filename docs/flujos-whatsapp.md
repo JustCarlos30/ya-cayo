@@ -24,7 +24,7 @@ reiniciar el worker requiere comenzar una prueba nueva; no representa dinero.
 ## Configuración live
 
 Variables en [`.env.example`](../.env.example), distribución en
-[`compose.yaml`](../compose.yaml) y despliegue en [GCP](gcp.md).
+[`compose.yaml`](../compose.yaml) y despliegue en [AWS](aws.md).
 
 - `PAYMENTS_ENABLED=1`, `BUSINESS_ID` y acceso de operadoras configurado.
 - `PEY_API_KEY_ID` y `PEY_BANK_ACCOUNT_ID`: IDs ULID de 26 caracteres. La cuenta

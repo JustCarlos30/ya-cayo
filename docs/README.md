@@ -28,7 +28,7 @@
 
 ## Operación
 
-- [GCP y Terraform](gcp.md): Cloud Run, Atlas, red, monitoreo y despliegues.
+- [AWS y Terraform](aws.md): ECS Fargate, ALB con HTTPS, Atlas y despliegues.
 - [E2E por recorrido](e2e.md)
 - [Flujo Git](git-workflow.md)
 - [Seguridad y CybOps](../SECURITY.md)

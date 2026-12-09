@@ -24,8 +24,8 @@ packages/
     llm/          Propuestas de cobro desde texto, voz o imagen
     mongo/        Persistencia, índices y colas
 testing/e2e/      Recorridos E2E sobre Docker Compose
-scripts/          Runner E2E por impacto, CybOps, GCP y utilidades
-infra/gcp/        Terraform: bootstrap, foundation, runtime y Atlas
+scripts/          Runner E2E por impacto, CybOps, AWS y utilidades
+infra/aws/        Terraform: bootstrap, foundation (ECR, ALB, secretos), Atlas y runtime (ECS Fargate)
 docs/             Documentación (índice en docs/README.md)
 ```
 
@@ -65,7 +65,7 @@ La web ofrece `/acceso` y sus recursos, `POST /auth/exchange`, `GET /auth/me` y 
 
 - [Índice completo](docs/README.md)
 - [Arquitectura](docs/architecture.md) · [Flujos WhatsApp](docs/flujos-whatsapp.md) · [Alcance pendiente](docs/alcance-pendiente.md)
-- [GCP y Terraform](docs/gcp.md) · [E2E por impacto](docs/e2e.md) · [Flujo Git](docs/git-workflow.md)
+- [AWS y Terraform](docs/aws.md) · [E2E por impacto](docs/e2e.md) · [Flujo Git](docs/git-workflow.md)
 - [Seguridad y CybOps](SECURITY.md) · [Producto](PRODUCT.md)
 - [Guía visual en Archify](docs/archify/README.md)
 
