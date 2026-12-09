@@ -108,6 +108,9 @@ Después configura en Kapso y pey los webhooks hacia `https://<dominio>/webhooks
 
 ## Operar
 
+- **Errores `lookup …: i/o timeout` en Terraform:** el resolvedor propio de Go a veces falla con routers que anuncian DNS IPv4 e IPv6. Usa el del sistema: `GODEBUG=netdns=cgo` (en fish, `set -x GODEBUG netdns=cgo`).
+- **Clúster de Atlas creado pero ausente del estado** (la creación se cortó a medias): impórtalo antes de reintentar, o Atlas rechazará el nombre duplicado: `terraform -chdir=infra/aws/atlas import mongodbatlas_advanced_cluster.test <project_id>-encorto-test`.
+
 - **Nueva versión:** workflow release. ECS reemplaza las tareas; si la nueva no queda sana, el circuit breaker revierte.
 - **Pausar el worker:** `worker_instances = 0`. **Apagar la API:** `api_instances = 0` (los webhooks fallarán).
 - **Rotar contraseñas de Mongo:** nuevas contraseñas, `credential_revision + 1` en atlas, aplicar atlas y luego runtime con `secrets_revision + 1`.
