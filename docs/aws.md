@@ -11,6 +11,8 @@ Infraestructura mínima para correr la API y el worker en AWS con Atlas M0. Todo
 
 ## Decisiones
 
+- **Región us-east-2 (Ohio).** La cuenta usa el modo de proyectos de AWS (Builder ID), cuya política de organización solo permite operar en la región del proyecto; en otras regiones hasta las lecturas se rechazan. IAM es global. Atlas sigue en `US_EAST_1` porque corre en la cuenta de MongoDB (~12 ms de latencia).
+
 - **Tráfico cerrado.**
   - Entrada: solo HTTPS (443) al ALB; no hay puerto 80. El ALB reenvía únicamente las rutas públicas (`/health`, `/acceso`, `/acceso.js`, `/acceso.css`, `/auth/exchange`, `/auth/me`, `/auth/logout`, `/webhooks/kapso`, `/webhooks/pey`); cualquier otra recibe 404 sin tocar la app. Envía HSTS, descarta cabeceras inválidas y usa mitigación de desync estricta.
   - WAF delante del ALB: reputación de IP, entradas maliciosas conocidas y reglas comunes de AWS; límite por IP cada 5 minutos de 300 peticiones en el acceso (`access_rate_limit`) y 3000 en los webhooks (`webhook_rate_limit`).
