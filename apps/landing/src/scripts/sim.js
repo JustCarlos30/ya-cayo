@@ -106,12 +106,13 @@ const parse = (text) => {
   };
 };
 
-/** Burbuja: el texto del usuario entra como texto, nunca como HTML. */
-function bubble(content, dir, { html = false, img = false } = {}) {
+/** Burbuja vacía con su hora y, si es enviada, sus palomitas. */
+function shell(dir, img = false) {
   const m = document.createElement("div");
   m.className = `m ${dir} tail${img ? " img" : ""}`;
-  if (html) m.innerHTML = content;
-  else m.textContent = content;
+  return m;
+}
+function stamp(m, dir) {
   m.insertAdjacentHTML(
     "beforeend",
     `<span class="sp"></span><span class="t">${now()}${
@@ -121,6 +122,18 @@ function bubble(content, dir, { html = false, img = false } = {}) {
     }</span>`,
   );
   return m;
+}
+/** Lo que escribe el visitante: siempre como texto, nunca como HTML. */
+function textBubble(text, dir) {
+  const m = shell(dir);
+  m.textContent = text;
+  return stamp(m, dir);
+}
+/** Mensajes propios de la demo (constantes de este archivo): pueden llevar formato. */
+function htmlBubble(html, dir, img = false) {
+  const m = shell(dir, img);
+  m.innerHTML = html;
+  return stamp(m, dir);
 }
 
 export function mountSim() {
@@ -195,7 +208,7 @@ export function mountSim() {
   const say = async (html, opts = [], mins = 1) => {
     await typing(Math.min(900, 380 + html.length * 4));
     clock += mins;
-    add(bubble(html, "in", { html: true }));
+    add(htmlBubble(html, "in"));
     if (html.includes("Ya cayó")) paidFx();
     if (!opts.length) return;
     quick = document.createElement("div");
@@ -218,9 +231,7 @@ export function mountSim() {
     if (quick) for (const b of quick.children) b.disabled = true;
     quick = null;
     const out = add(
-      img
-        ? bubble(SHOT, "out", { html: true, img: true })
-        : bubble(text, "out"),
+      img ? htmlBubble(SHOT, "out", true) : textBubble(text, "out"),
     );
     const tick = $(".t svg", out);
     wait(450).then(() => {
