@@ -92,7 +92,7 @@ $tf -chdir=infra/aws/bootstrap init && $tf -chdir=infra/aws/bootstrap apply
 # scripts/aws/as.sh deja que la CLI resuelva el perfil y le pasa las
 # credenciales temporales: scripts/aws/as.sh encorto-infra <comando>.
 
-for stack in foundation atlas runtime; do
+for stack in foundation atlas runtime site; do
   scripts/aws/as.sh encorto-infra $tf -chdir=infra/aws/$stack init -backend-config=backend.tfbackend
 done
 
@@ -100,9 +100,12 @@ scripts/aws/as.sh encorto-infra $tf -chdir=infra/aws/foundation apply   # con do
 # Con AWS_PROFILE=encorto-secrets: carga los secretos de Kapso, pey y LLM.
 export TF_VAR_mongo_passwords='{"api":"…","worker":"…"}'
 $tf -chdir=infra/aws/atlas apply
+scripts/aws/as.sh encorto-infra $tf -chdir=infra/aws/site apply      # landing: bucket privado + CloudFront
 ```
 
 El primer runtime y cada versión nueva se despliegan con el workflow **release** (Actions → release → Run workflow sobre `main`): publica las imágenes, aplica runtime y corre `verify.sh` (`/health`, `/acceso`, `/auth/me`, `/templates`).
+
+La landing (`apps/landing`, Astro estático) se publica en el job `site` del mismo workflow, desde el environment `release-site`: `astro build`, `scripts/aws/publish-site.sh` sube `dist/` al bucket privado (assets `_astro/` con caché de un año, HTML con cinco minutos) e invalida CloudFront. Variables del environment: `AWS_ROLE_ARN` (`github_role_arns.site`), `AWS_REGION`, `SITE_BUCKET` y `SITE_DISTRIBUTION_ID` (outputs de `site`) y, opcionales, `SITE_URL` y las `PUBLIC_*` de la landing.
 
 Después configura en Kapso y pey los webhooks hacia `https://<dominio>/webhooks/kapso` y `https://<dominio>/webhooks/pey`, y prueba Entrar → Ayuda → Uso → Salir en WhatsApp ([flujos](flujos-whatsapp.md)).
 
