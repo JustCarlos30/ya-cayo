@@ -10,7 +10,7 @@
     "repository": {
       "url": "https://example.invalid/en-corto.git",
       "link_mode": "local-only",
-      "revision": "6e4522f50f62cd228c5141e9de50d6d5e9e695a8"
+      "revision": "20dc458187bda76c9b15659a1ae520feda4353a6"
     },
     "legend": {
       "entries": {
@@ -371,8 +371,8 @@
       "lane": "cybops",
       "col": 0,
       "type": "external",
-      "label": "PR · push develop/sbx/main · semanal",
-      "sublabel": "También manual",
+      "label": "PR · push · semanal",
+      "sublabel": "develop, sbx, main · manual",
       "explanation": "En PR solo analiza lo cambiado; el push a develop, sbx o main, el cron de los lunes y la ejecución manual hacen auditoría completa.",
       "sources": [
         {

@@ -10,7 +10,7 @@
     "repository": {
       "url": "https://example.invalid/en-corto.git",
       "link_mode": "local-only",
-      "revision": "6e4522f50f62cd228c5141e9de50d6d5e9e695a8"
+      "revision": "20dc458187bda76c9b15659a1ae520feda4353a6"
     }
   },
   "mainPath": [

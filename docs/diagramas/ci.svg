@@ -1294,7 +1294,7 @@ opened. The complete license is preserved in
         <path data-edge-from="c_impact" data-edge-to="c_mongo" data-edge-label="mongo" data-edge-key="2" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="340,804;340,870;494,870" d="M 340 804 L 340 862 Q 340 870 348 870 L 494 870" class="a-default" data-animate="edge" style="--step: 8;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <path data-edge-from="c_impact" data-edge-to="c_trivy" data-edge-label="supply" data-edge-key="3" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="410,778;486,778" d="M 410 778 L 486 778" class="a-default" data-animate="edge" style="--step: 9;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <path data-edge-from="c_mongo" data-edge-to="c_result" data-edge-key="4" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="630,870;784,870;784,804" d="M 630 870 L 776 870 Q 784 870 784 862 L 784 804" class="a-default" data-animate="edge" style="--step: 10;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="c_on" data-edge-to="c_impact" data-edge-key="5" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="223,778;270,778" d="M 223 778 L 270 778" class="a-default" data-animate="edge" style="--step: 11;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="c_on" data-edge-to="c_impact" data-edge-key="5" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="211,778;270,778" d="M 211 778 L 270 778" class="a-default" data-animate="edge" style="--step: 11;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <path data-edge-from="c_on" data-edge-to="c_secrets" data-edge-label="Siempre" data-edge-key="6" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="143,804;143,962;272,962" d="M 143 804 L 143 954 Q 143 962 151 962 L 272 962" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <path data-edge-from="c_secrets" data-edge-to="c_result" data-edge-key="7" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="408,962;808,962;808,804" d="M 408 962 L 800 962 Q 808 962 808 954 L 808 804" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <path data-edge-from="c_trivy" data-edge-to="c_result" data-edge-key="8" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="638,778;722,778" d="M 638 778 L 722 778" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
@@ -1529,16 +1529,16 @@ opened. The complete license is preserved in
         </g>
         </a>
 
-        <g id="node-c_on" data-node-id="c_on" data-node-label="PR · push main · semanal" tabindex="0" role="button" aria-label="Enfocar PR · push main · semanal, También manual, cybops.yml · seguridad" aria-pressed="false" data-node-kind="external" data-node-sublabel="También manual" data-node-context="cybops.yml · seguridad">
-          <title>PR · push main · semanal · También manual · cybops.yml · seguridad</title>
-          <rect x="63" y="752" width="160" height="52" rx="8" class="c-mask"/>
-          <rect x="63" y="752" width="160" height="52" rx="8" class="c-external" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-0;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(69 758) scale(0.6875)">
+        <g id="node-c_on" data-node-id="c_on" data-node-label="PR · push · semanal" tabindex="0" role="button" aria-label="Enfocar PR · push · semanal, develop, sbx, main · manual, cybops.yml · seguridad" aria-pressed="false" data-node-kind="external" data-node-sublabel="develop, sbx, main · manual" data-node-context="cybops.yml · seguridad">
+          <title>PR · push · semanal · develop, sbx, main · manual · cybops.yml · seguridad</title>
+          <rect x="75" y="752" width="136" height="52" rx="8" class="c-mask"/>
+          <rect x="75" y="752" width="136" height="52" rx="8" class="c-external" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-0;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(81 758) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" x="143" y="783.5" class="t-primary" font-size="10.5" font-weight="600" text-anchor="middle">PR · push main · semanal</text>
-          <text x="143" y="795.7" class="t-muted" font-size="8" text-anchor="middle">También manual</text>
+          <text data-node-label="" x="143" y="784" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">PR · push · semanal</text>
+          <text x="143" y="796.2" class="t-muted" font-size="7.9" text-anchor="middle">develop, sbx, main · manual</text>
         </g>
 
         <g id="node-c_impact" data-node-id="c_impact" data-node-label="Impacto" tabindex="0" role="button" aria-label="Enfocar Impacto, Decide qué controles corren, cybops.yml · seguridad" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="Decide qué controles corren" data-node-context="cybops.yml · seguridad">
