@@ -18,7 +18,9 @@ export function mountChatChrome() {
       t.before(sp);
     }
     const th = $(".thread", w);
-    th.after($("#t-compose").content.cloneNode(true));
+    // La simulación trae su propia caja de texto, que sí se usa.
+    if (!w.hasAttribute("data-sim"))
+      th.after($("#t-compose").content.cloneNode(true));
     const d = document.createElement("div");
     d.className = "date";
     d.textContent = "Hoy";
@@ -32,11 +34,22 @@ export function followNewMessages(reduce) {
     for (const m of mutations) {
       const parent = m.target.parentElement;
       const th = parent?.closest(".thread");
-      if (th && parent === th)
-        th.scrollTo({
-          top: th.scrollHeight,
-          behavior: reduce ? "auto" : "smooth",
-        });
+      if (!th || parent !== th) continue;
+      // Un mensaje más alto que el chat se lee desde arriba: se ve su inicio,
+      // no su final.
+      const last = [...th.children]
+        .filter((c) => c.classList.contains("on"))
+        .pop();
+      const tall = last && last.offsetHeight > th.clientHeight - 16;
+      th.scrollTo({
+        top: tall
+          ? last.getBoundingClientRect().top -
+            th.getBoundingClientRect().top +
+            th.scrollTop -
+            8
+          : th.scrollHeight,
+        behavior: reduce ? "auto" : "smooth",
+      });
     }
   }).observe(document.body, {
     subtree: true,

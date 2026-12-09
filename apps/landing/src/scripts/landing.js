@@ -10,16 +10,16 @@ import {
   liveFields,
   magneticButtons,
   revealCopy,
-  rotateVerbs,
 } from "./motion.js";
 import { mountTabs, playScene } from "./scenes.js";
+import { mountSim } from "./sim.js";
 
 mountChatChrome();
 drawExampleQr();
 followNewMessages(reduce);
 mountTabs();
+mountSim();
 headerOnScroll();
-rotateVerbs();
 revealCopy();
 liveFields();
 depth();

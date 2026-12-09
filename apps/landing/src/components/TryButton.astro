@@ -1,13 +1,9 @@
 ---
-import { tryHref, tryIsExternal } from "../site";
+import { tryHref } from "../site";
 
 interface Props {
   label?: string;
 }
-const { label = "Pruébalo en WhatsApp" } = Astro.props;
+const { label = "Pruébalo aquí" } = Astro.props;
 ---
-<a
-  class="btn btn-p"
-  href={tryHref}
-  {...(tryIsExternal ? { target: "_blank", rel: "noopener" } : {})}
->{label} <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+<a class="btn btn-p" href={tryHref}>{label} <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>

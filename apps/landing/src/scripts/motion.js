@@ -7,35 +7,6 @@ export function headerOnScroll() {
   onScroll();
 }
 
-const VERBS = [
-  ["cobra tu agenda", "cal"],
-  ["cobra con CoDi", "peso"],
-  ["verifica cada pago", "ok"],
-  ["recuerda citas", "bell"],
-  ["reagenda", "move"],
-];
-
-/** Hero: lo que hace, un verbo a la vez. */
-export function rotateVerbs() {
-  const rot = $("#rot");
-  if (!rot || reduce) return;
-  let v = 0;
-  setInterval(() => {
-    v = (v + 1) % VERBS.length;
-    const [text, icon] = VERBS[v];
-    const label = document.createElement("span");
-    label.textContent = text;
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
-    use.setAttribute("href", `#i-${icon}`);
-    svg.append(use);
-    rot.replaceChildren(label, svg);
-    rot.classList.remove("swap");
-    void rot.offsetWidth;
-    rot.classList.add("swap");
-  }, 2300);
-}
-
 /** Parte un titular en palabras enmascaradas; el lector de pantalla oye la frase completa. */
 function splitWords(h) {
   const text = h.textContent.trim();
@@ -55,9 +26,10 @@ function splitWords(h) {
 
 /** El texto sube a su lugar; los titulares entran palabra por palabra. */
 export function revealCopy() {
-  for (const h of $$(".copy h2, .prompts h2, .close h2")) splitWords(h);
+  for (const h of $$(".copy h2, .prompts h2, .next h2, .close h2"))
+    splitWords(h);
   const items = [];
-  for (const box of $$(".copy, .prompts .wrap, .close .wrap")) {
+  for (const box of $$(".copy, .prompts .wrap, .next .wrap, .close .wrap")) {
     for (const [k, c] of [...box.children].entries()) {
       c.classList.add("rv");
       if (k) c.classList.add(k === 1 ? "d1" : "d2");
