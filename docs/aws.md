@@ -13,7 +13,9 @@ Infraestructura mínima para correr la API y el worker en AWS con Atlas M0. Todo
 
 - **Tráfico cerrado.**
   - Entrada: solo HTTPS (443) al ALB; no hay puerto 80. El ALB reenvía únicamente las rutas públicas (`/health`, `/acceso`, `/acceso.js`, `/acceso.css`, `/auth/exchange`, `/auth/me`, `/auth/logout`, `/webhooks/kapso`, `/webhooks/pey`); cualquier otra recibe 404 sin tocar la app. Envía HSTS, descarta cabeceras inválidas y usa mitigación de desync estricta.
-  - WAF delante del ALB: reputación de IP, entradas maliciosas conocidas, reglas comunes de AWS y límite de 300 peticiones por IP cada 5 minutos fuera de los webhooks (`access_rate_limit`).
+  - WAF delante del ALB: reputación de IP, entradas maliciosas conocidas y reglas comunes de AWS; límite por IP cada 5 minutos de 300 peticiones en el acceso (`access_rate_limit`) y 3000 en los webhooks (`webhook_rate_limit`).
+  - Webhooks: el WAF bloquea en el borde cualquier petición a `/webhooks/kapso` que no sea POST con `x-webhook-signature`, y a `/webhooks/pey` que no sea POST con `webhook-id`, `webhook-timestamp` y `webhook-signature`. La firma en sí (HMAC, ventana de 5 minutos en pey) la verifica la app, porque requiere el secreto y el cuerpo exacto; no hace falta un API Gateway para eso.
+  - Ataques de red masivos: AWS Shield Standard protege el ALB sin costo ni configuración.
   - La API solo acepta tráfico del ALB y el worker no acepta ninguno.
   - Salida: API y worker solo abren TCP 443 (Kapso, pey, LLM, ECR, Secrets Manager, logs) y 27017 (Atlas).
 - **Sin VPC propia ni NAT.** Se usa la VPC por defecto; las tareas tienen IP pública para salir, pero ningún puerto de entrada.
@@ -22,7 +24,7 @@ Infraestructura mínima para correr la API y el worker en AWS con Atlas M0. Todo
 - **Sin alarmas ni presupuesto.** El monitoreo de `/health` queda del lado del operador. Solo hay logs de contenedores y el chequeo de salud del ALB, que decide a qué tarea enrutar.
 - **Secretos.** Terraform crea los contenedores; los valores se cargan con la consola o `aws secretsmanager put-secret-value`. Cada servicio lee solo los suyos: la API verifica firmas (Kapso, pey) y el worker crea cobros, envía mensajes y llama al modelo. ECS lee los valores al arrancar cada tarea: tras cambiar uno, incrementa `secrets_revision` en runtime y aplica.
 
-Costo aproximado en reposo: ALB ~18 USD/mes, WAF ~9 USD/mes (ACL, 4 reglas y peticiones), dos tareas Fargate de 0.25 vCPU/512 MiB ~18 USD/mes, dos IPv4 públicas ~7 USD/mes; Atlas M0, ECR y logs quedan en centavos con poco uso.
+Costo aproximado en reposo: ALB ~18 USD/mes, WAF ~13 USD/mes (ACL, 7 reglas y peticiones), dos tareas Fargate de 0.25 vCPU/512 MiB ~18 USD/mes, dos IPv4 públicas ~7 USD/mes; Atlas M0, ECR y logs quedan en centavos con poco uso.
 
 ## Requisitos
 
