@@ -18,7 +18,9 @@ Estados: `pendiente` → `verificado` | `no_verificable_aun` (reintentar) | `exp
 1. Extraer clave de rastreo, monto y fecha.
 2. Cruzar contra `metadata.trackingKey` y monto de las transacciones `PAID` de pey.
 3. Sin match: consultar CEP.
-4. Solo tras un tiempo de espera sin match en pey ni CEP se responde "este comprobante no corresponde a ningún pago" y se reenvía el cobro pendiente.
+4. Sin match o con CEP no disponible, mantener el cobro en revisión. El tiempo transcurrido no prueba que una captura sea falsa y no autoriza reenviar otro cobro automáticamente. Un sello inválido, una discrepancia y un servicio no disponible son resultados distintos.
+
+Implementación actual: el [adaptador CEP](cep.md#implementación-disponible) valida XML tipos 1/35/36 como evidencia adicional. No implementa todavía la consulta por clave, la conciliación PEY, la atribución de un SPEI externo ni la deduplicación persistente de evidencia. `verified_evidence` no mueve un cobro a `verificado`.
 
 ## Preguntas para pey
 

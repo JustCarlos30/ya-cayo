@@ -16,6 +16,8 @@ Monorepo TypeScript pnpm/Turbo, API + worker + MongoDB. La base YC-01 partió de
 - [Acceso de empresa por WhatsApp](docs/acceso-empresa.md) y [estándar de modelos, índices y seguridad](docs/modelos.md).
 - [E2E por impacto](docs/e2e.md): `pnpm e2e:plan` explica qué recorridos selecciona el diff; `pnpm e2e` los ejecuta.
 - [CybOps: controles del PR, cuota de acceso y respuesta a incidentes](SECURITY.md).
+- [GCP y Terraform: Cloud Run, Atlas, red, monitoreo y despliegues](docs/gcp.md).
+- [Alcance implementado y pendiente](docs/alcance-pendiente.md) · [Validador de XML CEP](docs/integrations/cep.md#implementación-disponible).
 
 Desde la raíz, demo sintética CLI sin credenciales de proveedores (Node ≥20, pnpm 9 y Docker Compose):
 
@@ -26,3 +28,5 @@ pnpm e2e --all
 El runner usa un solo stack aislado para acceso, plantillas y respuestas, simula WhatsApp firmado en `preview` y lo elimina al terminar. No acredita envíos reales. Para probar un único chat real sin portal, sigue [la guía de plantillas](docs/prueba-plantillas.md). Una orden sin grant solo invita a escribir «Entrar» y repetir la solicitud en el chat después del login; nunca se ejecuta retroactivamente.
 
 Comandos: `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm test`, `pnpm docs:check`.
+
+Los flujos operativos y la prueba sintética completa están en [Flujos WhatsApp](docs/flujos-whatsapp.md).

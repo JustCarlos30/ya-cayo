@@ -20,3 +20,12 @@ Investigado el 2026-12-07 contra `https://docs.pey.mx`. **[V]** verificado, **[I
 
 - **[V]** Interbancario: la orden CoDi viaja por SPEI con clave de rastreo. Mismo banco: transferencia interna y "aviso de procesamiento" a Banxico ≤6 s; no hay orden SPEI. ([Circular 14/2017 mod. 1/2022](https://www.banxico.org.mx/marco-normativo/normativa-emitida-por-el-banco-de-mexico/circular-14-2017/%7BB7A348C0-BD88-34CD-14B6-69F1D310BD55%7D.pdf))
 - **[I]** Mismo banco → sin CEP; no hay consulta pública del estado del mensaje de cobro.
+
+## Implementación en el repositorio
+
+`packages/adapters/pey` implementa creación push, consulta activa y verificación
+Standard Webhooks sobre bytes originales. API recibe `/webhooks/pey`; worker
+concilia eventos persistidos. ID de cuenta y API son configuración del servidor.
+El intento incierto de creación no se reintenta. Ver el [recorrido y sus
+invariantes](../flujos-whatsapp.md), incluida la política conservadora de importes
+con comisiones/propinas y la simulación aislada.
