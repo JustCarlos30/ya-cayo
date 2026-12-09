@@ -130,6 +130,9 @@ const collectHrefs = (node, out = []) => {
 // Deriva contra la revisión fijada en `meta.repository.revision`.
 // `--fix` re-ancla bloques que solo se movieron y fija la revisión en HEAD;
 // un bloque cuyo texto cambió exige revisar el diagrama a mano.
+// Si la revisión ya no existe (un squash merge descarta los commits de la
+// rama), la referencia es el último commit que tocó el spec: ahí el spec y
+// el código citado entraron juntos y ya pasaron este mismo check en el PR.
 const fix = process.argv.includes("--fix");
 const pendingWrites = new Map();
 const review = [];
@@ -142,6 +145,11 @@ const git = (...args) => {
     gitCache.set(key, result.status === 0 ? result.stdout : null);
   }
   return gitCache.get(key);
+};
+const baselineFor = (spec, revision) => {
+  if (revision && git("cat-file", "-e", `${revision}^{commit}`) !== null)
+    return revision;
+  return git("log", "-1", "--format=%H", "--", spec)?.trim() || null;
 };
 const current = new Map();
 const currentLines = (path) => {
@@ -234,7 +242,7 @@ for (const name of files) {
   }
   const sources = collectSources(json);
   if (sources.length === 0) fail(spec, "sin `sources` que lo liguen al código");
-  const revision = json.meta?.repository?.revision;
+  const revision = baselineFor(spec, json.meta?.repository?.revision);
   let moved = false;
   for (const source of sources) {
     const path = source?.path;

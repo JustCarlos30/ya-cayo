@@ -371,9 +371,9 @@
       "lane": "cybops",
       "col": 0,
       "type": "external",
-      "label": "PR · push main · semanal",
+      "label": "PR · push develop/sbx/main · semanal",
       "sublabel": "También manual",
-      "explanation": "En PR solo analiza lo cambiado; push a main, el cron de los lunes y la ejecución manual hacen auditoría completa.",
+      "explanation": "En PR solo analiza lo cambiado; el push a develop, sbx o main, el cron de los lunes y la ejecución manual hacen auditoría completa.",
       "sources": [
         {
           "path": ".github/workflows/cybops.yml",
