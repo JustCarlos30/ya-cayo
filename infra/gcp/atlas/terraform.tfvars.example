@@ -1,0 +1,5 @@
+state_bucket        = "REEMPLAZAR-PROJECT-ID-yacayo-tfstate"
+atlas_project_id    = "REEMPLAZAR-ID-PROYECTO-ATLAS"
+atlas_region        = "CENTRAL_US"
+credential_revision = 1
+# mongo_passwords se inyecta por entorno; no poner contraseñas aquí.
