@@ -57,5 +57,5 @@ Cada conexión se expone como **una skill más de solo lectura** (`calendario`).
 ## Consecuencias
 
 - Hay que crear el cliente OAuth en Google Cloud con el redirect `https://<origen>/oauth/callback` ([guía](../integrations/google.md)).
-- `calendar.readonly` es un scope sensible. Con la app en modo *Testing*, los refresh tokens vencen a los 7 días; para producción hace falta la verificación de Google.
+- Los scopes de Calendar son sensibles (desde [0018](0018-conexiones-mcp.md): `calendar.events` y `calendar.calendarlist.readonly`). Con la app en modo *Testing*, los refresh tokens vencen a los 7 días; para producción hace falta la verificación de Google.
 - Los títulos de los eventos, que pueden incluir nombres de pacientes, llegan al LLM igual que hoy llegan los mensajes de la operadora.

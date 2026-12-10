@@ -5,7 +5,7 @@
 
 ## Contexto
 
-Cada consultorio quiere conectar sus propias herramientas (primero Google Calendar, después otras) para que el asistente sincronice su agenda. Los proveedores ya publican servidores MCP remotos: Google tiene uno por producto de Workspace (`calendarmcp.googleapis.com`, `gmailmcp.googleapis.com`, …), con OAuth 2.0 normal.
+Cada consultorio quiere conectar sus propias herramientas (primero Google Calendar, después otras) para que el asistente lea y sincronice su agenda. Los proveedores ya publican servidores MCP remotos: Google tiene uno por producto de Workspace (`calendarmcp.googleapis.com`, `gmailmcp.googleapis.com`, …), con OAuth 2.0 normal.
 
 Hasta ahora el calendario se leía con REST directo y solo el consultorio de la plataforma podía conectarse: las cuentas de 0017 no recibían conexiones.
 
@@ -33,7 +33,12 @@ Un proveedor es un `McpServerSpec`: URL del servidor y, por cada herramienta per
 
 La respuesta se reduce a id, hora y título (sin descripción, invitados ni enlaces), con títulos de 80 caracteres y un tope total de 4000. Sigue llegando al modelo como dato citado.
 
-`create_event`, `update_event`, `delete_event` y `respond_to_event` **no están en la lista**. Cuando se agreguen, serán pasos del plan con aprobación, como un cobro.
+### 2b. La única escritura: crear una cita, con aprobación
+
+- El modelo propone `Evento Título | inicio ISO | fin ISO` (máx. 12 h) como paso del plan. Se muestra como «📅 Agendar …» y **no se ejecuta hasta el «Sí»**, igual que un cobro ([0014](0014-asistente-multiaccion.md)). Si el consultorio no tiene un calendario que acepte citas, el paso se descarta.
+- La operadora también puede escribir `Evento …` directamente; su mensaje es la aprobación, como con `Paciente`.
+- Se llama `create_event` con título, inicio, fin y una descripción fija. **Sin invitados ni Meet**, así que Google no le manda correos a nadie.
+- `update_event`, `delete_event` y `respond_to_event` no están en la lista: mover o borrar citas queda para otro cambio.
 
 ### 3. Una conexión por consultorio
 
@@ -43,11 +48,11 @@ La respuesta se reduce a id, hora y título (sin descripción, invitados ni enla
 
 ### 4. Lo que no cambia
 
-El OAuth, el PKCE, la cookie de vínculo, el sealed box y la regla de exactamente los scopes pedidos siguen como en [0015](0015-conexiones-oauth.md). El scope sigue siendo `calendar.readonly`.
+El OAuth, el PKCE, la cookie de vínculo, el sealed box y la regla de exactamente los scopes pedidos siguen como en [0015](0015-conexiones-oauth.md). **Cambian los scopes:** de `calendar.readonly` a los que documenta el MCP de Calendar, `calendar.events` (leer y crear eventos) y `calendar.calendarlist.readonly` (saber qué cuenta se conectó). No hay conexiones previas que migrar: en producción `oauth` estaba apagado.
 
 ## Consecuencias
 
 - **Google Cloud:** además de *Google Calendar API* hay que habilitar `calendarmcp.googleapis.com`, y el cliente OAuth debe tener marcada **«Use this client for an AI-powered agent»**; sin eso, el servidor MCP responde `401` ([guía](../integrations/google.md)).
 - Si Google rechaza la consulta (`401`/`403`) con un token recién emitido, el asistente responde que el proveedor la rechazó; la conexión no se borra, porque suele ser configuración del proyecto y no un token revocado.
 - **Agregar un proveedor** = su OAuth (si es otro que Google) + un `McpServerSpec` con herramientas de lectura + una palabra en `CONNECTION_PROVIDERS` (`Conectar <palabra>`). Un proveedor de Google reutiliza el mismo cliente OAuth con otros scopes.
-- Pendiente: escrituras aprobables (`create_event` como paso `Evento …`) y un segundo proveedor.
+- Pendiente: mover o cancelar citas (con aprobación) y un segundo proveedor.
