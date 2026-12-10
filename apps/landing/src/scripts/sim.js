@@ -174,8 +174,12 @@ export function mountSim() {
   const add = (el) => {
     el.classList.add("pop");
     th.append(el);
-    // El borde de arriba solo se desvanece cuando ya hay mensajes que subieron.
-    th.classList.toggle("over", th.scrollHeight > th.clientHeight + 1);
+    // Cuando ya no caben, los mensajes más viejos salen completos: nunca queda uno cortado.
+    for (const c of th.children) c.hidden = false;
+    for (const old of [...th.children]) {
+      if (th.scrollHeight <= th.clientHeight + 1 || old === el) break;
+      old.hidden = true;
+    }
     th.scrollTo({ top: th.scrollHeight, behavior: reduce ? "auto" : "smooth" });
     return el;
   };
@@ -286,7 +290,7 @@ export function mountSim() {
   const askCharge = () => {
     s.waiting = "charge";
     return say(
-      "Hoy tienes <b>12 citas</b>. Encontré a los 12 en tus contactos. Son <b>12 cobros CoDi</b> de $550, total <b>$6,600</b>, a tu cuenta ··0927. ¿Los mando?",
+      "Hoy tienes <b>12 citas</b>. Son <b>12 cobros CoDi</b> de $550, total <b>$6,600</b>. ¿Los mando?",
       ["Sí, mándalos", "Mejor no"],
     );
   };
@@ -295,7 +299,7 @@ export function mountSim() {
     s.waiting = null;
     s.sent = true;
     await say(
-      "A cada paciente le mandé su recordatorio con su cobro <b>CoDi</b> de $550. Solo te cuento lo que confirme el banco.",
+      "Listo, mandé los 12 cobros. Te aviso cuando el banco confirme cada pago.",
       [],
       0,
     );
@@ -309,7 +313,7 @@ export function mountSim() {
     // El corte ya dice la regla: la captura de Luis (12:57, abajo) no se contó.
     s.luis = true;
     await say(
-      `<span class="hx-sum">${money(s.paid * PRICE)}</span> confirmados por el banco. Van 9 de 12; faltan ${MISSING}. La&nbsp;captura de Luis no contó: no coincide con ningún pago. ¿Les&nbsp;recuerdo?`,
+      `<span class="hx-sum">${money(s.paid * PRICE)}</span> confirmados por el banco. Van 9 de 12. ¿Les&nbsp;recuerdo?`,
       ["Sí, recuérdales", "Ahorita no"],
       0,
     );

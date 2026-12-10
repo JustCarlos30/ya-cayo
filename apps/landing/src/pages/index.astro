@@ -1,47 +1,24 @@
 ---
-import ChatTemplates from "../components/ChatTemplates.astro";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import Icons from "../components/Icons.astro";
-import Agenda from "../components/sections/Agenda.astro";
 import Close from "../components/sections/Close.astro";
-import Codi from "../components/sections/Codi.astro";
-import Connect from "../components/sections/Connect.astro";
+import Day from "../components/sections/Day.astro";
 import Hero from "../components/sections/Hero.astro";
 import Never from "../components/sections/Never.astro";
-import Prompts from "../components/sections/Prompts.astro";
 import Proof from "../components/sections/Proof.astro";
-import Reschedule from "../components/sections/Reschedule.astro";
-import Verified from "../components/sections/Verified.astro";
 import Base from "../layouts/Base.astro";
 ---
 <Base>
   <a class="skip" href="#contenido">Saltar al contenido</a>
   <div class="progress" aria-hidden="true"></div>
   <Icons />
-  <ChatTemplates />
   <Header />
   <main id="contenido">
-    <!-- Nuestro enfoque, en orden: delegas la agenda en una línea → tú decides → el banco confirma.
-         Nada se toma prestado de otras landings: cada sección enseña algo que solo En Corto hace. -->
+    <!-- Una historia en cuatro bloques: una promesa (un mensaje cobra tu día) → su día en cuatro conversaciones (agenda, cobra, recuerda, reagenda) → lo que nunca hace. -->
     <Hero />
-    <!-- Un día de consulta: las secciones son las horas de su agenda. El titular dice el enfoque:
-         ella atiende a quien tiene enfrente; En Corto les cobra a los demás. -->
-    <div class="day">
-      <header class="day-head">
-        <div class="wrap">
-          <h2>Tú das la consulta. <span>En Corto la cobra.</span></h2>
-          <p class="lede">Mientras atiendes a quien tienes enfrente, En Corto les cobra a los demás por WhatsApp, con <b>CoDi</b>.</p>
-        </div>
-      </header>
-      <Connect />
-      <Agenda />
-      <Verified />
-      <Reschedule />
-      <Codi />
-    </div>
+    <Day />
     <Proof />
-    <Prompts />
     <Never />
     <Close />
   </main>
