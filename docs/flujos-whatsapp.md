@@ -66,6 +66,21 @@ Asistencia ID_DEVUELTO | asistio
 Salir
 ```
 
+### Flujo del paciente (`PATIENT_FLOW=on`)
+
+Con el flujo activado, `Aprobar ID` no cobra: el paciente recibe la invitación a
+apartar y elige anticipo o total, si ya tiene CoDi, push o QR y el celular de
+CoDi. El cobro sale cuando termina de elegir. Para probarlo con tu número sin
+plantilla aprobada, escríbele primero al bot desde ese número (abre la ventana de
+24 h) y usa un paciente con ese teléfono:
+
+```text
+Cobrar Ana prueba | 550 | 2026-12-11T17:00-06:00 | Consulta | anticipo 200
+Aprobar ID_DEVUELTO
+```
+
+Pasos, plantillas para Meta y reglas en el [ADR 0019](asistente/0019-flujo-paciente.md).
+
 `si` registra la declaración de consentimiento de la operadora para cobros y
 recordatorios; `no` bloquea ambos. El paciente puede enviar `BAJA` desde su número.
 Para homónimos se exige teléfono; nunca se elige el primer contacto por parecido.
