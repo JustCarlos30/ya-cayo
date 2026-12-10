@@ -76,6 +76,15 @@ Los comandos solo se decodifican como **texto** entrante de una operadora preaut
 | Empresa: rutas ausentes | `/empresa/uso`, `/templates`, `/template-tests`, `/template-tests/:id`, `/test-chat/replies/latest`: **404**, aun con cookie válida o Bearer. |
 | Laboratorio `preview` sin empresa | `GET /templates`, `POST /template-tests`, `GET /template-tests/:id` y, con receptor configurado y Bearer local, `GET /test-chat/replies/latest`. No es el flujo de empresa. |
 
+## Panel web
+
+Con cobros activos, la página de acceso muestra **Abrir mi panel**, que lleva a `/panel`, con dos pestañas:
+
+- **Pacientes:** lista y búsqueda, alta o corrección de uno, e **importar lista**: se pega texto (Excel, notas, contactos), se ve una tabla editable con los errores marcados y se guarda todo junto. Si una fila es inválida no se guarda ninguna. El consentimiento se marca por paciente.
+- **Agenda:** cobros y citas del día, con estado de pago y asistencia. Solo muestra los últimos 4 dígitos del teléfono.
+
+`/panel/api/pacientes` (GET, POST) y `/panel/api/agenda?day=AAAA-MM-DD` exigen la cookie de la operadora; los POST, además, el mismo origen. La página usa CSP estricta y no inserta HTML dinámico. Validación compartida con WhatsApp en `packages/application/src/use-cases/panel.ts`.
+
 ## Probar y conectar
 
 - **Demo sintética CLI:** desde la raíz, `pnpm e2e --all`. Necesita Node ≥20, pnpm 9 y Docker Compose. El runner mantiene **un solo stack** aislado; autentica una operadora sintética, continúa con plantillas y respuestas usando ese mismo chat y cierra sesión al final. En `preview` el worker escribe enlaces y respuestas en archivos privados del contenedor; el runner los consume sin imprimir credenciales. Para iterar solo acceso: `pnpm e2e --flow business-access`.
