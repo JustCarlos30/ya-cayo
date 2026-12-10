@@ -22,7 +22,7 @@ export async function runPayments(env, chat) {
     await chat.send(`Aprobar ${ids[0]}`),
     /Le mandé a \*Prueba\* la solicitud/,
   );
-  assert.match(await chat.send(`Aprobar ${ids[0]}`), /ya procesado/);
+  assert.match(await chat.send(`Aprobar ${ids[0]}`), /ya se procesó/);
   const at = new Date(Date.now() + 60000)
     .toISOString()
     .replace(/\.\d{3}Z$/, "Z");
