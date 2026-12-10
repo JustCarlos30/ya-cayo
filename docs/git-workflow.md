@@ -1,14 +1,15 @@
 # Flujo Git
 
-## Ramas protegidas
+## Rama protegida
 
-| Rama | Qué es | Recibe PR desde |
-| --- | --- | --- |
-| `develop` | Integración diaria | `feature/*`, `fix/*`, `chore/*`, `docs/*`, `refactor/*`, `test/*`, `ci/*`, `perf/*`, `build/*`, `hotfix/*`, `dependabot/*` y `main` (para regresar un hotfix) |
-| `sbx` | Sandbox: lo que se prueba contra servicios reales antes de producción | `develop` o `hotfix/*` |
-| `main` | Producción; el workflow `release` solo despliega desde aquí | `sbx` o `hotfix/*` |
+Solo hay una rama larga: `main`. Cada cambio sale de una rama de trabajo
+(`feature/*`, `fix/*`, `chore/*`, `docs/*`, `refactor/*`, `test/*`, `ci/*`,
+`perf/*`, `build/*`, `hotfix/*` o `dependabot/*`) y entra a `main` con un PR.
+Al hacer merge, el workflow `release` despliega a producción; la aprobación
+humana está en los environments `release-runtime` y, si cambia Terraform,
+`release-infra`.
 
-Las tres tienen la misma protección y **no hay excepciones, ni siquiera para administradores**:
+`main` tiene esta protección y **no hay excepciones, ni siquiera para administradores**:
 
 - Solo se cambian por PR; no se puede hacer push directo, force-push ni borrarlas.
 - Antes del merge deben pasar `checks` (lint, tipos, build, tests y commitlint), `e2e`, `CybOps / resultado` y `promotion` (orden de ramas), con la rama actualizada contra su destino.
@@ -16,7 +17,7 @@ Las tres tienen la misma protección y **no hay excepciones, ni siquiera para ad
 - Toda conversación del PR debe quedar resuelta.
 - Merge commit o squash; nada de rebase.
 
-El orden lo impone [`promotion.yml`](../.github/workflows/promotion.yml). Los PR de forks solo pueden ir a `develop`.
+Los nombres de rama permitidos los impone [`promotion.yml`](../.github/workflows/promotion.yml).
 
 ## Reglas
 
