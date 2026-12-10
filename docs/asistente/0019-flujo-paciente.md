@@ -37,7 +37,7 @@ Una respuesta que no corresponde al paso repite la pregunta. Cada avance es un C
 
 La API verifica la firma de Kapso, que el remitente sea `52` + 10 dígitos y que el mensaje tenga menos de 5 min. Si ese teléfono tiene una cita abierta en algún consultorio (`patientOwner`), el mensaje va a `patient_inbox` (TTL 7 días) y el worker lo atiende con el almacén de ese consultorio. Solo se aceptan los botones `pac_*`; los de la operadora (`plan_si`/`plan_no`) no cuentan. Si el número es de una operadora (por ejemplo, probándose a sí misma), solo se enrutan sus botones `pac_*` y un celular de 10 dígitos: sus comandos siguen llegándole a ella.
 
-`BAJA` ahora aplica en todos los consultorios y cierra las conversaciones abiertas.
+`BAJA` ahora retira el permiso en todos los consultorios. La API no escribe cobros: el worker cierra la conversación cuando ve que el paciente ya no tiene permiso, y el recordatorio de asistencia no sale.
 
 ### 5. QR CoDi
 
@@ -56,6 +56,8 @@ Ejemplo de variables: `Valeria`, `Consultorio Dra. López`, `jue 11 dic, 17:00`,
 **`cita_recordatorio`**, botones de respuesta rápida «Ahí estaré» y «Necesito cambiar»:
 
 > Hola {{1}}, te esperamos en {{2}} el {{3}}. ¿Vienes?
+
+Antes de prender el flujo: aplicar la capa `infra/aws/atlas`, que da permiso sobre `patient_inbox` (API inserta; worker lee y actualiza). Sin ese permiso el worker no abre la bandeja y pausa solo el flujo de cita; los cobros y el chat siguen.
 
 Configuración: `payments = { patient_flow = true, appointment_template = "cita_apartar", attendance_template = "cita_recordatorio", … }` en `RUNTIME_TFVARS_JSON`. Sin la plantilla `cita_apartar`, la invitación sale como mensaje libre y solo llega si el paciente escribió al número en las últimas 24 h (útil para probar).
 
