@@ -54,7 +54,9 @@ jobs:
           builder: ${{ steps.builder.outputs.name }}
           outputs: type=cacheonly
           cache-from: type=gha,scope=yacayo-e2e-deps
-          cache-to: type=gha,scope=yacayo-e2e-deps,mode=max
+          # Exportar el caché tarda ~1 min: los PR solo lo leen; el nightly y
+          # la ejecución manual lo actualizan.
+          cache-to: ${{ github.event_name != 'pull_request' && 'type=gha,scope=yacayo-e2e-deps,mode=max' || '' }}
       - name: E2E por impacto (PR) o todos (nightly/manual)
         if: steps.impact.outputs.required == 'true'
         env:
