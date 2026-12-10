@@ -38,6 +38,8 @@ No existe ninguna access key de larga duración. Las personas entran con SSO o c
 | --- | --- | --- | --- |
 | `<name>-github-images` | Job `images` de [release](../.github/workflows/release.yml), solo desde el environment `release-images` | Subir imágenes a los repositorios ECR del proyecto | Leer estado, desplegar, tocar IAM |
 | `<name>-github-runtime` | Job `runtime`, solo desde el environment `release-runtime` | Leer el estado de foundation, escribir el de runtime, registrar definiciones de tarea y actualizar servicios ECS, pasar los roles de ejecución a ECS | Publicar imágenes, tocar red, WAF, secretos o IAM |
+| `<name>-github-plan` | Job `plan` de [infrastructure](../.github/workflows/infra.yml) en PRs del repo y `infra-check` del release, desde el environment `infra-plan` | Leer (ReadOnlyAccess) para `terraform plan` sin lock | Leer valores de secretos, escribir estado, cambiar nada |
+| `<name>-github-infra` | Job `infra` del release, desde `release-infra` | Aplicar foundation y site (mismos límites que el operador infra) | Leer secretos, tocar el bootstrap o el bucket de estado |
 | `<name>-operator-secrets` | Personas en `operator_arns`: usuario IAM con MFA o rol de SSO | Cargar o rotar valores en `<name>/*` | Leer valores, borrar secretos |
 | `<name>-operator-infra` | Personas en `operator_arns`: usuario IAM con MFA o rol de SSO | Aplicar foundation y atlas (PowerUserAccess; IAM solo sobre los roles de ejecución) | Leer valores de secretos, cambiar el bucket de estado, tocar los roles de bootstrap |
 | `<name>-api-execution`, `<name>-worker-execution` | ECS al arrancar cada tarea | Descargar su imagen, escribir sus logs, leer sus propios secretos | Leer los secretos del otro servicio |
@@ -65,6 +67,8 @@ En GitHub crea los environments `release-images` y `release-runtime` (con protec
 | --- | --- |
 | `release-images` | `AWS_ROLE_ARN` (`github_role_arns.images`), `AWS_REGION`, `IMAGE_REPOSITORIES` (salida `image_repositories` de foundation, en JSON) |
 | `release-runtime` | `AWS_ROLE_ARN` (`github_role_arns.runtime`), `AWS_REGION`, `TF_STATE_BUCKET`, `TF_STATE_PREFIX`, `RUNTIME_TFVARS_JSON` (el `terraform.tfvars` de runtime en JSON, sin `images`) |
+| `infra-plan` (sin revisor ni restricción de rama: solo lectura) | `AWS_ROLE_ARN` (`github_role_arns.plan`), `AWS_REGION`, `TF_STATE_BUCKET`, `TF_STATE_PREFIX`, `STACK_NAME` |
+| `release-infra` (solo `main` y revisor) | `AWS_ROLE_ARN` (`github_role_arns.infra`), `AWS_REGION`, `TF_STATE_BUCKET`, `TF_STATE_PREFIX`, `STACK_NAME` |
 
 Ninguna es secreta: los secretos viven solo en Secrets Manager.
 
@@ -103,7 +107,15 @@ $tf -chdir=infra/aws/atlas apply
 scripts/aws/as.sh encorto-infra $tf -chdir=infra/aws/site apply      # landing: bucket privado + CloudFront
 ```
 
-El primer runtime y cada versión nueva se despliegan con el workflow **release** (Actions → release → Run workflow sobre `main`): publica las imágenes, aplica runtime y corre `verify.sh` (`/health`, `/acceso`, `/auth/me`, `/templates`).
+El workflow **release** corre solo al mergear a `main` (salvo cambios de solo documentación) y también a mano (Actions → release → Run workflow). Cada job pide tu aprobación en su environment:
+
+1. **`infra-check`** (solo lectura): planea foundation y site y publica en el resumen del run **qué recursos cambian**, sin valores (el repo y sus logs son públicos).
+2. **`infra`**: solo si hubo cambios; los aplica con el rol `github-infra`.
+3. **`images`** publica las imágenes; **`runtime`** aplica runtime y corre `verify.sh` (`/health`, `/acceso`, `/auth/me`, `/templates`); **`site`** publica la landing.
+
+En cada PR que toca `infra/`, el job `plan` de *infrastructure* publica el mismo resumen. **Bootstrap y Atlas siguen manuales:** bootstrap crea los roles de CI (no puede aplicarse a sí mismo) y Atlas necesita llaves de organización y contraseñas que no viven en GitHub.
+
+El worker se despliega con `minimum_healthy_percent = 0`: unos segundos sin worker mientras arranca la versión nueva. Es aceptable porque procesa colas en Mongo; nada se pierde, solo se atrasa.
 
 La landing (`apps/landing`, Astro estático) se publica en el job `site` del mismo workflow, desde el environment `release-site`: `astro build`, `scripts/aws/publish-site.sh` sube `dist/` al bucket privado (assets `_astro/` con caché de un año, HTML con cinco minutos) e invalida CloudFront. Variables del environment: `AWS_ROLE_ARN` (`github_role_arns.site`), `AWS_REGION`, `SITE_BUCKET` y `SITE_DISTRIBUTION_ID` (outputs de `site`) y, opcionales, `SITE_URL` y las `PUBLIC_*` de la landing.
 
