@@ -1,18 +1,19 @@
 ---
-// Un cobro, una acción y un resultado que se ve: los estados son los del panel real
-// (packages/application/src/use-cases/panel.ts) y cada acción es algo que el worker ya hace:
-// avisar al confirmar el banco, recordar al que falta y vencer el cobro que nadie pagó.
+// Un cobro, una acción y un resultado que se ve en la agenda: el anticipo pagado confirma la cita,
+// al que falta se le recuerda y el horario que nadie pagó se libera.
+// OJO: confirmar y liberar la cita dependen de la integración en curso (el calendario era de solo
+// lectura); esta sección no debe publicarse antes de que eso exista.
 const rows = [
-  { time: "9:00", who: "Ana López", state: "Pagado", kind: "ok", does: "El banco confirmó. Te avisa: «¡Ya cayó!»" },
-  { time: "9:45", who: "Luis Pérez", state: "Esperando pago", kind: "wait", does: "Le manda un recordatorio." },
-  { time: "10:30", who: "Pablo Núñez", state: "Vencido", kind: "off", does: "Nadie pagó. El cobro se cierra solo." },
+  { time: "9:00", who: "Ana López", state: "Confirmada", kind: "ok", does: "Pagó su anticipo. Su cita queda confirmada." },
+  { time: "9:45", who: "Luis Pérez", state: "Esperando pago", kind: "wait", does: "Le recuerda antes de que venza." },
+  { time: "10:30", who: "Pablo Núñez", state: "Liberada", kind: "off", does: "No pagó. Su horario queda libre para alguien más." },
 ];
 ---
 <section class="acts" id="como-funciona" aria-labelledby="h-acts">
   <div class="wrap">
     <div class="acts-head">
       <h2 id="h-acts">Cada pago mueve tu agenda.</h2>
-      <p class="lede">En Corto actúa según lo que diga el banco.</p>
+      <p class="lede">La cita existe cuando se pagó.</p>
     </div>
     <ul class="acts-list">
       {rows.map((r) => (
