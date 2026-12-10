@@ -18,8 +18,11 @@ export async function runPayments(env, chat) {
   assert.equal(ids.length, 2);
   assert.match(proposed, /SIMULACIÓN/);
   assert.match(await chat.send(`Cancelar ${ids[1]}`), /propuesta cancelada/);
-  assert.match(await chat.send(`Aprobar ${ids[0]}`), /pago pendiente/);
-  assert.match(await chat.send(`Aprobar ${ids[0]}`), /ya procesado/);
+  assert.match(
+    await chat.send(`Aprobar ${ids[0]}`),
+    /Le mandé a \*Prueba\* la solicitud/,
+  );
+  assert.match(await chat.send(`Aprobar ${ids[0]}`), /ya se procesó/);
   const at = new Date(Date.now() + 60000)
     .toISOString()
     .replace(/\.\d{3}Z$/, "Z");
