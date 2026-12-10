@@ -313,7 +313,7 @@ export function mountSim() {
     // El corte ya dice la regla: la captura de Luis (12:57, abajo) no se contó.
     s.luis = true;
     await say(
-      `<span class="hx-sum">${money(s.paid * PRICE)}</span> confirmados por el banco. Van 9 de 12. ¿Les&nbsp;recuerdo a los que faltan?`,
+      `<span class="hx-sum">${money(s.paid * PRICE)}</span> confirmados por el banco. Van 9 de 12. ¿Les&nbsp;recuerdo?`,
       ["Sí, recuérdales", "Ahorita no"],
       0,
     );

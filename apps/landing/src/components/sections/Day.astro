@@ -1,6 +1,7 @@
 ---
-// El día de consulta en cuatro conversaciones: agenda, cobra para confirmar, te dice quién falta
-// y reagenda. Personas y montos de ejemplo.
+// Un día de consulta contado por horas: 9:12 agenda, 9:20 cobra y confirma, 13:40 reagenda,
+// 18:02 te dice quién falta y les recuerda, 19:00 cierra el día. Mariana es la persona de ejemplo
+// del proyecto (docs/archify/mariana.html). Personas y montos de ejemplo.
 // OJO: agendar, confirmar al pagarse y reagendar en el calendario dependen de la integración en
 // curso (el calendario era de solo lectura); no publicar antes de que exista.
 import Scene, { type Props as SceneProps } from "../Scene.astro";
@@ -8,8 +9,10 @@ import Scene, { type Props as SceneProps } from "../Scene.astro";
 const scenes: SceneProps[] = [
   {
     id: "agenda",
-    title: "Agenda.",
-    line: "Le dices quién y cuándo. La cita queda en tu calendario.",
+    time: "9:12",
+    tone: "var(--accent)",
+    title: "Ana quiere cita.",
+    line: "Lo dices en una frase. En Corto la agenda y le pide su anticipo.",
     chat: [
       { from: "me", html: "Agéndame a Ana el martes a las 4", time: "09:12" },
       { from: "bot", html: "<b>Ana López</b>, martes 4:00 pm. ¿Le pido anticipo para confirmar?", time: "09:12", replies: ["Anticipo de $200", "Consulta completa"] },
@@ -19,17 +22,34 @@ const scenes: SceneProps[] = [
   },
   {
     id: "cobra",
-    title: "Cobra para confirmar.",
-    line: "Anticipo o consulta completa. La cita se confirma cuando el banco recibe el pago.",
+    time: "9:20",
+    tone: "var(--wa-ok)",
+    title: "Ana paga. La cita es suya.",
+    line: "Anticipo o consulta completa: cuenta cuando el banco lo recibe.",
     chat: [
       { from: "bot", html: '<b class="ya">¡Ya cayó!</b> Ana López pagó su anticipo de <b>$200</b>.', time: "09:20" },
       { from: "bot", html: "Su cita del martes 4:00 pm quedó <b>confirmada</b>.", time: "09:20" },
     ],
   },
   {
+    id: "reagenda",
+    time: "13:40",
+    tone: "var(--wa-tick)",
+    title: "Pablo no puede hoy.",
+    line: "Lo mueves con un mensaje y su pago se va con la cita.",
+    chat: [
+      { from: "me", html: "Mueve a Pablo al viernes", time: "13:40" },
+      { from: "bot", html: "El viernes tienes libre 10:30 y 5:00 pm. ¿Cuál?", time: "13:40", replies: ["10:30", "5:00 pm"] },
+      { from: "me", html: "10:30", time: "13:41" },
+      { from: "bot", html: "<b>Pablo Núñez</b> pasa al viernes 10:30. Ya le avisé.", time: "13:41" },
+    ],
+  },
+  {
     id: "recuerda",
-    title: "Recuerda.",
-    line: "Sabes cuántas citas ya confirmaron y cuántas faltan, sin revisar el banco.",
+    time: "18:02",
+    tone: "var(--wa-sys-ink)",
+    title: "¿Quién falta?",
+    line: "Antes de cerrar sabes cuántas citas confirmaron, y En Corto les recuerda por ti.",
     chat: [
       { from: "me", html: "¿Cómo van las citas de mañana?", time: "18:02" },
       { from: "bot", html: "De <b>12 citas</b>: <b>9 confirmadas</b> y 3 sin pagar (Pablo, Rocío y Luis). ¿Les recuerdo?", time: "18:02", replies: ["Sí, recuérdales", "Ahorita no"] },
@@ -38,18 +58,25 @@ const scenes: SceneProps[] = [
     ],
   },
   {
-    id: "reagenda",
-    title: "Reagenda.",
-    line: "Mueve la cita y el pago se va con ella.",
+    id: "cierre",
+    time: "19:00",
+    tone: "var(--accent)",
+    title: "El día cierra solo.",
+    line: "Sin pedir capturas y sin abrir la app del banco.",
     chat: [
-      { from: "me", html: "Mueve a Pablo al viernes", time: "11:40" },
-      { from: "bot", html: "El viernes tienes libre 10:30 y 5:00 pm. ¿Cuál?", time: "11:40", replies: ["10:30", "5:00 pm"] },
-      { from: "me", html: "10:30", time: "11:41" },
-      { from: "bot", html: "<b>Pablo Núñez</b> pasa al viernes 10:30. Ya le avisé.", time: "11:41" },
+      { from: "me", html: "¿Cómo cerramos?", time: "19:00" },
+      { from: "bot", html: "<b>12 de 12</b> citas de hoy pagadas: <b>$6,600</b> confirmados por el banco.", time: "19:00" },
+      { from: "bot", html: "Mañana tienes 12 citas. Las 12 ya están confirmadas.", time: "19:00" },
     ],
   },
 ];
 ---
 <div class="day">
+  <header class="day-open">
+    <div class="wrap">
+      <h2>Un martes en el consultorio de Mariana.</h2>
+      <p class="lede">Doce citas, un solo chat. Esto es todo lo que ella escribe en el día.</p>
+    </div>
+  </header>
   {scenes.map((s) => <Scene {...s} />)}
 </div>

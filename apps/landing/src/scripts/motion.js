@@ -28,7 +28,9 @@ function splitWords(h) {
 export function revealCopy() {
   for (const h of $$(".never h2, .close h2")) splitWords(h);
   const items = [];
-  for (const box of $$(".sc-copy, .never .wrap, .close .wrap")) {
+  for (const box of $$(
+    ".day-open .wrap, .sc-copy, .never .wrap, .close .wrap",
+  )) {
     for (const [k, c] of [...box.children].entries()) {
       c.classList.add("rv");
       if (k) c.classList.add(k === 1 ? "d1" : "d2");
@@ -52,9 +54,10 @@ function followPointer(el) {
   });
 }
 
-/** La luz del hero sigue al cursor. */
+/** La luz de cada pantalla (hero y conversaciones) sigue al cursor. */
 export function heroLight() {
-  if (!reduce) followPointer($(".hero"));
+  if (reduce) return;
+  for (const el of $$(".hero, .scene")) followPointer(el);
 }
 
 /** Botones principales: leve atracción hacia el puntero. */
