@@ -146,8 +146,10 @@ export function mountSim() {
   // Si nadie la toca, la demo se reproduce sola; cualquier gesto la cancela.
   let touched = false;
   // En el hero el primer mensaje es una burbuja grande; al enviarla queda como
-  // mensaje enviado y aparece la caja normal para seguir escribiendo.
+  // mensaje enviado de tamaño normal, el chat se abre y aparece la caja normal
+  // para seguir escribiendo.
   const big = $(".hx-say", chat);
+  const card = $(".hx-chat", chat);
   const more = $(".hx-more", chat);
   const form = big || $(".sim-form", chat);
   let input = $("input, textarea", form);
@@ -172,8 +174,43 @@ export function mountSim() {
   const add = (el) => {
     el.classList.add("pop");
     th.append(el);
+    // El borde de arriba solo se desvanece cuando ya hay mensajes que subieron.
+    th.classList.toggle("over", th.scrollHeight > th.clientHeight + 1);
     th.scrollTo({ top: th.scrollHeight, behavior: reduce ? "auto" : "smooth" });
     return el;
+  };
+
+  /**
+   * Aplica un cambio y anima el tamaño (y las esquinas) de cada elemento desde
+   * el que tenía. Mide sin transiciones de CSS de por medio: el final es el real.
+   */
+  const morph = (els, change) => {
+    const box = (el) => {
+      const r = el.getBoundingClientRect();
+      return {
+        width: `${r.width}px`,
+        height: `${r.height}px`,
+        borderRadius: getComputedStyle(el).borderRadius,
+      };
+    };
+    const from = els.map(box);
+    change();
+    if (reduce) return;
+    els.forEach((el, i) => {
+      el.animate([from[i], box(el)], {
+        duration: 560,
+        easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      });
+    });
+  };
+
+  /** Palomitas de un mensaje enviado: enviado, entregado, leído. */
+  const deliver = (tick) => {
+    wait(450).then(() => {
+      $("use", tick).setAttribute("href", "#i-tk");
+      tick.setAttribute("class", "s2");
+    });
+    wait(1300).then(() => tick.setAttribute("class", "s3"));
   };
 
   const lock = (on) => {
@@ -208,9 +245,15 @@ export function mountSim() {
   const say = async (html, opts = [], mins = 1) => {
     await typing(Math.min(900, 380 + html.length * 4));
     clock += mins;
-    add(htmlBubble(html, "in"));
-    if (html.includes("Ya cayó")) paidFx();
-    if (!opts.length) return;
+    const bubble = htmlBubble(html, "in");
+    if (!opts.length) {
+      add(bubble);
+      if (html.includes("Ya cayó")) paidFx();
+      return;
+    }
+    // Como en WhatsApp, las respuestas rápidas cuelgan de su burbuja, del mismo ancho.
+    const group = document.createElement("div");
+    group.className = "qr";
     quick = document.createElement("div");
     quick.className = `btns${opts.length === 2 ? " two" : ""}`;
     for (const label of opts) {
@@ -224,7 +267,8 @@ export function mountSim() {
       });
       quick.append(b);
     }
-    add(quick);
+    group.append(bubble, quick);
+    add(group);
   };
 
   const userSays = async (text, img) => {
@@ -233,12 +277,7 @@ export function mountSim() {
     const out = add(
       img ? htmlBubble(SHOT, "out", true) : textBubble(text, "out"),
     );
-    const tick = $(".t svg", out);
-    wait(450).then(() => {
-      $("use", tick).setAttribute("href", "#i-tk");
-      tick.setAttribute("class", "s2");
-    });
-    wait(1300).then(() => tick.setAttribute("class", "s3"));
+    deliver($(".t svg", out));
     await wait(450);
   };
 
@@ -267,8 +306,10 @@ export function mountSim() {
     await wait(700);
     s.paid = 9;
     jumpTo(13 * 60);
+    // El corte ya dice la regla: la captura de Luis (12:57, abajo) no se contó.
+    s.luis = true;
     await say(
-      `<span class="hx-sum">${money(s.paid * PRICE)}</span> confirmados por el banco. Van 9 de 12; faltan ${MISSING}. ¿Les recuerdo?`,
+      `<span class="hx-sum">${money(s.paid * PRICE)}</span> confirmados por el banco. Van 9 de 12; faltan ${MISSING}. La&nbsp;captura de Luis no contó: no coincide con ningún pago. ¿Les&nbsp;recuerdo?`,
       ["Sí, recuérdales", "Ahorita no"],
       0,
     );
@@ -390,16 +431,23 @@ export function mountSim() {
   async function send(text) {
     if (busy || !text.trim()) return;
     if (big && !big.classList.contains("sent")) {
-      const ta = $("textarea", big);
-      ta.value = text.trim();
-      ta.readOnly = true;
-      fit();
+      const said = $(".hx-said", big);
+      said.textContent = text.trim();
       $(".hx-time", big).textContent = now();
-      big.classList.add("sent");
-      more.hidden = false;
       input = $("input", more);
       lock(true);
-      await wait(450);
+      // La orden grande se desvanece, queda como un mensaje enviado de tamaño
+      // normal y el chat se abre en su espacio: la respuesta tiene dónde caber.
+      big.classList.add("going");
+      await wait(140);
+      morph([big, card], () => {
+        big.classList.add("sent");
+        said.hidden = false;
+        card.classList.add("open");
+        more.hidden = false;
+      });
+      deliver($(".hx-meta svg", big));
+      await wait(560);
       await reply(intentOf(text), text);
       lock(false);
       return;

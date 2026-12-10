@@ -28,7 +28,7 @@ export const whatsappHref = whatsapp
 export const tryHref = "#pruebalo";
 
 /**
- * Prueba de un cobro real (banda «Ya cobramos de verdad»). Solo se muestra con
+ * Prueba de un cobro real (banda «El primer ¡Ya cayó! de verdad»). Solo se muestra con
  * monto y folio reales: nunca se inventa. El enlace al CEP es opcional.
  */
 export const proof = {

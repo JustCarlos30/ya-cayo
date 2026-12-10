@@ -26,10 +26,13 @@ function splitWords(h) {
 
 /** El texto sube a su lugar; los titulares entran palabra por palabra. */
 export function revealCopy() {
-  for (const h of $$(".copy h2, .prompts h2, .next h2, .close h2"))
+  for (const h of $$(".copy h2, .prompts h2, .never h2, .close h2"))
     splitWords(h);
   const items = [];
-  for (const box of $$(".copy, .prompts .wrap, .next .wrap, .close .wrap")) {
+  // El titular del día lleva dos tonos: entra completo, sin partirse en palabras.
+  for (const box of $$(
+    ".copy, .prompts .wrap, .day-head .wrap, .never .wrap, .close .wrap",
+  )) {
     for (const [k, c] of [...box.children].entries()) {
       c.classList.add("rv");
       if (k) c.classList.add(k === 1 ? "d1" : "d2");
