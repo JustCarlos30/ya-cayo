@@ -74,8 +74,18 @@ const scenes: SceneProps[] = [
 <div class="day">
   <header class="day-open">
     <div class="wrap">
-      <h2>Un martes en el consultorio de Mariana.</h2>
-      <p class="lede">Doce citas, un solo chat. Esto es todo lo que ella escribe en el día.</p>
+      <div class="day-intro">
+        <h2>Un martes en el consultorio de Mariana.</h2>
+        <p class="lede">Doce citas, un solo chat. Esto es todo lo que ella escribe en el día.</p>
+      </div>
+      <!-- el día de un vistazo: cada hora lleva a su conversación -->
+      <ol class="day-plan">
+        {scenes.map((s) => (
+          <li style={`--tone:${s.tone}`}>
+            <a href={`#${s.id}`}><time datetime={s.time}>{s.time}</time><span>{s.title}</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </li>
+        ))}
+      </ol>
     </div>
   </header>
   {scenes.map((s) => <Scene {...s} />)}

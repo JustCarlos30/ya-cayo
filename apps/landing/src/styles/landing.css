@@ -1806,15 +1806,69 @@ body::after {
   }
 }
 
-/* ---------- cómo empieza el día ---------- */
+/* ---------- cómo empieza el día: la promesa y el día de un vistazo ---------- */
 .day-open {
-  padding: clamp(4.5rem, 9vw, 7.5rem) 0 0;
+  padding: clamp(4.5rem, 9vw, 7.5rem) 0 clamp(1.5rem, 4vw, 3rem);
+}
+.day-open .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: start;
 }
 .day-open h2 {
-  max-width: 16ch;
+  max-width: 12ch;
 }
 .day-open .lede {
-  max-width: 40ch;
+  max-width: 30ch;
+}
+.day-plan {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.day-plan li {
+  border-bottom: 1px solid var(--line);
+}
+.day-plan a {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: baseline;
+  padding: clamp(1rem, 2vw, 1.375rem) 0;
+  text-decoration: none;
+}
+.day-plan time {
+  font: 600 clamp(1.5rem, 1.1rem + 1.2vw, 2.125rem) / 1 var(--display);
+  letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--tone);
+}
+.day-plan span {
+  font: 600 clamp(1.25rem, 1rem + .8vw, 1.75rem) / 1.15 var(--display);
+  letter-spacing: -.02em;
+}
+.day-plan svg {
+  align-self: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--ink-3);
+  rotate: 90deg;
+  transition: translate .25s var(--ease), color .2s;
+}
+.day-plan a:hover svg,
+.day-plan a:focus-visible svg {
+  translate: 0 0.25rem;
+  color: var(--tone);
+}
+@media (max-width: 820px) {
+  .day-open .wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .day-plan a {
+    grid-template-columns: 4.75rem minmax(0, 1fr) auto;
+  }
 }
 
 /* ---------- el día en conversaciones: cada una ocupa una pantalla, como el hero ---------- */

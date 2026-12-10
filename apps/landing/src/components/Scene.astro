@@ -18,7 +18,7 @@ export interface Props {
 }
 const { id, time, tone, title, line, chat } = Astro.props;
 ---
-<section class="scene" aria-labelledby={`h-${id}`} style={`--tone:${tone}`}>
+<section class="scene" id={id} aria-labelledby={`h-${id}`} style={`--tone:${tone}`}>
   <div class="wrap">
     <div class="sc-copy">
       <time class="sc-time" datetime={time}>{time}</time>
