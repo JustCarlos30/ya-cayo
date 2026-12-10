@@ -1,0 +1,46 @@
+---
+// Una capacidad = un título corto, una línea y la conversación de WhatsApp que la demuestra.
+// Los mensajes entran uno tras otro cuando la sección llega a pantalla (scripts/motion.js).
+export interface Msg {
+  from: "me" | "bot";
+  html: string;
+  time: string;
+  replies?: string[];
+}
+export interface Props {
+  id: string;
+  title: string;
+  line: string;
+  chat: Msg[];
+}
+const { id, title, line, chat } = Astro.props;
+---
+<section class="scene" aria-labelledby={`h-${id}`}>
+  <div class="wrap">
+    <div class="sc-copy">
+      <h2 id={`h-${id}`}>{title}</h2>
+      <p class="lede">{line}</p>
+    </div>
+    <div class="sc-chat" aria-label={`Conversación de ejemplo: ${title}`} role="group">
+      <div class="hx-head" aria-hidden="true">
+        <span class="av"><svg><use href="#i-mark"/></svg></span>
+        <div class="who"><b>En Corto</b><small class="hx-status">en línea</small></div>
+      </div>
+      <div class="sc-thread">
+        {chat.map((m, i) => (
+          <div class:list={["sc-row", m.from]} style={`--i:${i}`}>
+            <div class:list={["m", "tail", m.from === "me" ? "out" : "in"]}>
+              <span class="sc-txt" set:html={m.html} />
+              <span class="t">{m.time}{m.from === "me" && <svg class="s3" aria-hidden="true"><use href="#i-tk"/></svg>}</span>
+            </div>
+            {m.replies && (
+              <div class="btns two" aria-hidden="true">
+                {m.replies.map((r) => <span><svg><use href="#i-reply"/></svg>{r}</span>)}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

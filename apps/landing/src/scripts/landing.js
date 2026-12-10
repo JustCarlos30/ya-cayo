@@ -2,6 +2,7 @@ import {
   headerOnScroll,
   heroLight,
   magneticButtons,
+  playScenes,
   revealCopy,
 } from "./motion.js";
 import { mountSim } from "./sim.js";
@@ -11,3 +12,4 @@ headerOnScroll();
 revealCopy();
 heroLight();
 magneticButtons();
+playScenes();

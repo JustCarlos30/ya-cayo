@@ -1,0 +1,55 @@
+---
+// El día de consulta en cuatro conversaciones: agenda, cobra para confirmar, te dice quién falta
+// y reagenda. Personas y montos de ejemplo.
+// OJO: agendar, confirmar al pagarse y reagendar en el calendario dependen de la integración en
+// curso (el calendario era de solo lectura); no publicar antes de que exista.
+import Scene, { type Props as SceneProps } from "../Scene.astro";
+
+const scenes: SceneProps[] = [
+  {
+    id: "agenda",
+    title: "Agenda.",
+    line: "Le dices quién y cuándo. La cita queda en tu calendario.",
+    chat: [
+      { from: "me", html: "Agéndame a Ana el martes a las 4", time: "09:12" },
+      { from: "bot", html: "<b>Ana López</b>, martes 4:00 pm. ¿Le pido anticipo para confirmar?", time: "09:12", replies: ["Anticipo de $200", "Consulta completa"] },
+      { from: "me", html: "Anticipo de $200", time: "09:12" },
+      { from: "bot", html: "Listo. Le mandé su cobro <b>CoDi</b> de $200.", time: "09:13" },
+    ],
+  },
+  {
+    id: "cobra",
+    title: "Cobra para confirmar.",
+    line: "Anticipo o consulta completa. La cita se confirma cuando el banco recibe el pago.",
+    chat: [
+      { from: "bot", html: '<b class="ya">¡Ya cayó!</b> Ana López pagó su anticipo de <b>$200</b>.', time: "09:20" },
+      { from: "bot", html: "Su cita del martes 4:00 pm quedó <b>confirmada</b>.", time: "09:20" },
+    ],
+  },
+  {
+    id: "recuerda",
+    title: "Recuerda.",
+    line: "Sabes cuántas citas ya confirmaron y cuántas faltan, sin revisar el banco.",
+    chat: [
+      { from: "me", html: "¿Cómo van las citas de mañana?", time: "18:02" },
+      { from: "bot", html: "De <b>12 citas</b>: <b>9 confirmadas</b> y 3 sin pagar (Pablo, Rocío y Luis). ¿Les recuerdo?", time: "18:02", replies: ["Sí, recuérdales", "Ahorita no"] },
+      { from: "me", html: "Sí, recuérdales", time: "18:03" },
+      { from: "bot", html: "Les mandé su recordatorio con su cobro.", time: "18:03" },
+    ],
+  },
+  {
+    id: "reagenda",
+    title: "Reagenda.",
+    line: "Mueve la cita y el pago se va con ella.",
+    chat: [
+      { from: "me", html: "Mueve a Pablo al viernes", time: "11:40" },
+      { from: "bot", html: "El viernes tienes libre 10:30 y 5:00 pm. ¿Cuál?", time: "11:40", replies: ["10:30", "5:00 pm"] },
+      { from: "me", html: "10:30", time: "11:41" },
+      { from: "bot", html: "<b>Pablo Núñez</b> pasa al viernes 10:30. Ya le avisé.", time: "11:41" },
+    ],
+  },
+];
+---
+<div class="day">
+  {scenes.map((s) => <Scene {...s} />)}
+</div>
