@@ -17,6 +17,7 @@
 ## Flujos por WhatsApp
 
 - [Probar los flujos de WhatsApp](flujos-whatsapp.md)
+- [Flujo del paciente: apartar, pagar con push o QR, confirmar o reagendar](asistente/0019-flujo-paciente.md)
 - [Probar dos plantillas en un mismo chat](prueba-plantillas.md)
 
 ## Integraciones
