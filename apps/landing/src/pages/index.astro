@@ -8,7 +8,7 @@ import Close from "../components/sections/Close.astro";
 import Codi from "../components/sections/Codi.astro";
 import Connect from "../components/sections/Connect.astro";
 import Hero from "../components/sections/Hero.astro";
-import Next from "../components/sections/Next.astro";
+import Never from "../components/sections/Never.astro";
 import Prompts from "../components/sections/Prompts.astro";
 import Proof from "../components/sections/Proof.astro";
 import Reschedule from "../components/sections/Reschedule.astro";
@@ -22,12 +22,17 @@ import Base from "../layouts/Base.astro";
   <ChatTemplates />
   <Header />
   <main id="contenido">
-    <!-- Producto primero: el hero es la simulación → nada sale sin tu sí → verificación → prueba. -->
+    <!-- Nuestro enfoque, en orden: delegas la agenda en una línea → tú decides → el banco confirma.
+         Nada se toma prestado de otras landings: cada sección enseña algo que solo En Corto hace. -->
     <Hero />
-    <!-- Un día de consulta: las secciones son las horas de su agenda. -->
+    <!-- Un día de consulta: las secciones son las horas de su agenda. El titular dice el enfoque:
+         ella atiende a quien tiene enfrente; En Corto les cobra a los demás. -->
     <div class="day">
       <header class="day-head">
-        <div class="wrap"><h2>Un día de consulta, hora por hora.</h2></div>
+        <div class="wrap">
+          <h2>Tú das la consulta. <span>En Corto la cobra.</span></h2>
+          <p class="lede">Mientras atiendes a quien tienes enfrente, En Corto les cobra a los demás por WhatsApp, con <b>CoDi</b>.</p>
+        </div>
       </header>
       <Connect />
       <Agenda />
@@ -37,7 +42,7 @@ import Base from "../layouts/Base.astro";
     </div>
     <Proof />
     <Prompts />
-    <Next />
+    <Never />
     <Close />
   </main>
   <Footer />
