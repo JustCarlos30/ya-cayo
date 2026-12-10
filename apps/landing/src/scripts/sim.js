@@ -174,12 +174,9 @@ export function mountSim() {
   const add = (el) => {
     el.classList.add("pop");
     th.append(el);
-    // Cuando ya no caben, los mensajes más viejos salen completos: nunca queda uno cortado.
-    for (const c of th.children) c.hidden = false;
-    for (const old of [...th.children]) {
-      if (th.scrollHeight <= th.clientHeight + 1 || old === el) break;
-      old.hidden = true;
-    }
+    // Los mensajes viejos suben con el scroll y se desvanecen arriba (máscara en CSS):
+    // ocultarlos de golpe hacía saltar el chat. La máscara solo va cuando ya no caben.
+    th.classList.toggle("over", th.scrollHeight > th.clientHeight + 1);
     th.scrollTo({ top: th.scrollHeight, behavior: reduce ? "auto" : "smooth" });
     return el;
   };
@@ -202,7 +199,7 @@ export function mountSim() {
     if (reduce) return;
     els.forEach((el, i) => {
       el.animate([from[i], box(el)], {
-        duration: 560,
+        duration: 520,
         easing: "cubic-bezier(0.16, 1, 0.3, 1)",
       });
     });
@@ -210,11 +207,11 @@ export function mountSim() {
 
   /** Palomitas de un mensaje enviado: enviado, entregado, leído. */
   const deliver = (tick) => {
-    wait(450).then(() => {
+    wait(250).then(() => {
       $("use", tick).setAttribute("href", "#i-tk");
       tick.setAttribute("class", "s2");
     });
-    wait(1300).then(() => tick.setAttribute("class", "s3"));
+    wait(700).then(() => tick.setAttribute("class", "s3"));
   };
 
   const lock = (on) => {
@@ -247,7 +244,7 @@ export function mountSim() {
 
   /** El asistente contesta; opts = respuestas rápidas (solo cuando hacen falta). */
   const say = async (html, opts = [], mins = 1) => {
-    await typing(Math.min(900, 380 + html.length * 4));
+    await typing(Math.min(650, 280 + html.length * 3));
     clock += mins;
     const bubble = htmlBubble(html, "in");
     if (!opts.length) {
@@ -282,7 +279,7 @@ export function mountSim() {
       img ? htmlBubble(SHOT, "out", true) : textBubble(text, "out"),
     );
     deliver($(".t svg", out));
-    await wait(450);
+    await wait(250);
   };
 
   const pending = () => 12 - s.paid;
@@ -304,10 +301,10 @@ export function mountSim() {
       0,
     );
     // El primer pago cae en la mañana y el corte llega a mediodía, como en el día de abajo.
-    await wait(500);
+    await wait(300);
     s.paid = 1;
     await say('<b class="ya">¡Ya cayó!</b> Ana López pagó $550.', [], 7);
-    await wait(700);
+    await wait(400);
     s.paid = 9;
     jumpTo(13 * 60);
     // El corte ya dice la regla: la captura de Luis (12:57, abajo) no se contó.
@@ -368,7 +365,7 @@ export function mountSim() {
       case "shot":
         if (s.luis)
           return say(
-            "Ya la revisé con pey y con Banxico: la captura de Luis no coincide con ningún pago. Sigue pendiente.",
+            "Una captura no es pago. Lo revisé con pey: el pago de Luis todavía no llega. Sigue pendiente.",
           );
         s.waiting = "shot";
         return say("Mándame su captura y la reviso con el banco.", [
@@ -385,12 +382,12 @@ export function mountSim() {
           ? `al ${q.day}${q.hour ? ` a las ${q.hour}` : ""}`
           : "al jueves a las 6";
         return say(
-          `Listo: moví a ${q.who || "Carmen"} ${when}. Ya lo cambié en tu calendario y su cobro se movió con la cita.`,
+          `Mover a ${q.who || "Carmen"} ${when} lo haces tú en tu calendario: yo lo leo, no lo cambio. Su cobro sigue el horario que diga tu calendario.`,
         );
       }
       case "codi":
         return say(
-          `Le mandé a ${q.who || "Valeria"} los pasos para activar <b>CoDi</b> en su banco. Es una sola vez; te aviso cuando lo tenga.`,
+          `CoDi viene en la app de su banco. Si ${q.who || "Valeria"} no lo encuentra, puede pagar con transferencia SPEI; igual solo cuenta cuando el banco lo confirma.`,
         );
       case "deposit":
         return say(
@@ -398,15 +395,15 @@ export function mountSim() {
         );
       case "book":
         return say(
-          `Agendé a ${q.who || "tu paciente"}${q.day ? ` el ${q.day}` : ""}${q.hour ? ` a las ${q.hour}` : ""}. Un día antes le mando su recordatorio con su cobro CoDi.`,
+          `Agendar lo haces en tu calendario: yo lo leo, no lo cambio. En cuanto ${q.who || "tu paciente"} aparezca ahí, le mando su cobro CoDi.`,
         );
       case "whoconf":
         return say(
-          "Para mañana ya confirmaron <b>10 de 12</b>. Faltan Diego y Lucía; les vuelvo a escribir en la tarde.",
+          "Te digo quién ya pagó, que es lo que confirma el banco. Pregúntame «¿cómo vamos?».",
         );
       case "confirm":
         return say(
-          "Mandé 12 confirmaciones para mañana. Te aviso quién confirma.",
+          "Las citas las confirmas en tu calendario. Yo cobro y te aviso cuando el banco confirma cada pago.",
         );
       case "hello":
         return say("¡Hola! ¿Qué hacemos con tu agenda de hoy?");
@@ -451,7 +448,7 @@ export function mountSim() {
         more.hidden = false;
       });
       deliver($(".hx-meta svg", big));
-      await wait(560);
+      await wait(300);
       await reply(intentOf(text), text);
       lock(false);
       return;
@@ -525,10 +522,10 @@ export function mountSim() {
     [chat],
     async () => {
       stage?.classList.add("lit");
-      await wait(2400);
+      await wait(1200);
       if (touched || busy || s.sent) return;
       await send(input.value || order);
-      await wait(1100);
+      await wait(600);
       if (touched || !quick) return;
       const yes = quick.firstElementChild;
       yes.classList.add("tap");

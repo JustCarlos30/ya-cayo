@@ -1,72 +1,55 @@
 ---
-// Un día de consulta contado por horas: 9:12 agenda, 9:20 cobra y confirma, 13:40 reagenda,
-// 18:02 te dice quién falta y les recuerda, 19:00 cierra el día. Mariana es la persona de ejemplo
+// Un día de consulta en los tres pasos del hero: tú lo pides, tú dices que sí, el banco confirma.
+// Luego el momento que distingue a En Corto: una captura no es pago. Mariana es la persona de ejemplo
 // del proyecto (docs/archify/mariana.html). Personas y montos de ejemplo.
-// OJO: agendar, confirmar al pagarse y reagendar en el calendario dependen de la integración en
-// curso (el calendario era de solo lectura); no publicar antes de que exista.
+// Solo lo que el producto ya hace: el calendario se lee, no se escribe (no agenda, no mueve ni
+// confirma citas). Si eso cambia, se cuenta aquí; antes no.
 import Scene, { type Props as SceneProps } from "../Scene.astro";
 
 const scenes: SceneProps[] = [
   {
-    id: "agenda",
-    time: "9:12",
+    id: "pide",
+    time: "9:00",
     tone: "var(--accent)",
-    title: "Ana quiere cita.",
-    line: "Lo dices en una frase. En Corto la agenda y le pide su anticipo.",
+    title: "Tú lo pides. Tú dices que sí.",
+    line: "En Corto lee tu agenda y arma los cobros. Nada sale sin tu «sí».",
     chat: [
-      { from: "me", html: "Agéndame a Ana el martes a las 4", time: "09:12" },
-      { from: "bot", html: "<b>Ana López</b>, martes 4:00 pm. ¿Le pido anticipo para confirmar?", time: "09:12", replies: ["Anticipo de $200", "Consulta completa"] },
-      { from: "me", html: "Anticipo de $200", time: "09:12" },
-      { from: "bot", html: "Listo. Le mandé su cobro <b>CoDi</b> de $200.", time: "09:13" },
+      { from: "me", html: "Cobra a mis pacientes de hoy", time: "09:00" },
+      { from: "bot", html: "Hoy tienes <b>12 citas</b>: 12 cobros <b>CoDi</b> de $550. ¿Los mando?", time: "09:00", replies: ["Sí, mándalos", "Ahorita no"] },
+      { from: "me", html: "Sí, mándalos", time: "09:01" },
+      { from: "bot", html: "Listo. Te aviso cuando el banco confirme cada pago.", time: "09:01" },
     ],
   },
   {
-    id: "cobra",
+    id: "banco",
     time: "9:20",
     tone: "var(--wa-ok)",
-    title: "Ana paga. La cita es suya.",
-    line: "Anticipo o consulta completa: cuenta cuando el banco lo recibe.",
+    title: "El banco confirma.",
+    line: "«¡Ya cayó!» llega cuando el banco recibe el pago. No antes.",
     chat: [
-      { from: "bot", html: '<b class="ya">¡Ya cayó!</b> Ana López pagó su anticipo de <b>$200</b>.', time: "09:20" },
-      { from: "bot", html: "Su cita del martes 4:00 pm quedó <b>confirmada</b>.", time: "09:20" },
+      { from: "bot", html: '<b class="ya">¡Ya cayó!</b> Ana López pagó <b>$550</b>.', time: "09:20" },
     ],
   },
   {
-    id: "reagenda",
+    id: "captura",
     time: "13:40",
     tone: "var(--wa-tick)",
-    title: "Pablo no puede hoy.",
-    line: "Lo mueves con un mensaje y su pago se va con la cita.",
+    title: "Una captura no es pago.",
+    line: "Si el banco no lo confirma, no cuenta.",
     chat: [
-      { from: "me", html: "Mueve a Pablo al viernes", time: "13:40" },
-      { from: "bot", html: "El viernes tienes libre 10:30 y 5:00 pm. ¿Cuál?", time: "13:40", replies: ["10:30", "5:00 pm"] },
-      { from: "me", html: "10:30", time: "13:41" },
-      { from: "bot", html: "<b>Pablo Núñez</b> pasa al viernes 10:30. Ya le avisé.", time: "13:41" },
-    ],
-  },
-  {
-    id: "recuerda",
-    time: "18:02",
-    tone: "var(--wa-sys-ink)",
-    title: "¿Quién falta?",
-    line: "Antes de cerrar sabes cuántas citas confirmaron, y En Corto les recuerda por ti.",
-    chat: [
-      { from: "me", html: "¿Cómo van las citas de mañana?", time: "18:02" },
-      { from: "bot", html: "De <b>12 citas</b>: <b>9 confirmadas</b> y 3 sin pagar (Pablo, Rocío y Luis). ¿Les recuerdo?", time: "18:02", replies: ["Sí, recuérdales", "Ahorita no"] },
-      { from: "me", html: "Sí, recuérdales", time: "18:03" },
-      { from: "bot", html: "Les mandé su recordatorio con su cobro.", time: "18:03" },
+      { from: "me", html: "Luis dice que ya pagó, me mandó captura", time: "13:40" },
+      { from: "bot", html: "Lo revisé con pey: el pago de Luis todavía no llega. Sigue pendiente.", time: "13:40" },
     ],
   },
   {
     id: "cierre",
     time: "19:00",
     tone: "var(--accent)",
-    title: "El día cierra solo.",
+    title: "Sabes cuánto cayó.",
     line: "Sin pedir capturas y sin abrir la app del banco.",
     chat: [
       { from: "me", html: "¿Cómo cerramos?", time: "19:00" },
-      { from: "bot", html: "<b>12 de 12</b> citas de hoy pagadas: <b>$6,600</b> confirmados por el banco.", time: "19:00" },
-      { from: "bot", html: "Mañana tienes 12 citas. Las 12 ya están confirmadas.", time: "19:00" },
+      { from: "bot", html: "<b>11 de 12</b> pagados: <b>$6,050</b> confirmados por el banco. Falta Luis. ¿Le recuerdo?", time: "19:00", replies: ["Sí, recuérdale", "Ahorita no"] },
     ],
   },
 ];
