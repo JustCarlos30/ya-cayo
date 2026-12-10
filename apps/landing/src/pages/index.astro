@@ -2,11 +2,11 @@
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import Icons from "../components/Icons.astro";
+import Actions from "../components/sections/Actions.astro";
 import Close from "../components/sections/Close.astro";
 import Hero from "../components/sections/Hero.astro";
 import Never from "../components/sections/Never.astro";
 import Proof from "../components/sections/Proof.astro";
-import Steps from "../components/sections/Steps.astro";
 import Base from "../layouts/Base.astro";
 ---
 <Base>
@@ -15,9 +15,9 @@ import Base from "../layouts/Base.astro";
   <Icons />
   <Header />
   <main id="contenido">
-    <!-- Una historia en cuatro bloques: una promesa (un mensaje cobra tu día) → los tres momentos de ese mensaje → lo que nunca hace. -->
+    <!-- Una historia en cuatro bloques: una promesa (un mensaje cobra tu día) → lo que hace con cada pago → lo que nunca hace. -->
     <Hero />
-    <Steps />
+    <Actions />
     <Proof />
     <Never />
     <Close />

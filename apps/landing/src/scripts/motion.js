@@ -26,9 +26,9 @@ function splitWords(h) {
 
 /** El texto sube a su lugar; los titulares entran palabra por palabra. */
 export function revealCopy() {
-  for (const h of $$(".never h2, .steps h2, .close h2")) splitWords(h);
+  for (const h of $$(".never h2, .acts h2, .close h2")) splitWords(h);
   const items = [];
-  for (const box of $$(".st-head, .never .wrap, .close .wrap")) {
+  for (const box of $$(".acts-head, .never .wrap, .close .wrap")) {
     for (const [k, c] of [...box.children].entries()) {
       c.classList.add("rv");
       if (k) c.classList.add(k === 1 ? "d1" : "d2");
