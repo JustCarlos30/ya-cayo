@@ -94,15 +94,11 @@ export async function runBusinessAccess(env, readPrivate) {
     );
     const help = await chat.send("Ayuda");
     assert.ok(
-      [
-        "Uso",
-        "Recordatorio",
-        "Confirmación",
-        "Última respuesta",
-        "Ayuda",
-        "Salir",
-      ].every((command) => help.toLowerCase().includes(command.toLowerCase())),
-      "Ayuda enumera los comandos",
+      // Ayuda en lenguaje natural: ejemplos, confirmación con Sí/No y los fijos.
+      ["Uso", "Salir", "*Sí*", "*No*", "¿Qué tengo hoy?"].every((text) =>
+        help.includes(text),
+      ),
+      "Ayuda explica cómo pedir y confirmar",
     );
     const reminder = chat.message("Recordatorio");
     await chat.deliver(reminder, ["queued"]);
