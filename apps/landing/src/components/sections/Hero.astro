@@ -7,12 +7,13 @@
 // Si nadie lo toca, se reproduce solo (scripts/sim.js).
 import { whatsappHref } from "../../site";
 
-const ORDER = "Revisa mi agenda y manda el cobro a mis pacientes de hoy";
+const ORDER = "Cobra a mis pacientes de hoy";
 ---
 <section class="hero hx" id="inicio" aria-labelledby="h1">
   <div class="wrap hx-conv sim" data-sim data-order={ORDER}>
-    <h1 id="h1">Cobra todas tus citas de hoy con un mensaje.</h1>
-    <p class="lede">En Corto le manda a cada paciente su cobro <b>CoDi</b> y solo te cuenta lo que confirma el banco.</p>
+    <svg class="hx-mark" aria-hidden="true"><use href="#i-mark"/></svg>
+    <h1 id="h1">Cobra tu día con un solo mensaje.</h1>
+    <p class="lede">Tu asistente en WhatsApp le cobra a cada paciente de tu agenda con <b>CoDi</b>.</p>
 
     <div class="hx-room">
       <div class="hx-chat" id="pruebalo">
@@ -22,7 +23,7 @@ const ORDER = "Revisa mi agenda y manda el cobro a mis pacientes de hoy";
           <span class="hx-ic" aria-hidden="true"><svg><use href="#i-video"/></svg><svg><use href="#i-call"/></svg></span>
         </div>
         <form class="hx-say sim-form">
-          <label><span class="sr">Tu mensaje para En Corto</span><textarea name="m" rows="2" maxlength="200" enterkeyhint="send" autocomplete="off" spellcheck="false">{ORDER}</textarea></label>
+          <label><span class="sr">Tu mensaje para En Corto</span><textarea name="m" rows="1" maxlength="200" enterkeyhint="send" autocomplete="off" spellcheck="false">{ORDER}</textarea></label>
           <p class="hx-said" hidden></p>
           <span class="hx-hint" aria-hidden="true"><kbd>Enter</kbd> para enviar</span>
           <span class="hx-meta" aria-hidden="true"><span class="hx-time"></span><svg class="s1"><use href="#i-tk1"/></svg></span>
