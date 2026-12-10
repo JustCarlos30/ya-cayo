@@ -1,0 +1,19 @@
+---
+// El enfoque de En Corto dicho como reglas que el producto ya cumple
+// (packages/application/AGENTS.md): el agente propone, tú decides y el banco confirma.
+// Cada regla es algo que se ve en las conversaciones de arriba; nada se promete de más.
+const rules = [
+  ["Adivinar a quién cobrarle.", "Si tienes dos Luis, te pregunta cuál."],
+  ["Cobrar sin tu «sí».", "Primero te enseña a quién le cobra y cuánto."],
+  ["Contar una captura como pago.", "«¡Ya cayó!» solo llega cuando el banco confirma el cobro."],
+  ["Escribirle a quien no dio permiso.", "Sin el consentimiento de tu paciente no hay cobro ni recordatorio."],
+];
+---
+<section class="never" aria-labelledby="h-never">
+  <div class="wrap">
+    <h2 id="h-never">Lo que En Corto nunca hace.</h2>
+    <ul class="rules">
+      {rules.map(([rule, why], k) => <li style={`--k:${k}`}><b>{rule}</b><span>{why}</span></li>)}
+    </ul>
+  </div>
+</section>
