@@ -1,6 +1,6 @@
-# Google: Calendar (solo lectura)
+# Google: Calendar por MCP (solo lectura)
 
-Contrato de [`@yacayo/adapter-google`](../../packages/adapters/google/README.md). El cifrado del refresh token está en [`@yacayo/adapter-cipher`](../../packages/adapters/cipher/README.md). Decisión: 0015.
+Contrato de [`@yacayo/adapter-google`](../../packages/adapters/google/README.md). El cifrado del refresh token está en [`@yacayo/adapter-cipher`](../../packages/adapters/cipher/README.md). Decisiones: 0015 (OAuth) y [0018](../asistente/0018-conexiones-mcp.md) (MCP).
 
 ## Qué usamos
 
@@ -10,13 +10,13 @@ Contrato de [`@yacayo/adapter-google`](../../packages/adapters/google/README.md)
 | `oauth2.googleapis.com/token` | Cambiar el código por tokens; refrescar el access token | API (cambio) y worker (refresco) |
 | `oauth2.googleapis.com/revoke` | `Desconectar calendario`, o revocar si vuelven scopes de más | API y worker |
 | `calendar/v3/calendars/primary` | Cuenta conectada (`id`) | API |
-| `calendar/v3/calendars/primary/events` | Skill `calendario`: un día, `singleEvents`, máx. 50, sin cancelados | Worker |
+| `calendarmcp.googleapis.com/mcp/v1` | Servidor MCP: `list_events` (skill `calendario`, un día, máx. 50) y `search_events` (skill `calendario_buscar`, máx. 10). Nada más. | Worker |
 
 Scope único: `https://www.googleapis.com/auth/calendar.readonly`. Todas las llamadas usan `redirect: "error"`, un timeout de 10 s y un tope de 256 KB por respuesta. Ninguna llamada va a AWS.
 
 ## Configurar un despliegue
 
-1. **Google Cloud Console → APIs y servicios:** habilita *Google Calendar API* y crea un cliente OAuth de tipo *Aplicación web* con el URI de redireccionamiento `https://<dominio de foundation>/oauth/callback`.
+1. **Google Cloud Console → APIs y servicios:** habilita *Google Calendar API* (`calendar-json.googleapis.com`) y el servidor MCP (`calendarmcp.googleapis.com`). Crea un cliente OAuth de tipo *Aplicación web* con el URI de redireccionamiento `https://<dominio de foundation>/oauth/callback` y, en *Google Auth Platform → Clientes*, marca **«Use this client for an AI-powered agent»**. Sin esa casilla el servidor MCP responde `401` aunque el token sea válido.
 2. **Pantalla de consentimiento:** agrega el scope `calendar.readonly`. En modo *Testing* solo entran los usuarios de prueba y **los refresh tokens vencen a los 7 días**. Para producción, solicita la verificación de Google (es un scope sensible).
 3. **Llaves:** corre `pnpm oauth:keys` en tu máquina; no guardes la salida en el repo.
 4. **Foundation:** `terraform apply` crea los contenedores `api-oauth-client-secret`, `worker-oauth-client-secret` y `worker-oauth-token-key`. Carga los valores fuera de Terraform:

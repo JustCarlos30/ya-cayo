@@ -51,7 +51,7 @@ Cada conexión se expone como **una skill más de solo lectura** (`calendario`).
 ### 5. Fuera de alcance
 
 - Scopes de escritura (crear eventos, enviar correos). Requieren otro ADR y un borrador aprobable por acción.
-- MCP: un proveedor nuevo se agrega como adaptador. Un servidor MCP remoto usaría el mismo almacenamiento (más un `client_id` por servidor si usa registro dinámico) y tendría su propio ADR.
+- MCP: resuelto en [0018](0018-conexiones-mcp.md). El calendario ya se lee por el servidor MCP de Google con este mismo almacenamiento de tokens.
 - Una llave por empresa (*crypto-shredding*): para borrar a una empresa basta con revocar su token y borrar su documento.
 
 ## Consecuencias
