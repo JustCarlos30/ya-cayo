@@ -29,6 +29,7 @@ WhatsApp (vía Kapso) y el proveedor de pagos (pey) **firman** cada aviso. Si la
 - Los enlaces de acceso sirven **una sola vez**, vencen pronto y viajan de forma que no quedan en el historial del navegador.
 - La sesión se revisa **al recibir** la orden, **antes de actuar** y **antes de responder**. Si se cerró a la mitad, se detiene.
 - **Salir** cierra la sesión en el chat y en la web al mismo tiempo.
+- En el panel, conectar Google usa la sesión web en vez de un enlace por WhatsApp, pero conserva el candado de siempre: el regreso de Google solo se acepta en el mismo navegador que lo pidió.
 - Límite de intentos: un enlace no se puede probar mil veces.
 
 ### 4. Aprobación humana
@@ -69,10 +70,10 @@ flowchart LR
 | Órdenes de la profesional | Procesarlas una sola vez | **24 horas** |
 | Mensajes de pacientes en espera | Atenderlos en orden | **7 días** |
 | Planes propuestos | Esperar la aprobación | 10 minutos de vigencia; se borran al día siguiente |
-| Memoria del negocio | Datos que ella aprobó | Hasta que diga «olvida» (se borra el contenido y queda el registro de quién y cuándo) |
+| Memoria del negocio | Datos que ella aprobó | Hasta que diga «olvida» o pulse **Olvidar** en el panel (se borra el contenido y queda el registro de quién y cuándo) |
 | Pacientes: nombre, celular, consentimiento | Cobrar y recordar | Mientras el consultorio esté activo *(política de borrado pendiente)* |
 | Cobros y pagos | Comprobar quién pagó | Mientras el consultorio esté activo *(política de retención pendiente)* |
-| Conexión con Google | Leer y agendar en su calendario | Hasta desconectarla; el permiso de acceso se guarda **cifrado** |
+| Conexión con Google | Leer y agendar en su calendario | Hasta desconectarla (WhatsApp o panel); el permiso de acceso se guarda **cifrado** y solo el worker puede abrirlo para revocarlo |
 | Enlaces de acceso | Iniciar sesión | Solo se guarda una huella, nunca el enlace; vencen solos |
 
 **Nunca guardamos:** contraseñas, el permiso de Google sin cifrar, las cookies de sesión en el chat ni capturas de pantalla como prueba de pago.
@@ -102,7 +103,7 @@ flowchart LR
 ## Lo que falta (honestamente)
 
 - Política de **retención y borrado** de pacientes y cobros (derechos ARCO).
-- Que la profesional pueda **ver y borrar la memoria** desde el portal.
+- Que las **cuentas propias** tengan panel web (hoy solo el consultorio de la plataforma ve conexiones y memoria en el portal).
 - Ensayo de **restauración** de respaldos y alertas con responsables.
 - Verificación de Google para que la conexión al calendario no venza cada 7 días (en modo de prueba vence a los 7 días).
 
