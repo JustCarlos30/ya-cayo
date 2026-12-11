@@ -56,6 +56,12 @@ flowchart LR
 
 Solo los números autorizados del consultorio pueden entrar. Un mensaje enviado **antes** de iniciar sesión no se ejecuta después: el bot pide repetirlo.
 
+Con la sesión abierta, el **panel web** también tiene la pestaña **Conexiones**:
+
+- **Conectar Google Calendar** lleva directo a Google para autorizar, sin pedir otro enlace por WhatsApp: la sesión ya prueba quién es.
+- **Desconectar** pide confirmación y muestra «Desconectando…» hasta que se revoca el permiso en Google y se borra el token.
+- **Memoria del negocio:** lo que aprobó que el asistente recuerde, con un botón **Olvidar** por dato.
+
 ---
 
 ## C. Pedir un cobro
