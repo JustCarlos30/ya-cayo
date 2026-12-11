@@ -2,7 +2,7 @@
 
 > 🛠️ **Referencia técnica** · [Índice técnico](README.md) · Explicación sin tecnicismos: [guía](../guia/06-tareas.md)
 
-**Registro histórico (7–8 dic 2026).** Lo que sigue describe la decisión de ese momento; hoy también existe el portal (`/alta`, `/conectar`, `/panel`). Estado actual en la [guía de tareas](../guia/06-tareas.md).
+**Registro histórico (7–8 dic 2026).** Lo que sigue describe la decisión de ese momento; hoy también existe el portal (`/conectar`, `/panel`). Estado actual en la [guía de tareas](../guia/06-tareas.md).
 
 **Decisión de producto de entonces:** la empresa opera por WhatsApp y la web solo autentica: `/acceso` y sus recursos, `POST /auth/exchange`, `GET /auth/me`, `POST /auth/logout`. No hay portal ni endpoints HTTP operativos de empresa, incluso con cookie; `/health` y `/webhooks/kapso` son técnicos. Únicamente el laboratorio `preview` sin empresa conserva diagnósticos HTTP. El recorrido es **Entrar → web → volver al chat → Ayuda → Uso → Recordatorio → Confirmación → Última respuesta → Salir**, esperando cada resultado. `Uso` informa solicitudes, aceptadas y respuestas únicas; «Confirmo» del paciente no paga ni autoriza CoDi.
 
