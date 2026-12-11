@@ -1,7 +1,8 @@
 # 0018 · Conexiones por MCP, una por consultorio
 
 - **Estado:** vigente (10 dic 2026). Amplía [0015](0015-conexiones-oauth.md) (OAuth y cifrado, sin cambios) y [0017](0017-cuentas-y-alta.md) (cuentas con consultorio propio).
-- **Implementación:** [`adapter-mcp`](../../packages/adapters/mcp/README.md), [`mcp-skills.ts`](../../packages/application/src/use-cases/mcp-skills.ts) y [`adapter-google/src/mcp.ts`](../../packages/adapters/google/src/mcp.ts).
+- **Implementación:** [`mcp-skills.ts`](../../packages/application/src/use-cases/mcp-skills.ts), [`adapter-google/src/calendar.ts`](../../packages/adapters/google/src/calendar.ts) y [`calendar-rest.ts`](../../packages/adapters/google/src/calendar-rest.ts).
+- **Actualización (11 dic 2026):** Google Calendar dejó de usar el servidor MCP (`calendarmcp.googleapis.com`) y va por su API REST v3 con el mismo puerto y la misma lista fija de herramientas. Motivo: el MCP exigía habilitar otra API y marcar «AI-powered agent» en el cliente OAuth, y respondía `401` sin eso. `adapter-mcp` queda sin uso.
 
 ## Contexto
 
@@ -52,7 +53,7 @@ El OAuth, el PKCE, la cookie de vínculo, el sealed box y la regla de exactament
 
 ## Consecuencias
 
-- **Google Cloud:** además de *Google Calendar API* hay que habilitar `calendarmcp.googleapis.com`, y el cliente OAuth debe tener marcada **«Use this client for an AI-powered agent»**; sin eso, el servidor MCP responde `401` ([guía](../integrations/google.md)).
+- **Google Cloud:** ~~habilitar `calendarmcp.googleapis.com` y marcar «AI-powered agent»~~ ya no aplica desde el paso a REST; basta *Google Calendar API* ([guía](../integrations/google.md)).
 - Si Google rechaza la consulta (`401`/`403`) con un token recién emitido, el asistente responde que el proveedor la rechazó; la conexión no se borra, porque suele ser configuración del proyecto y no un token revocado.
 - **Agregar un proveedor** = su OAuth (si es otro que Google) + un `McpServerSpec` con herramientas de lectura + una palabra en `CONNECTION_PROVIDERS` (`Conectar <palabra>`). Un proveedor de Google reutiliza el mismo cliente OAuth con otros scopes.
 - Pendiente: mover o cancelar citas (con aprobación) y un segundo proveedor.
