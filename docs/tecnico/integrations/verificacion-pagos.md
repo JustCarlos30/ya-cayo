@@ -1,5 +1,7 @@
 # Verificación de pagos
 
+> 🛠️ **Referencia técnica** · [Índice técnico](../README.md) · Explicación sin tecnicismos: [guía](../../guia/02-como-funciona.md#e-ya-cayó-cómo-se-confirma-el-dinero)
+
 Decisión del 2026-12-07. Objetivo: que el agente autentique cada pago por sí mismo, sin confiar en capturas. El LLM nunca decide si un pago es real. Fuentes en [pey](pey.md) y [CEP](cep.md).
 
 ## Regla

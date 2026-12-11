@@ -1,5 +1,7 @@
 # pey (CoDi)
 
+> 🛠️ **Referencia técnica** · [Índice técnico](../README.md) · Explicación sin tecnicismos: [guía](../../guia/02-como-funciona.md#e-ya-cayó-cómo-se-confirma-el-dinero)
+
 Investigado el 2026-12-07 contra `https://docs.pey.mx`. **[V]** verificado, **[I]** inferido.
 
 ## Webhook `codi.pn.payment_received`

@@ -1,7 +1,9 @@
 # 0019 · Flujo del paciente por WhatsApp
 
+> 🛠️ **Referencia técnica** · [Índice técnico](../README.md) · Explicación sin tecnicismos: [guía](../../guia/02-como-funciona.md#d-el-paciente-paga)
+
 - **Estado:** vigente (10 dic 2026). Se activa con `PATIENT_FLOW=on`; apagado, `Aprobar` sigue mandando el push directo.
-- **Implementación:** [`patient-flow.ts`](../../packages/application/src/use-cases/patient-flow.ts), [`patient-decoder.ts`](../../packages/adapters/kapso/src/patient-decoder.ts), [`patient-sender.ts`](../../packages/adapters/kapso/src/patient-sender.ts), [`payments/flow.ts`](../../packages/adapters/mongo/src/payments/flow.ts) y `createQr` en [`adapter-pey`](../../packages/adapters/pey/src/client.ts).
+- **Implementación:** [`patient-flow.ts`](../../../packages/application/src/use-cases/patient-flow.ts), [`patient-decoder.ts`](../../../packages/adapters/kapso/src/patient-decoder.ts), [`patient-sender.ts`](../../../packages/adapters/kapso/src/patient-sender.ts), [`payments/flow.ts`](../../../packages/adapters/mongo/src/payments/flow.ts) y `createQr` en [`adapter-pey`](../../../packages/adapters/pey/src/client.ts).
 
 ## Contexto
 

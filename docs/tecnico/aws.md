@@ -1,13 +1,15 @@
 # AWS y Terraform para En Corto
 
-Infraestructura mínima para correr la API y el worker en AWS con Atlas M0. Todo vive en [`infra/aws`](../infra/aws) en cuatro capas que se aplican en orden; cada una guarda su estado en S3.
+> 🛠️ **Referencia técnica** · [Índice técnico](README.md) · Explicación sin tecnicismos: [guía](../guia/05-arquitectura.md)
+
+Infraestructura mínima para correr la API y el worker en AWS con Atlas M0. Todo vive en [`infra/aws`](../../infra/aws) en cuatro capas que se aplican en orden; cada una guarda su estado en S3.
 
 | Capa | Qué crea |
 | --- | --- |
-| [`bootstrap`](../infra/aws/bootstrap) | Bucket S3 del estado (versionado, cifrado, sin acceso público, bloqueo con `use_lockfile`), proveedor OIDC de GitHub y los roles IAM de CI y de operador. |
-| [`foundation`](../infra/aws/foundation) | ECR (un repositorio por servicio, etiquetas inmutables), Secrets Manager (solo contenedores), rol de ejecución por servicio, clúster ECS, logs (14 días), ALB con HTTPS, certificado ACM y alias en Route 53. |
-| [`atlas`](../infra/aws/atlas) | Clúster M0 respaldado en AWS, un usuario y rol mínimo por servicio, y la URI de cada uno escrita en su secreto sin quedar en el estado. |
-| [`runtime`](../infra/aws/runtime) | Definiciones de tarea y servicios ECS Fargate de API y worker, con imágenes fijadas por digest. |
+| [`bootstrap`](../../infra/aws/bootstrap) | Bucket S3 del estado (versionado, cifrado, sin acceso público, bloqueo con `use_lockfile`), proveedor OIDC de GitHub y los roles IAM de CI y de operador. |
+| [`foundation`](../../infra/aws/foundation) | ECR (un repositorio por servicio, etiquetas inmutables), Secrets Manager (solo contenedores), rol de ejecución por servicio, clúster ECS, logs (14 días), ALB con HTTPS, certificado ACM y alias en Route 53. |
+| [`atlas`](../../infra/aws/atlas) | Clúster M0 respaldado en AWS, un usuario y rol mínimo por servicio, y la URI de cada uno escrita en su secreto sin quedar en el estado. |
+| [`runtime`](../../infra/aws/runtime) | Definiciones de tarea y servicios ECS Fargate de API y worker, con imágenes fijadas por digest. |
 
 ## Decisiones
 
@@ -36,9 +38,9 @@ No existe ninguna access key de larga duración. Las personas entran con SSO o c
 
 | Rol | Quién lo asume | Puede | No puede |
 | --- | --- | --- | --- |
-| `<name>-github-images` | Job `images` de [release](../.github/workflows/release.yml), solo desde el environment `release-images` | Subir imágenes a los repositorios ECR del proyecto | Leer estado, desplegar, tocar IAM |
+| `<name>-github-images` | Job `images` de [release](../../.github/workflows/release.yml), solo desde el environment `release-images` | Subir imágenes a los repositorios ECR del proyecto | Leer estado, desplegar, tocar IAM |
 | `<name>-github-runtime` | Job `runtime`, solo desde el environment `release-runtime` | Leer el estado de foundation, escribir el de runtime, registrar definiciones de tarea y actualizar servicios ECS, pasar los roles de ejecución a ECS | Publicar imágenes, tocar red, WAF, secretos o IAM |
-| `<name>-github-plan` | Job `plan` de [infrastructure](../.github/workflows/infra.yml) en PRs del repo y `infra-check` del release, desde el environment `infra-plan` | Leer (ReadOnlyAccess) para `terraform plan` sin lock | Leer valores de secretos, escribir estado, cambiar nada |
+| `<name>-github-plan` | Job `plan` de [infrastructure](../../.github/workflows/infra.yml) en PRs del repo y `infra-check` del release, desde el environment `infra-plan` | Leer (ReadOnlyAccess) para `terraform plan` sin lock | Leer valores de secretos, escribir estado, cambiar nada |
 | `<name>-github-infra` | Job `infra` del release, desde `release-infra` | Aplicar foundation y site (mismos límites que el operador infra) | Leer secretos, tocar el bootstrap o el bucket de estado |
 | `<name>-operator-secrets` | Personas en `operator_arns`: usuario IAM con MFA o rol de SSO | Cargar o rotar valores en `<name>/*` | Leer valores, borrar secretos |
 | `<name>-operator-infra` | Personas en `operator_arns`: usuario IAM con MFA o rol de SSO | Aplicar foundation y atlas (PowerUserAccess; IAM solo sobre los roles de ejecución) | Leer valores de secretos, cambiar el bucket de estado, tocar los roles de bootstrap |

@@ -4,13 +4,13 @@
 
 | Pregunta | Vista Archify | Especificación editable | Referencia del proyecto |
 | --- | --- | --- | --- |
-| ¿Qué hace Mariana y qué puede hacer un paciente? | [Recorrido de usuario](mariana.html) | [workflow](mariana.workflow.json) | [Acceso](../acceso-empresa.md), [prueba en un chat](../prueba-plantillas.md) |
-| ¿Quién recibe, ejecuta y guarda cada operación? | [Arquitectura](sistema.html) | [architecture](sistema.architecture.json) | [Capas y procesos](../architecture.md), [Docker Compose](../../compose.yaml) |
+| ¿Qué hace Mariana y qué puede hacer un paciente? | [Recorrido de usuario](mariana.html) | [workflow](mariana.workflow.json) | [Acceso](../tecnico/acceso-empresa.md), [prueba en un chat](../tecnico/prueba-plantillas.md) |
+| ¿Quién recibe, ejecuta y guarda cada operación? | [Arquitectura](sistema.html) | [architecture](sistema.architecture.json) | [Capas y procesos](../tecnico/architecture.md), [Docker Compose](../../compose.yaml) |
 | ¿Cómo se convierte «Entrar» en una sesión? | [Secuencia de acceso](acceso.html) | [sequence](acceso.sequence.json) | [Canje y cookie](../../apps/api/src/business-access.ts), [emisión](../../apps/worker/src/business-access.ts) |
 | ¿Qué pasa entre enviar un comando y recibir una respuesta? | [Mensajería](plantillas.html) | [sequence](plantillas.sequence.json) | [Comandos de operadora](../../packages/application/src/use-cases/process-next-operator-command.ts), [respuestas del paciente](../../packages/application/src/use-cases/record-test-reply.ts) |
-| ¿Qué conservamos y cómo se cuenta el uso de una empresa? | [Flujo de datos](datos.html) | [dataflow](datos.dataflow.json) | [Modelos, índices y seguridad](../modelos.md), [persistencia](../../packages/adapters/mongo/src/index.ts) |
-| ¿Qué E2E corre para cada cambio? | [Selección por impacto](e2e.html) | [workflow](e2e.workflow.json) | [Política E2E](../e2e.md), [selector](../../scripts/e2e/impact.mjs) |
-| ¿Qué falta para decir «¡Ya cayó!»? | [Cobro CoDi **propuesto**](cobro-propuesto.html) | [workflow](cobro-propuesto.workflow.json) | [Plan](../dudas-hackaton.md#recorrido-previsto-del-consultorio), [regla de verificación](../integrations/verificacion-pagos.md) |
+| ¿Qué conservamos y cómo se cuenta el uso de una empresa? | [Flujo de datos](datos.html) | [dataflow](datos.dataflow.json) | [Modelos, índices y seguridad](../tecnico/modelos.md), [persistencia](../../packages/adapters/mongo/src/index.ts) |
+| ¿Qué E2E corre para cada cambio? | [Selección por impacto](e2e.html) | [workflow](e2e.workflow.json) | [Política E2E](../tecnico/e2e.md), [selector](../../scripts/e2e/impact.mjs) |
+| ¿Qué falta para decir «¡Ya cayó!»? | [Cobro CoDi **propuesto**](cobro-propuesto.html) | [workflow](cobro-propuesto.workflow.json) | [Plan](../tecnico/dudas-hackaton.md#recorrido-previsto-del-consultorio), [regla de verificación](../tecnico/integrations/verificacion-pagos.md) |
 
 Las seis primeras vistas describen la implementación del árbol de trabajo local. La última describe el diseño pendiente de citas, cobro y conciliación; no acredita una operación con dinero real. Los enlaces de la tabla son locales: este corte no atribuye cambios sin commit a una revisión publicada.
 

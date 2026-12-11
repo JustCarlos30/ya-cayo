@@ -1,5 +1,7 @@
 # Kapso (WhatsApp)
 
+> 🛠️ **Referencia técnica** · [Índice técnico](../README.md) · Explicación sin tecnicismos: [guía](../../guia/02-como-funciona.md#e-ya-cayó-cómo-se-confirma-el-dinero)
+
 Investigado el 2026-12-07 contra `https://docs.kapso.ai`. **[V]** verificado en docs, **[I]** inferido, **[—]** los docs no lo dicen.
 
 ## Decisiones

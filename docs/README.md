@@ -1,35 +1,31 @@
 # Documentación de En Corto
 
-## Producto y alcance
+> **En Corto** cobra las citas de un consultorio por WhatsApp con CoDi y avisa «¡Ya cayó!» solo cuando el banco confirma el pago.
 
-- [Alcance implementado y pendiente](alcance-pendiente.md)
-- [Roadmap](roadmap.md)
-- [Dudas del plan del hackatón y decisiones para la demo](dudas-hackaton.md)
-- [Guía visual en Archify](archify/README.md)
+## Guía para todos (sin tecnicismos)
 
-## Arquitectura y datos
+Léela en orden; cada página termina con un enlace a la siguiente.
 
-- [Arquitectura](architecture.md): capas, puertos y adaptadores.
-- [Deuda de arquitectura](deuda-arquitectura.md): reglas de negocio por mover de capa.
-- [Modelos](modelos.md): ciclo de vida, índices y seguridad de los datos.
-- [Acceso de la operadora](acceso-empresa.md): enlace de un uso, sesión y grant.
+| # | Página | Qué vas a entender |
+| --- | --- | --- |
+| 1 | [Qué es En Corto](guia/01-que-es.md) | El problema, la solución y qué hay hoy |
+| 2 | [Cómo funciona, paso a paso](guia/02-como-funciona.md) | Alta, acceso, cobro, pago, «¡Ya cayó!» y reagendar |
+| 3 | [Cómo piensa el asistente](guia/03-asistente.md) | El agente, su ciclo, la memoria, el worker y la comparación con el mercado |
+| 4 | [Seguridad y datos](guia/04-seguridad.md) | Capas de protección, límites de la IA y qué guardamos |
+| 5 | [Arquitectura](guia/05-arquitectura.md) | El mapa del sistema y cómo viaja un mensaje |
+| 6 | [Tareas del proyecto](guia/06-tareas.md) | YC-01 a YC-12 (Phantom), qué está hecho y qué falta |
+| 7 | [Demo para el hackatón](guia/07-demo-hackaton.md) | Guion de 3 minutos, checklist, preguntas y glosario |
 
-## Flujos por WhatsApp
+## Referencia técnica
 
-- [Probar los flujos de WhatsApp](flujos-whatsapp.md)
-- [Flujo del paciente: apartar, pagar con push o QR, confirmar o reagendar](asistente/0019-flujo-paciente.md)
-- [Probar dos plantillas en un mismo chat](prueba-plantillas.md)
+Para quien va a leer o cambiar el código: [índice técnico](tecnico/README.md).
 
-## Integraciones
+## Formato de esta documentación
 
-- [Kapso (WhatsApp)](integrations/kapso.md)
-- [pey (CoDi)](integrations/pey.md)
-- [CEP de Banxico](integrations/cep.md)
-- [Verificación de pagos](integrations/verificacion-pagos.md)
+Todas las páginas de la guía siguen el mismo molde:
 
-## Operación
-
-- [AWS y Terraform](aws.md): ECS Fargate, ALB con HTTPS, Atlas y despliegues.
-- [E2E por recorrido](e2e.md)
-- [Flujo Git](git-workflow.md)
-- [Seguridad y CybOps](../SECURITY.md)
+1. Título numerado: `# N · Tema`.
+2. Una línea **«En una frase»** al inicio.
+3. Pasos numerados para los procesos y un diagrama (Mermaid) por idea importante.
+4. Tablas para comparar; nada de jerga sin explicarla en el [glosario](guia/07-demo-hackaton.md#glosario).
+5. Enlace «Siguiente» al final.

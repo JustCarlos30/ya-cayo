@@ -1,6 +1,8 @@
 # 0014 · Asistente multiacción: planea mucho, ejecuta solo con aprobación
 
-- **Estado:** vigente (9 dic 2026); implementada en [`plan-from-message.ts`](../../packages/application/src/use-cases/plan-from-message.ts) y [`assistant-commands.ts`](../../packages/application/src/use-cases/assistant-commands.ts). Amplía 0005.
+> 🛠️ **Referencia técnica** · [Índice técnico](../README.md) · Explicación sin tecnicismos: [guía](../../guia/03-asistente.md)
+
+- **Estado:** vigente (9 dic 2026); implementada en [`plan-from-message.ts`](../../../packages/application/src/use-cases/plan-from-message.ts) y [`assistant-commands.ts`](../../../packages/application/src/use-cases/assistant-commands.ts). Amplía 0005.
 - **Vistas:** flujo de cobro · datos
 
 ## Contexto
@@ -40,11 +42,11 @@ La operadora quiere pedir varias cosas en un solo mensaje («cóbrales a las de 
 
 | Pieza | Dónde | Qué garantiza |
 | --- | --- | --- |
-| Persona («soul») | `ASSISTANT_PERSONA` en [`assistant-skills.ts`](../../packages/application/src/use-cases/assistant-skills.ts) | Texto versionado y revisado en PR; el modelo no lo cambia. |
-| Skills | `ASSISTANT_SKILLS` + `runSkill` en [`assistant-skills.ts`](../../packages/application/src/use-cases/assistant-skills.ts) | Cinco consultas de solo lectura con argumentos validados. Una tool desconocida responde «no disponible». |
-| Planner | `plan()` en [`adapter-llm`](../../packages/adapters/llm/src/index.ts) | Hasta 4 rondas de tool calling (5 llamadas por ronda); en la última, `tool_choice: none`. Salida `{reply, steps}` validada por `safePlan`. |
+| Persona («soul») | `ASSISTANT_PERSONA` en [`assistant-skills.ts`](../../../packages/application/src/use-cases/assistant-skills.ts) | Texto versionado y revisado en PR; el modelo no lo cambia. |
+| Skills | `ASSISTANT_SKILLS` + `runSkill` en [`assistant-skills.ts`](../../../packages/application/src/use-cases/assistant-skills.ts) | Cinco consultas de solo lectura con argumentos validados. Una tool desconocida responde «no disponible». |
+| Planner | `plan()` en [`adapter-llm`](../../../packages/adapters/llm/src/index.ts) | Hasta 4 rondas de tool calling (5 llamadas por ronda); en la última, `tool_choice: none`. Salida `{reply, steps}` validada por `safePlan`. |
 | Plan | `planFromMessage` | Cada paso pasa por `parseOperation` y una lista permitida (Cobrar, Recordar, Asistencia, Recuerda). Lo demás se descarta y se avisa. |
 | Aprobación | `Aprobar todo` / `Aprobar 1,3` → `claimPlanSteps` | Solo el plan vigente más reciente de esa operadora; cada paso se reclama una vez (atómico en Mongo). Un cobro aprobado sigue el camino normal de `Aprobar ID`. |
-| Memoria | [`memoryProblem`](../../packages/application/src/operations/memory.ts) + [`business_memory`](../../packages/adapters/mongo/src/assistant/store.ts) | Rechaza pagos, saldos, adeudos, descuentos, `$0`, enlaces y código. Lo que llega en audio, imagen o documento nunca se propone como memoria. Máximo 500 hechos activos; `Olvida` borra el contenido y deja la auditoría. |
+| Memoria | [`memoryProblem`](../../../packages/application/src/operations/memory.ts) + [`business_memory`](../../../packages/adapters/mongo/src/assistant/store.ts) | Rechaza pagos, saldos, adeudos, descuentos, `$0`, enlaces y código. Lo que llega en audio, imagen o documento nunca se propone como memoria. Máximo 500 hechos activos; `Olvida` borra el contenido y deja la auditoría. |
 
 **Pendiente:** el E2E de *prompt injection* y *memory poisoning* con WhatsApp real (hoy está cubierto por pruebas unitarias y contra Mongo real), una bitácora por llamada al LLM y la skill de adeudos, que necesita un filtro por estado en `PaymentStore`.

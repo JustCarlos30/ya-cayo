@@ -1,5 +1,7 @@
 # 0017 · Cuentas por número y alta sola
 
+> 🛠️ **Referencia técnica** · [Índice técnico](../README.md) · Explicación sin tecnicismos: [guía](../../guia/02-como-funciona.md#a-darse-de-alta)
+
 Estado: aceptada (hackatón pey, diciembre 2026).
 
 ## Contexto
