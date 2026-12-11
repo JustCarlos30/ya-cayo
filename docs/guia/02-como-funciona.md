@@ -39,24 +39,45 @@ sequenceDiagram
 
 ## B. Entrar (iniciar sesión)
 
-No hay contraseñas. **Tu número de WhatsApp es tu cuenta.**
+No hay contraseñas ni enlaces mágicos. **Tu número de WhatsApp es tu cuenta** y tu cuenta de Google es la llave de la web.
 
-1. La profesional escribe **Entrar**.
-2. Recibe un enlace de un solo uso.
-3. Lo abre, pulsa **Entrar** y vuelve al chat.
-4. Desde ese momento el bot obedece sus mensajes. Con **Salir** cierra la sesión en el chat y en la web.
+**En el chat:** escribe **Entrar**. El bot te reconoce por tu número y te contesta con la Ayuda. Con **Salir** cierras la sesión en el chat y en la web.
+
+**En la web (`/panel`):** pulsa **Entrar con Google**. La primera vez hay que vincular tu Google con tu WhatsApp:
+
+1. En WhatsApp escribe **Vincular Google** (o pídeselo al asistente con tus palabras).
+2. Te llega un enlace que sirve **una vez** y vence en **10 minutos**. Ábrelo y elige tu cuenta de Google.
+3. El bot te pregunta en WhatsApp: «¿Vinculo tu Google a\*\*\*@gmail.com?». Solo con tu **Sí vincular** queda activa.
+4. Desde entonces, **Entrar con Google** en `/panel` abre tu panel directo. **Desvincular Google** la quita.
 
 ```mermaid
-flowchart LR
-    accTitle: Iniciar sesión con el número de WhatsApp
-    accDescr: Escribir Entrar, abrir el enlace de un uso y volver al chat. Salir cierra la sesión.
-    A["Escribe «Entrar»"] --> B["Recibe enlace<br/>de un uso"] --> C["Abre y pulsa<br/>«Entrar»"] --> D["Vuelve al chat:<br/>el bot ya la reconoce"]
-    D -.->|«Salir»| E["Sesión cerrada<br/>en chat y web"]
+sequenceDiagram
+    accTitle: Vincular Google y entrar a la web
+    accDescr: La profesional pide Vincular Google en WhatsApp, entra con Google desde el enlace de un uso, confirma con Sí vincular en WhatsApp y desde entonces entra al panel con Google.
+    actor P as Profesional
+    participant W as WhatsApp (bot)
+    participant S as En Corto (web)
+    participant G as Google
+    P->>W: «Vincular Google»
+    W->>P: Enlace de un uso (10 min)
+    P->>S: Abre el enlace
+    S->>G: Elegir cuenta (solo correo)
+    G->>S: Identidad verificada
+    S->>W: Vinculación pendiente
+    W->>P: «¿Vinculo tu Google a***@gmail.com?» Sí / No
+    P->>W: «Sí vincular»
+    Note over W,S: Ya vinculada
+    P->>S: /panel → «Entrar con Google»
+    S->>G: Elegir cuenta
+    G->>S: Identidad verificada
+    S->>P: Panel abierto (su consultorio)
 ```
+
+> Aunque alguien intercepte el enlace de **Vincular Google**, no le sirve: la vinculación solo se activa con tu **Sí** desde tu WhatsApp, y el mensaje te muestra qué cuenta de Google intentó vincularse.
 
 Solo los números autorizados del consultorio pueden entrar. Un mensaje enviado **antes** de iniciar sesión no se ejecuta después: el bot pide repetirlo.
 
-Con la sesión abierta, el **panel web** también tiene la pestaña **Conexiones**:
+Cada profesional ve en el panel **solo su consultorio**: pacientes, agenda, conexiones y memoria. Con la sesión abierta, el **panel web** también tiene la pestaña **Conexiones**:
 
 - **Conectar Google Calendar** lleva directo a Google para autorizar, sin pedir otro enlace por WhatsApp: la sesión ya prueba quién es.
 - **Desconectar** pide confirmación y muestra «Desconectando…» hasta que se revoca el permiso en Google y se borra el token.

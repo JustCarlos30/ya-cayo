@@ -27,7 +27,7 @@ La infraestructura en AWS fija una restricción: **la aplicación no llama a AWS
 2. `/conectar` lee el fragmento, lo borra de la barra y hace `POST /oauth/start` al mismo origen. **Exige la sesión de la operadora** (0001) y que sea la misma operadora que pidió el enlace. Por eso un enlace reenviado no sirve en otro navegador.
 3. La API genera el `state`, el verificador PKCE y una cookie de vínculo `__Host-…; HttpOnly; SameSite=Lax`. Es Lax porque la cookie de sesión es Strict y no viaja en el regreso desde Google.
 4. `/oauth/callback` exige `state` + cookie de vínculo y consume la solicitud una sola vez. Luego cambia el código usando el verificador y **solo acepta exactamente los scopes pedidos**; si Google concede de más, revoca el token y rechaza la conexión.
-5. El ALB solo publica `/conectar`, `/conectar.js`, `/oauth/start` y `/oauth/callback`. Se les aplica el mismo límite de tasa del WAF que a `/acceso`.
+5. El ALB solo publica `/conectar`, `/conectar.js`, `/oauth/start` y `/oauth/callback`. Se les aplica el mismo límite de tasa del WAF que al login (antes `/acceso`, hoy `/login/*`, [ADR 0020](0020-login-google.md)).
 
 ### 3. Cómo se guarda el token
 

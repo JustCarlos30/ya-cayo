@@ -26,11 +26,13 @@ WhatsApp (vía Kapso) y el proveedor de pagos (pey) **firman** cada aviso. Si la
 
 ### 3. Identidad sin contraseñas
 - Solo los **números autorizados** del consultorio pueden dar órdenes.
-- Los enlaces de acceso sirven **una sola vez**, vencen pronto y viajan de forma que no quedan en el historial del navegador.
+- **Sin enlaces mágicos para entrar:** en el chat te reconoce tu número; en la web entras con **Google**. Solo pedimos tu correo verificado y te identificamos por el número interno de tu cuenta de Google, no por el correo. No guardamos contraseñas ni permisos de Google para entrar.
+- **Tu Google queda atado a tu WhatsApp:** se vincula con **Vincular Google** (enlace de un uso, 10 minutos) y **solo se activa con tu «Sí vincular»** en WhatsApp. Un enlace interceptado no basta. Una cuenta de Google sirve para una sola persona.
 - La sesión se revisa **al recibir** la orden, **antes de actuar** y **antes de responder**. Si se cerró a la mitad, se detiene.
 - **Salir** cierra la sesión en el chat y en la web al mismo tiempo.
 - En el panel, conectar Google usa la sesión web en vez de un enlace por WhatsApp, pero conserva el candado de siempre: el regreso de Google solo se acepta en el mismo navegador que lo pidió.
-- Límite de intentos: un enlace no se puede probar mil veces.
+- Límite de intentos en el login: no se puede probar mil veces.
+- Cada consultorio ve **solo sus datos** en el panel; una cuenta nunca ve pacientes, agenda ni conexiones de otra.
 
 ### 4. Aprobación humana
 La IA propone; la profesional aprueba con un botón. Los planes vencen a los 10 minutos; reagendar a un paciente, a las 2 horas.
@@ -74,7 +76,8 @@ flowchart LR
 | Pacientes: nombre, celular, consentimiento | Cobrar y recordar | Mientras el consultorio esté activo *(política de borrado pendiente)* |
 | Cobros y pagos | Comprobar quién pagó | Mientras el consultorio esté activo *(política de retención pendiente)* |
 | Conexión con Google | Leer y agendar en su calendario | Hasta desconectarla (WhatsApp o panel); el permiso de acceso se guarda **cifrado** y solo el worker puede abrirlo para revocarlo |
-| Enlaces de acceso | Iniciar sesión | Solo se guarda una huella, nunca el enlace; vencen solos |
+| Vínculo con Google | Entrar a la web | Identificador de Google y el correo **enmascarado** (a\*\*\*@gmail.com). Mientras esté activo; desvinculado o rechazado se borra a los 30 días |
+| Enlaces de vinculación y logins en curso | Vincular o entrar con Google | Solo una huella, nunca el enlace; 10 minutos de vigencia y se borran al día siguiente |
 
 **Nunca guardamos:** contraseñas, el permiso de Google sin cifrar, las cookies de sesión en el chat ni capturas de pantalla como prueba de pago.
 
@@ -103,7 +106,6 @@ flowchart LR
 ## Lo que falta (honestamente)
 
 - Política de **retención y borrado** de pacientes y cobros (derechos ARCO).
-- Que las **cuentas propias** tengan panel web (hoy solo el consultorio de la plataforma ve conexiones y memoria en el portal).
 - Ensayo de **restauración** de respaldos y alertas con responsables.
 - Verificación de Google para que la conexión al calendario no venza cada 7 días (en modo de prueba vence a los 7 días).
 

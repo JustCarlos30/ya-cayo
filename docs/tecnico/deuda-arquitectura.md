@@ -8,7 +8,7 @@ Reglas de negocio que hoy viven en adapters o apps y deberían bajar a `applicat
 
 - **Entrada de mensajes de WhatsApp** (`apps/api/src/http/routes/kapso-webhook.ts`): prioridad baja de paciente → comando de operadora (`entrar` encola login, el resto va a la cola de chat) → firma de entrega → respuestas de prueba.
 - **Canje de enlace por sesión** (`apps/api/src/http/routes/auth.ts`, `apps/api/src/business-access.ts`): resultado inválido del límite como no disponible, 429 con espera, rol fijo «operator», revocación si la operadora ya no existe.
-- **Emisión de enlaces de acceso** (`apps/worker/src/business-access.ts`): un solo uso, guardado antes de entregar, sin reintentos, candado por operadora, `LOGIN_LINK_MS`.
+- **Métodos de enlace mágico sin uso** en `BusinessAuthStore` y su adaptador Mongo (`queueLogin`, `claimLogin`, `issueLink`, `exchangeLink`, `LOGIN_LINK_MS`): la web entra con Google ([ADR 0020](asistente/0020-login-google.md)); retirarlos junto con sus pruebas de contrato.
 - **Política CEP** (`apps/worker/src/payments/cep-evidence.ts`): pie `CEP <id>`, cobro verificado con clave de rastreo y banco conocido, fecha de operación en America/Mexico_City, revalidar sesión antes de adjuntar.
 - **Interpretación** (`apps/worker/src/payments/interpret.ts`): `preview` nunca envía datos a una IA externa; orden audio → transcripción e imagen → propuesta; mensajes al usuario.
 - **Evento de pey** (`apps/api/src/main.ts`): mapeo a `rejected`/`ignored`/resultado y baja → `payments.optOut`.

@@ -2,7 +2,9 @@
 
 > 🛠️ **Referencia técnica** · [Índice técnico](README.md) · Explicación sin tecnicismos: [guía](../guia/02-como-funciona.md#b-entrar-iniciar-sesión)
 
-**Decisión de producto: web solo para autenticar; operación por WhatsApp.** El despliegue preautoriza de una a 16 operadoras para una empresa. No hay portal de uso ni de envíos. El paciente responde desde el chat de prueba sin iniciar sesión y sin permisos de operadora. Esta decisión supera las instrucciones anteriores de operar mediante botones o endpoints HTTP de empresa.
+> **Actualización ([ADR 0020](asistente/0020-login-google.md)):** ya no hay enlace mágico. «Entrar» abre la sesión del chat directo y la web (`/panel`) se abre con **Entrar con Google**, vinculado antes con «Vincular Google» y confirmado con «Sí vincular» en WhatsApp.
+
+**Decisión de producto: la operación diaria sigue en WhatsApp.** El despliegue preautoriza de una a 16 operadoras para una empresa. No hay portal de uso ni de envíos. El paciente responde desde el chat de prueba sin iniciar sesión y sin permisos de operadora. Esta decisión supera las instrucciones anteriores de operar mediante botones o endpoints HTTP de empresa.
 
 ## Recorrido de Mariana
 
@@ -10,14 +12,7 @@
 flowchart TD
     start["Operadora: Entrar en el WhatsApp del negocio"] --> allowed{"¿Número preautorizado y texto firmado reciente?"}
     allowed -->|No| no["No obtiene acceso de empresa"]
-    allowed -->|Sí| link["Recibe enlace de un uso en ese chat"]
-    link --> web["Abre /acceso y pulsa Entrar"]
-    web --> quota{"¿Canje permitido y enlace vigente?"}
-    quota -->|429| wait["Espera Retry-After y pulsa Entrar otra vez"]
-    wait --> web
-    quota -->|Inválido| start
-    quota -->|Sí| back["Vuelve al chat; cookie solo en navegador"]
-    back --> help["Ayuda → Uso"]
+    allowed -->|Sí| help["Sesión del chat abierta: Ayuda → Uso"]
     help --> reminder["Recordatorio; espera y revisa el chat del paciente"]
     reminder --> confirmation["Confirmación; espera y revisa"]
     confirmation --> patient["Paciente: Confirmo o Reprogramar"]
@@ -47,14 +42,12 @@ sequenceDiagram
     participant W as Worker
     participant B as Navegador
     K->>A: POST /webhooks/kapso, texto Entrar firmado reciente
-    A->>M: business_auth_requests, operadora preautorizada
-    A-->>K: 200, sin enlace en el ACK
-    W->>M: Reclamar solicitud y guardar hash de enlace
-    W-->>K: Enlace de un uso en live
-    B->>A: GET /acceso, clic y POST /auth/exchange
-    A->>M: Reservar cuota y canjear enlace atómicamente
-    A-->>B: Cookie HttpOnly; identidad, sin métricas ni envíos
-    Note over B,K: Volver al chat; nunca copiar cookies
+    A->>M: business_auth_requests: sesión del chat, operadora preautorizada
+    A->>M: Encolar Ayuda
+    W-->>K: Ayuda + «Entrar con Google en /panel»
+    B->>A: /panel → Entrar con Google (ADR 0020)
+    A->>M: Identidad Google vinculada y activa → sesión
+    A-->>B: Cookie HttpOnly; misma sesión, revocable con Salir
     K->>A: Nuevo texto firmado: Uso o Recordatorio
     A->>M: operator_chat_commands con grant vigente al recibir
     W->>M: Reclamar y revalidar operadora, ámbito y grant
@@ -65,7 +58,7 @@ sequenceDiagram
     W->>M: Revocar sesiones activas de la operadora
 ```
 
-El enlace dura **10 minutos**, es de un uso y viaja en el fragmento de la URL; abrir el GET o la vista previa de WhatsApp no lo consume. El script retira el fragmento y el canje requiere clic. La sesión dura **8 horas**. La web usa `GET /auth/me` para verificar identidad y `POST /auth/logout` para cerrar sesión; el cierre revoca todas las sesiones activas de la operadora en ese ámbito. No cancela envíos ya hechos ni cubre cobros CoDi.
+La sesión dura **8 horas**. El chat y la web comparten el grant de la operadora. La web usa `GET /auth/me` para verificar identidad y `POST /auth/logout` para cerrar sesión; el cierre revoca todas las sesiones activas de la operadora en ese ámbito. No cancela envíos ya hechos ni cubre cobros CoDi.
 
 Los comandos solo se decodifican como **texto** entrante de una operadora preautorizada, con firma válida, canal correcto y timestamp entre cinco minutos de antigüedad y un minuto futuro. El worker reclama comandos recientes, verifica la lista actual de operadoras y el grant al procesar, vuelve a comprobar autorización antes del envío de plantilla y antes de devolver datos. Un botón, una cookie pegada o el texto de un paciente no conceden ese permiso.
 
@@ -73,14 +66,14 @@ Los comandos solo se decodifican como **texto** entrante de una operadora preaut
 
 | Contexto | Rutas actuales |
 | --- | --- |
-| Empresa, tanto `preview` como `live` | `GET /acceso`, `/acceso.js`, `/acceso.css`; `POST /auth/exchange`; `GET /auth/me`; `POST /auth/logout`. Solo autenticación. |
+| Empresa, tanto `preview` como `live` | `GET /auth/me`; `POST /auth/logout`; con cobros: `/panel`, `/panel/api/*`; con cliente OAuth: `POST /login/start`, `GET /login/callback`, `/vincular`, `/vincular.js`, `/conectar`, `/oauth/*`. `/acceso` y `POST /auth/exchange` ya no existen (404). |
 | Técnico | `GET /health` y `POST /webhooks/kapso`; no son operaciones de la operadora. |
 | Empresa: rutas ausentes | `/empresa/uso`, `/templates`, `/template-tests`, `/template-tests/:id`, `/test-chat/replies/latest`: **404**, aun con cookie válida o Bearer. |
 | Laboratorio `preview` sin empresa | `GET /templates`, `POST /template-tests`, `GET /template-tests/:id` y, con receptor configurado y Bearer local, `GET /test-chat/replies/latest`. No es el flujo de empresa. |
 
 ## Panel web
 
-Con cobros activos, la página de acceso muestra **Abrir mi panel**, que lleva a `/panel`, con dos pestañas:
+Con cobros activos, `/panel` muestra **Entrar con Google** sin sesión y, con sesión, las pestañas del consultorio **de la sesión** (el propio de cada cuenta; el de la plataforma para las fijas):
 
 - **Pacientes:** lista y búsqueda, alta o corrección de uno, e **importar lista**: se pega texto (Excel, notas, contactos), se ve una tabla editable con los errores marcados y se guarda todo junto. Si una fila es inválida no se guarda ninguna. El consentimiento se marca por paciente.
 - **Agenda:** cobros y citas del día, con estado de pago y asistencia. Solo muestra los últimos 4 dígitos del teléfono.
@@ -89,10 +82,10 @@ Con cobros activos, la página de acceso muestra **Abrir mi panel**, que lleva a
 
 ## Probar y conectar
 
-- **Demo sintética CLI:** desde la raíz, `pnpm e2e --all`. Necesita Node ≥20, pnpm 9 y Docker Compose. El runner mantiene **un solo stack** aislado; autentica una operadora sintética, continúa con plantillas y respuestas usando ese mismo chat y cierra sesión al final. En `preview` el worker escribe enlaces y respuestas en archivos privados del contenedor; el runner los consume sin imprimir credenciales. Para iterar solo acceso: `pnpm e2e --flow business-access`.
+- **Demo sintética CLI:** desde la raíz, `pnpm e2e --all`. Necesita Node ≥20, pnpm 9 y Docker Compose. El runner mantiene **un solo stack** aislado; abre la sesión del chat de una operadora sintética con «Entrar» (comprueba que no llega enlace y que `/acceso` y `/auth/exchange` dan 404), continúa con plantillas y respuestas usando ese mismo chat y cierra sesión al final. En `preview` el worker escribe las respuestas en archivos privados del contenedor; el runner los consume sin imprimir credenciales. Para iterar solo acceso: `pnpm e2e --flow business-access`.
 - **Número real:** inyecta privadamente `TEMPLATE_TEST_MODE=live`, `BUSINESS_ID`, `BUSINESS_OPERATOR_PHONES` (números internacionales separados por comas), `BUSINESS_PUBLIC_ORIGIN` (origen HTTPS propio), `KAPSO_PHONE_NUMBER_ID`, `KAPSO_WEBHOOK_SECRET` y `KAPSO_API_KEY`. Aplica la configuración a API y worker según [`.env.example`](../../.env.example). Usa `API_MONGO_URI` y `WORKER_MONGO_URI` con TLS verificado y credenciales SCRAM de mínimo privilegio; el Mongo de desarrollo no satisface `live`.
-- **Volver al chat:** `BUSINESS_CHAT_PHONE` es opcional y designa el **teléfono público internacional del negocio**, no el ID del número en Kapso ni el teléfono de la operadora o del paciente. Si está configurado, tras el canje aparece **Volver al chat de WhatsApp del negocio**. Si no, cierra la página y vuelve a la conversación original. La cookie permanece en el navegador y no viaja en el enlace de vuelta.
-- **Kapso:** webhook del número, formato `kapso`, versión `v2`, sin buffering, evento `whatsapp.message.received`, destino `https://TU-ORIGEN/webhooks/kapso`. El proxy sirve `/acceso`, sus recursos y las tres rutas `/auth/*` anteriores en el mismo origen; enruta el webhook y restringe la salud según la operación del entorno. No publiques Mongo ni el worker ni añadas rutas operativas al proxy.
+- **Número del bot:** `BUSINESS_CHAT_PHONE` es opcional y designa el **teléfono público internacional del negocio** (lo usa el alta para volver al chat), no el ID del número en Kapso ni el teléfono de la operadora o del paciente.
+- **Kapso:** webhook del número, formato `kapso`, versión `v2`, sin buffering, evento `whatsapp.message.received`, destino `https://TU-ORIGEN/webhooks/kapso`. El proxy sirve las rutas del portal (`/panel`, `/login/*`, `/vincular`, `/auth/me`, `/auth/logout`, …) en el mismo origen; enruta el webhook y restringe la salud según la operación del entorno. No publiques Mongo ni el worker ni añadas rutas operativas al proxy.
 - **Prueba real de un chat sin portal:** sigue [plantillas](prueba-plantillas.md#2-verlas-en-whatsapp-de-verdad). Para solo autenticar y consultar Ayuda/Uso no necesitas paciente ni plantillas aprobadas: «Entrar» abre la conversación de la operadora y el worker responde con texto.
 
 No se da de alta al primer remitente como dueño ni se verifica titularidad bancaria. Para cambiar o retirar un número, actualiza la lista privada y reaplica en API y worker. Consulta [modelos e índices](modelos.md) y [cuotas, proxy e incidentes](../../SECURITY.md#operación-de-acceso).
