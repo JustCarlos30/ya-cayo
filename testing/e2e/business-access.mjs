@@ -7,63 +7,33 @@ export async function runBusinessAccess(env, readPrivate) {
   const { request } = chat;
   const origin = env.BUSINESS_PUBLIC_ORIGIN;
   assert.ok(origin === "http://localhost:3000", "Origen preview conocido");
-  const post = (body, cookie) => ({
+  const post = (body) => ({
     method: "POST",
-    headers: {
-      "content-type": "application/json",
-      origin,
-      ...(cookie ? { cookie } : {}),
-    },
+    headers: { "content-type": "application/json", origin },
     body: JSON.stringify(body),
   });
-  let cookie;
   let active = false;
-  const me = (status) => request("/auth/me", status, { headers: { cookie } });
+  // «Entrar» firmado por WhatsApp abre la sesión del chat y contesta la Ayuda:
+  // ya no hay enlace web de un uso (ADR 0020).
   async function login() {
-    await chat.deliver(chat.message("Entrar"), ["login_requested"]);
-    let link;
-    const prefix = `${origin}/acceso#`;
-    const validLink = (value) =>
-      value?.startsWith(prefix) &&
-      /^[A-Za-z0-9_-]{43}$/.test(value.slice(prefix.length));
-    const deadline = Date.now() + 30000;
-    while (Date.now() < deadline) {
-      link = await chat.readLink();
-      if (validLink(link)) break;
-      await sleep(100);
-    }
-    assert.ok(validLink(link), "Enlace privado nuevo del worker");
-    await request("/acceso", 200);
-    const token = link.slice(prefix.length);
-    const exchange = await request("/auth/exchange", 200, post({ token }));
-    const issued = exchange.headers.get("set-cookie");
+    const help = await chat.send("Entrar");
     assert.ok(
-      /^yacayo-business-preview=[A-Za-z0-9_-]{43};/.test(issued ?? "") &&
-        issued.includes("HttpOnly") &&
-        issued.includes("SameSite=Strict"),
-      "Cookie de sesión preview",
+      ["Uso", "Salir"].every((text) => help.includes(text)) &&
+        !help.includes("/acceso") &&
+        !/#[A-Za-z0-9_-]{43}/.test(help),
+      "Entrar contesta la Ayuda, sin enlace web",
     );
-    cookie = issued.split(";")[0];
     active = true;
-    const identity = await (await me(200)).json();
-    assert.deepEqual(identity, {
-      businessId: env.BUSINESS_ID,
-      role: "operator",
-    });
-    return token;
   }
   // This cleanup is shared with the runner and can only revoke once.
   async function logout() {
     if (!active) return;
     active = false;
     assert.match(await chat.send("Salir"), /sesión cerrada/i);
-    await me(401);
+    await request("/auth/me", 401);
     await chat.absent();
-    await chat.absent(cookie);
     await chat.denied("Uso");
-    console.log(
-      "Empresa: Salir desde WhatsApp revoca el acceso del chat y del navegador.",
-    );
+    console.log("Empresa: Salir desde WhatsApp revoca la sesión.");
   }
   try {
     await chat.absent();
@@ -72,17 +42,12 @@ export async function runBusinessAccess(env, readPrivate) {
       headers: { authorization: `Bearer ${env.TEMPLATE_TEST_TOKEN}` },
     });
     await chat.denied("Recordatorio");
-    const token = await login();
-    let limited = await request("/auth/exchange", [401, 429], post({ token }));
-    if (limited.status === 401)
-      limited = await request("/auth/exchange", 429, post({ token }));
-    const retry = Number(limited.headers.get("retry-after"));
-    assert.ok(
-      retry >= 1 && retry <= 60 && !limited.headers.has("set-cookie"),
-      "Canje repetido limitado sin emitir sesión",
-    );
+    // El magic link web ya no existe: ni la página ni su canje.
+    await request("/acceso", 404);
+    await request("/auth/exchange", 404, post({ token: "x".repeat(43) }));
+    await login();
+    await request("/auth/me", 401);
     await chat.absent();
-    await chat.absent(cookie);
     // WhatsApp delivers whole seconds. Use the first unambiguously post-login
     // timestamp; the delayed pre-login case is covered in the Mongo contract.
     await sleep(1005 - (Date.now() % 1000));
@@ -125,7 +90,7 @@ export async function runBusinessAccess(env, readPrivate) {
       "Operador no se registra como paciente",
     );
     console.log(
-      "Empresa: autenticación web, 429, rutas ausentes y comandos WhatsApp verificados.",
+      "Empresa: Entrar sin enlace web, rutas ausentes y comandos WhatsApp verificados.",
     );
     return { chat, logout };
   } catch (error) {

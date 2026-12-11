@@ -2,7 +2,7 @@
 
 > 🛠️ **Referencia técnica** · [Índice técnico](README.md) · Explicación sin tecnicismos: [guía](../guia/05-arquitectura.md)
 
-**Superficies:** la operación diaria ocurre en WhatsApp. El portal web sirve para alta (`/alta`), acceso (`/acceso`), conexiones (`/conectar`) y pacientes y agenda (`/panel`). Las rutas internas de diagnóstico (`/empresa/uso`, `/templates`, `/template-tests`, `/test-chat/replies/latest`) siguen devolviendo 404 en empresa, incluso con cookie.
+**Superficies:** la operación diaria ocurre en WhatsApp. El portal web sirve para alta (`/alta`), vincular Google (`/vincular`), conexiones (`/conectar`) y pacientes y agenda (`/panel`, con **Entrar con Google**, [ADR 0020](asistente/0020-login-google.md)). Ya no hay enlace mágico `/acceso`. Las rutas internas de diagnóstico (`/empresa/uso`, `/templates`, `/template-tests`, `/test-chat/replies/latest`) siguen devolviendo 404 en empresa, incluso con cookie.
 
 Un monorepo TypeScript con pnpm y Turbo, API y worker Node desplegables y MongoDB. La base YC-01 de taller es histórica; la integración actual del consultorio prueba dos plantillas de cita en un solo chat. [Guía ejecutable](prueba-plantillas.md): `Entrar → web → volver al chat → Ayuda → Uso → Recordatorio → Confirmación → Última respuesta → Salir`, esperando cada resultado. «Confirmo» del paciente no acredita un pago.
 

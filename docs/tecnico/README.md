@@ -8,7 +8,7 @@
 | --- | --- |
 | [Arquitectura del código](architecture.md) | Capas, puertos, adaptadores y flujos de cola |
 | [Modelos](modelos.md) | Colecciones, índices, estados y retención |
-| [Acceso de la operadora](acceso-empresa.md) | Enlace de un uso, sesión y grant |
+| [Acceso de la operadora](acceso-empresa.md) | Sesión del chat y grant; la web entra con Google ([ADR 0020](asistente/0020-login-google.md)) |
 | [Deuda de arquitectura](deuda-arquitectura.md) | Reglas por mover de capa |
 
 ## Decisiones (ADR)
@@ -21,6 +21,7 @@
 | [0017](asistente/0017-cuentas-y-alta.md) | Cuentas y alta |
 | [0018](asistente/0018-conexiones-mcp.md) | Conexiones por MCP: Google Calendar con lista fija de herramientas |
 | [0019](asistente/0019-flujo-paciente.md) | Flujo del paciente: push o QR, confirmar o reagendar |
+| [0020](asistente/0020-login-google.md) | Entrar con Google, atado al WhatsApp; panel por consultorio |
 
 ## Integraciones
 

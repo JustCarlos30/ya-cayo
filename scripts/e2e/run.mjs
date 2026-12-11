@@ -166,10 +166,7 @@ async function run() {
       try {
         if (id === "business-access") {
           session = await runBusinessAccess(env, (operatorId, kind) => {
-            if (
-              !/^[a-f0-9]{64}$/.test(operatorId) ||
-              !["link", "reply"].includes(kind)
-            )
+            if (!/^[a-f0-9]{64}$/.test(operatorId) || kind !== "reply")
               throw new Error("Lectura privada inválida");
             return docker(
               [

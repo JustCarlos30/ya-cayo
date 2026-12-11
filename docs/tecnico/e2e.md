@@ -2,7 +2,7 @@
 
 > 🛠️ **Referencia técnica** · [Índice técnico](README.md) · Explicación sin tecnicismos: [guía](../guia/04-seguridad.md#controles-automáticos-en-cada-cambio)
 
-**Decisión de producto:** empresa opera por WhatsApp; la web solo autentica mediante `/acceso` y sus recursos, `POST /auth/exchange`, `GET /auth/me`, `POST /auth/logout`. No hay portal ni endpoints operativos HTTP de empresa, aun con cookie. `/health` y `/webhooks/kapso` son técnicos; únicamente `preview` sin empresa conserva diagnósticos HTTP. Esto supera el recorrido anterior de portal.
+**Decisión de producto:** empresa opera por WhatsApp; «Entrar» abre la sesión del chat sin enlace web y la web se abre con Google ([ADR 0020](asistente/0020-login-google.md)). El E2E comprueba que `/acceso` y `POST /auth/exchange` responden 404. No hay portal ni endpoints operativos HTTP de empresa, aun con cookie. `/health` y `/webhooks/kapso` son técnicos; únicamente `preview` sin empresa conserva diagnósticos HTTP. Esto supera el recorrido anterior de portal.
 
 **Cada cambio de comportamiento señala un recorrido que lo cubre.** Primero reutiliza un E2E y comprueba el resultado visible para el usuario. Añade otro solo si cambia la experiencia o el que existe puede seguir pasando con el comportamiento nuevo roto. Validaciones de campos, variantes de firma y errores de transporte se prueban en dominio o adaptador; no necesitan un arranque de Docker por caso.
 
@@ -26,7 +26,7 @@ pnpm e2e --all                    # Regresión completa
 
 Desde la raíz, con Node ≥20, pnpm 9 y Docker Compose, ejecuta **`pnpm e2e --all`** sin levantar Compose antes. El orden registrado es `business-access → templates → kapso-replies`. El primer flujo autentica y devuelve el chat simulado; los otros dos siguen ese mismo chat y la misma empresa/modo en el stack ya arrancado. No se crean tres entornos ni se vuelve al HTTP operativo tras autenticar.
 
-La secuencia de producto ensayada es **Entrar → web → volver al chat → Ayuda → Uso → Recordatorio → Confirmación → Última respuesta → Salir**. La CLI fabrica webhooks de texto firmado reciente de una operadora preautorizada y de un paciente distinto. El worker entrega enlaces y respuestas en archivos privados de `preview`; el runner los lee sin imprimir tokens/cookies. No es automatización de un navegador ni una prueba real de WhatsApp. Una cookie nunca se pega al chat. `BUSINESS_CHAT_PHONE` solo designa el teléfono público internacional opcional del negocio para volver; no el ID de Kapso ni el paciente. Ver [el retorno manual actual](acceso-empresa.md#probar-y-conectar).
+La secuencia de producto ensayada es **Entrar → Ayuda → Uso → Recordatorio → Confirmación → Última respuesta → Salir**. La CLI fabrica webhooks de texto firmado reciente de una operadora preautorizada y de un paciente distinto. El worker entrega las respuestas en archivos privados de `preview`; el runner los lee sin imprimir tokens. No es automatización de un navegador ni una prueba real de WhatsApp. Entrar con Google no se recorre en E2E (necesita Google real): lo cubren pruebas de casos de uso, rutas y contrato con Mongo ([ADR 0020](asistente/0020-login-google.md)).
 
 `Uso` comprueba **solicitudes, aceptadas por Kapso, respuestas únicas**: dos previews suman dos solicitudes, cero aceptaciones reales; redeliveries no duplican solicitudes ni respuestas. `Confirmo` del paciente se clasifica como respuesta, no como pago o autorización CoDi. `Salir` invalida también la web; logout web invalida también el chat y las sesiones activas de esa operadora en el ámbito. Eso no cubre cobros CoDi ni revierte efectos ya enviados.
 
@@ -40,6 +40,6 @@ El [selector](../../scripts/e2e/impact.mjs) incluye archivos staged, no staged, 
 
 [Ver la selección por impacto en Archify](../archify/e2e.html).
 
-`business-access` también verifica canje repetido con enlace sintético: la autenticación web recibe `429` y `Retry-After`, no una segunda sesión. La concurrencia de cuotas y el cambio de minuto se prueban con Mongo real y reloj controlado en [CybOps](../../SECURITY.md), no multiplicando los E2E.
+`business-access` también verifica que ya no existe el enlace mágico: «Entrar» no manda enlace y `/acceso` y `POST /auth/exchange` dan 404. La concurrencia de cuotas y el cambio de minuto se prueban con Mongo real y reloj controlado en [CybOps](../../SECURITY.md), no multiplicando los E2E.
 
 Para acreditar recepción real, sigue [la prueba de un chat sin portal](prueba-plantillas.md#2-verlas-en-whatsapp-de-verdad): producción, plantillas aprobadas, operadora/paciente separados, autenticación y comandos secuenciales. El resultado sintético no acredita ese envío ni una integración de pagos.

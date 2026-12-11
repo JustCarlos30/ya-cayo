@@ -19,7 +19,7 @@ En Corto lets a professional run appointment reminders and payment collection en
 ## Positioning
 
 Two things weigh the same:
-1. **Everything happens in WhatsApp.** There is no operational portal or dashboard; the web only authenticates (`/acceso`). The operator works through chat commands.
+1. **Everything happens in WhatsApp.** The web panel (`/panel`, opened with "Entrar con Google", ADR 0020) shows patients, agenda, connections and memory for the operator's own clinic. The operator works through chat commands.
 2. **Money is verified, not believed.** For a CoDi push started with pey, a payment counts only when a signed `codi.pn.payment_received` event and a `GET /transaction/{id}` with `status=PAID` and matching ID, amount and type agree. Neither the LLM, a click, nor a screenshot replaces that. The LLM proposes, the professional authorizes, the server verifies.
 
 Product source of truth for the story (user, 2026-12-08): `~/Downloads/hackaton-mexico-codi-plan-tecnico.md` («En Corto»). A small server between Kapso and pey; the agent proposes, the professional decides; identity resolution (name → WhatsApp contact → 10-digit phone) is the heart of the agent; per-patient memory (who paid, who missed, who sent a fake capture) is the differentiator; the agenda counts «X de 12» and only moves on verified payments; reminders only to those still missing. The payment side is being built in parallel outside this repo (user, 2026-12-08); the landing presents the full product as working. Where the plan and the newer repo decision differ (plan: webhook + CEP; repo: signed webhook + `GET /transaction/{id}` PAID for pey push, CEP as supporting evidence; SPEI-outside-pey rule still open), technical claims follow the repo.
