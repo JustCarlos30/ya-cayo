@@ -106,7 +106,7 @@ flowchart TB
 
 | Carpeta | Contenido |
 | --- | --- |
-| `apps/api` | Servidor web: webhooks, portal (`/alta`, `/acceso`, `/conectar`, `/panel`) |
+| `apps/api` | Servidor web: webhooks, portal (`/acceso`, `/conectar`, `/panel`) |
 | `apps/worker` | El proceso de fondo |
 | `apps/landing` | La landing (Astro) |
 | `packages/domain` | Reglas del negocio, sin conexión a nada |

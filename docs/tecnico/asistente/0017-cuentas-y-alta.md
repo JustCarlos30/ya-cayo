@@ -17,7 +17,7 @@ decide el modo, nunca el modelo**:
 
 | Modo | Quién | Qué hace |
 | --- | --- | --- |
-| Prospecto | Número desconocido | Conversa, toma nombre y consultorio, manda el enlace de alta |
+| Prospecto | Número desconocido | Conversa y crea la cuenta en el chat; se activa con su «Sí» |
 | Operadora | Cuenta activa | Lo de siempre: agenda, pacientes, cobros con «Sí» |
 | Fija | Teléfonos de la configuración | Igual que operadora, sobre el consultorio de la plataforma |
 
@@ -45,16 +45,27 @@ activa una cuenta.
   cuenta en estado `prospecto`. Límite: 30 mensajes por prospecto al día y 300
   prospectos nuevos al día (protege el costo del modelo).
 - El agente prospecto tiene una persona propia y una sola herramienta:
-  `crear_enlace_alta(nombre, consultorio)`. No ve datos de nadie ni cobra.
-- El enlace de alta es de un solo uso, vence en 24 h y solo se guarda su hash.
+  `preparar_alta(nombre, consultorio, especialidad?, precio, anticipo, clabe, titular)`.
+  No ve datos de nadie ni cobra.
 
-### Alta
+### Alta (por chat, desde el 11 dic 2026)
 
-Página `/alta` con el diseño de la landing, un solo formulario:
-nombre, consultorio, especialidad, precio de consulta, anticipo, CLABE y titular.
-Al enviarlo la cuenta pasa a `activa` con su propio `businessId` y el usuario
-vuelve a WhatsApp. Google Calendar y coexistencia se conectan después, desde el
-chat, sin bloquear el alta.
+Antes era una página `/alta` con formulario y enlace de un uso; se quitó para
+que todo pase en el chat.
+
+1. El agente pide los datos platicando y llama a `preparar_alta`.
+2. El servidor los valida con `parseSignup` (CLABE con dígito verificador,
+   anticipo ≤ precio…). Si algo falla, la herramienta devuelve el primer error y
+   el agente pide solo ese dato. Si pasan, se guardan como borrador (`draft`) en
+   la cuenta del prospecto.
+3. El sistema (no el modelo) agrega el resumen con la CLABE enmascarada (··1234)
+   y los botones **Sí / No**.
+4. **Sí** → `confirmSignup` revalida el borrador y activa la cuenta de forma
+   atómica (`status: prospecto` → `activa`) con su propio `businessId`. El modelo
+   no participa en ese paso. **No** borra el borrador y el agente pregunta qué corregir.
+5. La persona escribe **Entrar** para abrir su sesión y empieza a operar.
+
+Google Calendar y coexistencia se conectan después, desde el chat, sin bloquear el alta.
 
 ### Cobros
 

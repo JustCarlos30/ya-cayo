@@ -13,27 +13,31 @@ Seis recorridos cubren todo el producto. Cada uno tiene sus pasos y un diagrama.
 
 ## A. Darse de alta
 
+Todo pasa en el mismo chat, con un agente. No hay formularios ni páginas.
+
 1. La profesional le escribe al número de En Corto por WhatsApp.
-2. El bot le explica el producto y le manda **un enlace de un solo uso**.
-3. En la página `/alta` llena: su nombre, el consultorio, el precio de la consulta, el anticipo (opcional) y la CLABE donde recibe el dinero.
-4. Acepta el aviso de privacidad y vuelve a WhatsApp. Ya puede cobrar.
+2. El agente le explica el producto y, platicando, le pide: su nombre y el de su consultorio, el precio de la consulta, el anticipo (opcional) y la CLABE donde recibe el dinero.
+3. El servidor revisa los datos (por ejemplo, que la CLABE sea válida) y le manda un **resumen con botones Sí / No**. La CLABE solo aparece con sus últimos 4 dígitos.
+4. Con **Sí** se crea su cuenta, con su propio consultorio. Escribe **Entrar** y ya puede cobrar.
 
 ```mermaid
 sequenceDiagram
-    accTitle: Alta de una profesional
-    accDescr: La profesional escribe al bot, recibe un enlace de un uso, llena su consultorio en la web y vuelve a WhatsApp.
+    accTitle: Alta de una profesional por chat
+    accDescr: La profesional platica con el agente, el servidor valida sus datos, le muestra un resumen y la cuenta se crea solo cuando ella responde Sí.
     actor P as Profesional
-    participant W as WhatsApp (bot)
-    participant S as Página /alta
-    P->>W: «Hola»
-    W->>P: Qué es En Corto + enlace de un solo uso
-    P->>S: Abre el enlace
-    S->>P: Formulario (consultorio, precio, anticipo, CLABE)
-    P->>S: Guarda
-    S->>P: «¡Listo!» + botón «Volver a WhatsApp»
+    participant A as Agente de alta (WhatsApp)
+    participant S as Servidor
+    P->>A: «Hola»
+    A->>P: Qué es En Corto + ¿cómo te llamas y tu consultorio?
+    P->>A: Nombre, consultorio, precio, anticipo, CLABE
+    A->>S: preparar_alta(datos)
+    S-->>A: Datos válidos (o cuál falta corregir)
+    A->>P: Resumen + [Sí, hazlo] [No]
+    P->>A: Sí
+    S->>P: «Tu cuenta ya está lista»
 ```
 
-> El enlace sirve **una sola vez** y vence. Si alguien lo reenvía, ya no funciona.
+> El agente **no puede crear la cuenta por su cuenta**: solo prepara el resumen. La cuenta se crea en el servidor cuando ella responde **Sí**.
 
 ---
 
