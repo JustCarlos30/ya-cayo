@@ -1,6 +1,8 @@
 # Arquitectura de En Corto
 
-**Decisión de producto:** empresa opera por WhatsApp; la web solo autentica mediante `/acceso`, `POST /auth/exchange`, `GET /auth/me` y `POST /auth/logout`. No hay endpoints HTTP operativos de empresa, aun con cookie. `/health` y `/webhooks/kapso` son técnicos; solo `preview` sin empresa conserva diagnósticos HTTP. Las instrucciones anteriores de portal operativo quedan superadas.
+> 🛠️ **Referencia técnica** · [Índice técnico](README.md) · Explicación sin tecnicismos: [guía](../guia/05-arquitectura.md)
+
+**Superficies:** la operación diaria ocurre en WhatsApp. El portal web sirve para alta (`/alta`), acceso (`/acceso`), conexiones (`/conectar`) y pacientes y agenda (`/panel`). Las rutas internas de diagnóstico (`/empresa/uso`, `/templates`, `/template-tests`, `/test-chat/replies/latest`) siguen devolviendo 404 en empresa, incluso con cookie.
 
 Un monorepo TypeScript con pnpm y Turbo, API y worker Node desplegables y MongoDB. La base YC-01 de taller es histórica; la integración actual del consultorio prueba dos plantillas de cita en un solo chat. [Guía ejecutable](prueba-plantillas.md): `Entrar → web → volver al chat → Ayuda → Uso → Recordatorio → Confirmación → Última respuesta → Salir`, esperando cada resultado. «Confirmo» del paciente no acredita un pago.
 
@@ -8,11 +10,11 @@ Un monorepo TypeScript con pnpm y Turbo, API y worker Node desplegables y MongoD
 
 | Capa | Responsabilidad en la prueba |
 | --- | --- |
-| [Domain](../packages/domain/src/index.ts) | Plantillas, modos y estados. No conoce HTTP, Mongo, Kapso ni variables de entorno. |
-| [Application](../packages/application/src/index.ts) | `processNextOperatorCommand` coordina `OperatorChatStore`, `TemplateStore` y `TemplateSender`; revalida el grant antes de efectos y de devolver datos. `enqueueTemplateTest` prepara el trabajo; `recordTestReply` clasifica respuestas con `TestReplyStore`. `processNextTemplate` sirve al laboratorio sin empresa. |
-| [Adaptador Mongo](../packages/adapters/mongo/src/index.ts) | Implementa el almacenamiento, la reclamación atómica del trabajo y su resultado. |
-| [Adaptador Kapso](../packages/adapters/kapso/src/index.ts) | Implementa el envío a un único destinatario. Para esta prueba usa el REST documentado, con un POST sin reintentos automáticos. |
-| [API](../apps/api/src/main.ts) y [worker](../apps/worker/src/main.ts) | Son los puntos de composición: leen [configuración](../packages/config/src/index.ts), crean adaptadores e inyectan los puertos. El worker usa la API key de envío de Kapso; la API solo necesita el secreto de firma para recibir. |
+| [Domain](../../packages/domain/src/index.ts) | Plantillas, modos y estados. No conoce HTTP, Mongo, Kapso ni variables de entorno. |
+| [Application](../../packages/application/src/index.ts) | `processNextOperatorCommand` coordina `OperatorChatStore`, `TemplateStore` y `TemplateSender`; revalida el grant antes de efectos y de devolver datos. `enqueueTemplateTest` prepara el trabajo; `recordTestReply` clasifica respuestas con `TestReplyStore`. `processNextTemplate` sirve al laboratorio sin empresa. |
+| [Adaptador Mongo](../../packages/adapters/mongo/src/index.ts) | Implementa el almacenamiento, la reclamación atómica del trabajo y su resultado. |
+| [Adaptador Kapso](../../packages/adapters/kapso/src/index.ts) | Implementa el envío a un único destinatario. Para esta prueba usa el REST documentado, con un POST sin reintentos automáticos. |
+| [API](../../apps/api/src/main.ts) y [worker](../../apps/worker/src/main.ts) | Son los puntos de composición: leen [configuración](../../packages/config/src/index.ts), crean adaptadores e inyectan los puertos. El worker usa la API key de envío de Kapso; la API solo necesita el secreto de firma para recibir. |
 
 **Regla para cada servicio:** las dependencias de código apuntan hacia dentro. `domain` no importa otras capas; `application` usa el dominio y define los puertos que necesita. HTTP, bases de datos y SDK de proveedores quedan fuera de ambas capas. Los adaptadores implementan los puertos y cada `apps/*/src/main.ts` elige qué adaptadores inyectar. Así se puede probar el caso de uso sin arrancar Docker.
 
@@ -64,11 +66,11 @@ flowchart TD
 
 El destinatario se fija en el worker con `KAPSO_TEST_TO`. `accepted` acredita aceptación por Kapso; la recepción se comprueba en el chat. Si el worker cae después de reclamar el trabajo, puede quedar en `processing`; ni ese caso ni `unknown` disparan un reenvío automático. La autorización se comprueba antes de actuar y antes de devolver datos; una revocación no deshace efectos ya realizados.
 
-En [Compose](../compose.yaml) solo se publica la API en `127.0.0.1`; Mongo 7 y el worker se comunican por la red interna. Las imágenes de Node ejecutan el código compilado como usuario no root.
+En [Compose](../../compose.yaml) solo se publica la API en `127.0.0.1`; Mongo 7 y el worker se comunican por la red interna. Las imágenes de Node ejecutan el código compilado como usuario no root.
 
 ## Respuesta del chat de prueba
 
-**Implementado.** [Kapso](../packages/adapters/kapso/src/receiver.ts) adapta los bytes de entrada al [caso de uso](../packages/application/src/use-cases/record-test-reply.ts). El E2E `kapso-replies` ensaya el callback con datos sintéticos y persistencia real. Una respuesta no se atribuye a la última plantilla ni confirma por sí sola una cita o un pago.
+**Implementado.** [Kapso](../../packages/adapters/kapso/src/receiver.ts) adapta los bytes de entrada al [caso de uso](../../packages/application/src/use-cases/record-test-reply.ts). El E2E `kapso-replies` ensaya el callback con datos sintéticos y persistencia real. Una respuesta no se atribuye a la última plantilla ni confirma por sí sola una cita o un pago.
 
 ```mermaid
 flowchart TD
@@ -92,6 +94,6 @@ La demo sintética CLI `pnpm e2e --all` usa un solo stack aislado, autentica pri
 
 ## Siguiente integración
 
-La siguiente integración es asociar la respuesta a una cita autorizada y, con cuenta de pey activa, probar un push de $0.01. `POST /webhooks/pey` sigue pendiente. El pago se verificará mediante la [regla de firma y consulta a pey](integrations/verificacion-pagos.md), independientemente del LLM. Ver [dudas del plan](dudas-hackaton.md), [roadmap](roadmap.md) y [flujo Git](git-workflow.md).
+La siguiente integración es asociar la respuesta a una cita autorizada y, con cuenta de pey activa, probar un push de $0.01. `POST /webhooks/pey` sigue pendiente. El pago se verificará mediante la [regla de firma y consulta a pey](integrations/verificacion-pagos.md), independientemente del LLM. Ver [dudas del plan](dudas-hackaton.md), [roadmap](../guia/06-tareas.md) y [flujo Git](git-workflow.md).
 
-**Archify:** [mapa de servicios](archify/sistema.html) · [mensajería y persistencia](archify/plantillas.html) · [consulta de datos por empresa](archify/datos.html).
+**Archify:** [mapa de servicios](../archify/sistema.html) · [mensajería y persistencia](../archify/plantillas.html) · [consulta de datos por empresa](../archify/datos.html).

@@ -4,4 +4,4 @@
 
 **Verificación:** `pnpm e2e:plan --base main` y resultado del recorrido seleccionado. Actualizar los diagramas si cambió el flujo.
 
-**Si cambia la persistencia:** ámbito de empresa, estados/fechas, consulta que usa cada índice y retención; ver [modelos](../docs/modelos.md).
+**Si cambia la persistencia:** ámbito de empresa, estados/fechas, consulta que usa cada índice y retención; ver [modelos](../docs/tecnico/modelos.md).

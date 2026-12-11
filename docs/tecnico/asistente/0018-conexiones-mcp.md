@@ -1,7 +1,9 @@
 # 0018 · Conexiones por MCP, una por consultorio
 
+> 🛠️ **Referencia técnica** · [Índice técnico](../README.md) · Explicación sin tecnicismos: [guía](../../guia/03-asistente.md)
+
 - **Estado:** vigente (10 dic 2026). Amplía [0015](0015-conexiones-oauth.md) (OAuth y cifrado, sin cambios) y [0017](0017-cuentas-y-alta.md) (cuentas con consultorio propio).
-- **Implementación:** [`adapter-mcp`](../../packages/adapters/mcp/README.md), [`mcp-skills.ts`](../../packages/application/src/use-cases/mcp-skills.ts) y [`adapter-google/src/mcp.ts`](../../packages/adapters/google/src/mcp.ts).
+- **Implementación:** [`adapter-mcp`](../../../packages/adapters/mcp/README.md), [`mcp-skills.ts`](../../../packages/application/src/use-cases/mcp-skills.ts) y [`adapter-google/src/mcp.ts`](../../../packages/adapters/google/src/mcp.ts).
 
 ## Contexto
 
@@ -20,7 +22,7 @@ Hasta ahora el calendario se leía con REST directo y solo el consultorio de la 
 | Token del proveedor | Viaja a Anthropic en cada llamada | Solo sale del worker hacia el proveedor |
 | Herramientas que ve el modelo | Las que anuncie el servidor (filtrables) | Solo una lista fija en el código |
 
-El cliente ([`adapter-mcp`](../../packages/adapters/mcp/README.md)) habla Streamable HTTP sin SDK: `initialize`, `notifications/initialized` y `tools/call`, con timeout de 10 s, sin redirecciones, solo `https` y tope de 256 KB. **No llama a `tools/list`:** lo que el servidor anuncie no cambia lo que el modelo puede hacer.
+El cliente ([`adapter-mcp`](../../../packages/adapters/mcp/README.md)) habla Streamable HTTP sin SDK: `initialize`, `notifications/initialized` y `tools/call`, con timeout de 10 s, sin redirecciones, solo `https` y tope de 256 KB. **No llama a `tools/list`:** lo que el servidor anuncie no cambia lo que el modelo puede hacer.
 
 ### 2. Cada proveedor es una lista fija de herramientas
 

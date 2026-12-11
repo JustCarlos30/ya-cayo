@@ -1,5 +1,7 @@
 # Deuda de arquitectura
 
+> 🛠️ **Referencia técnica** · [Índice técnico](README.md) · Explicación sin tecnicismos: [guía](../guia/05-arquitectura.md#cómo-está-organizado-el-código)
+
 Reglas de negocio que hoy viven en adapters o apps y deberían bajar a `application` o `domain`. Se detectaron al partir los god files (9 dic 2026); se dejaron en su sitio para no cambiar comportamiento en el mismo cambio. Cada punto debería moverse con sus tests.
 
 ## Hacia casos de uso (`application`)

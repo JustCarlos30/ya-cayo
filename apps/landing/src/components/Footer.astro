@@ -3,9 +3,9 @@ import { author, repoUrl } from "../site";
 
 const docs = [
   ["Código", ""],
-  ["Cómo se confirma un pago", "docs/integrations/verificacion-pagos.md"],
-  ["Probar con un teléfono real", "docs/prueba-plantillas.md"],
-  ["Arquitectura", "docs/architecture.md"],
+  ["Cómo se confirma un pago", "docs/guia/02-como-funciona.md#e-ya-cayó-cómo-se-confirma-el-dinero"],
+  ["Cómo piensa el asistente", "docs/guia/03-asistente.md"],
+  ["Arquitectura", "docs/guia/05-arquitectura.md"],
 ].map(([label, path]) => ({ label, href: path ? `${repoUrl}/blob/main/${path}` : repoUrl }));
 const year = new Date().getFullYear();
 ---

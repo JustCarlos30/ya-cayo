@@ -1,6 +1,8 @@
 # Google: Calendar por MCP
 
-Contrato de [`@yacayo/adapter-google`](../../packages/adapters/google/README.md). El cifrado del refresh token está en [`@yacayo/adapter-cipher`](../../packages/adapters/cipher/README.md). Decisiones: 0015 (OAuth) y [0018](../asistente/0018-conexiones-mcp.md) (MCP).
+> 🛠️ **Referencia técnica** · [Índice técnico](../README.md) · Explicación sin tecnicismos: [guía](../../guia/05-arquitectura.md)
+
+Contrato de [`@yacayo/adapter-google`](../../../packages/adapters/google/README.md). El cifrado del refresh token está en [`@yacayo/adapter-cipher`](../../../packages/adapters/cipher/README.md). Decisiones: 0015 (OAuth) y [0018](../asistente/0018-conexiones-mcp.md) (MCP).
 
 ## Qué usamos
 
@@ -33,7 +35,7 @@ OAUTH_GOOGLE_CLIENT_ID=…apps.googleusercontent.com
 OAUTH_GOOGLE_CLIENT_SECRET=…
 ```
 
-En [compose](../../compose.yaml), la API solo recibe la llave pública. El cliente OAuth de pruebas debe tener `http://localhost:<puerto>/oauth/callback` como redirect.
+En [compose](../../../compose.yaml), la API solo recibe la llave pública. El cliente OAuth de pruebas debe tener `http://localhost:<puerto>/oauth/callback` como redirect.
 
 ## Qué guardamos
 

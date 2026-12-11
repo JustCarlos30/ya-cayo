@@ -1,5 +1,7 @@
 # Acceso de la operadora y uso por empresa
 
+> 🛠️ **Referencia técnica** · [Índice técnico](README.md) · Explicación sin tecnicismos: [guía](../guia/02-como-funciona.md#b-entrar-iniciar-sesión)
+
 **Decisión de producto: web solo para autenticar; operación por WhatsApp.** El despliegue preautoriza de una a 16 operadoras para una empresa. No hay portal de uso ni de envíos. El paciente responde desde el chat de prueba sin iniciar sesión y sin permisos de operadora. Esta decisión supera las instrucciones anteriores de operar mediante botones o endpoints HTTP de empresa.
 
 ## Recorrido de Mariana
@@ -88,9 +90,9 @@ Con cobros activos, la página de acceso muestra **Abrir mi panel**, que lleva a
 ## Probar y conectar
 
 - **Demo sintética CLI:** desde la raíz, `pnpm e2e --all`. Necesita Node ≥20, pnpm 9 y Docker Compose. El runner mantiene **un solo stack** aislado; autentica una operadora sintética, continúa con plantillas y respuestas usando ese mismo chat y cierra sesión al final. En `preview` el worker escribe enlaces y respuestas en archivos privados del contenedor; el runner los consume sin imprimir credenciales. Para iterar solo acceso: `pnpm e2e --flow business-access`.
-- **Número real:** inyecta privadamente `TEMPLATE_TEST_MODE=live`, `BUSINESS_ID`, `BUSINESS_OPERATOR_PHONES` (números internacionales separados por comas), `BUSINESS_PUBLIC_ORIGIN` (origen HTTPS propio), `KAPSO_PHONE_NUMBER_ID`, `KAPSO_WEBHOOK_SECRET` y `KAPSO_API_KEY`. Aplica la configuración a API y worker según [`.env.example`](../.env.example). Usa `API_MONGO_URI` y `WORKER_MONGO_URI` con TLS verificado y credenciales SCRAM de mínimo privilegio; el Mongo de desarrollo no satisface `live`.
+- **Número real:** inyecta privadamente `TEMPLATE_TEST_MODE=live`, `BUSINESS_ID`, `BUSINESS_OPERATOR_PHONES` (números internacionales separados por comas), `BUSINESS_PUBLIC_ORIGIN` (origen HTTPS propio), `KAPSO_PHONE_NUMBER_ID`, `KAPSO_WEBHOOK_SECRET` y `KAPSO_API_KEY`. Aplica la configuración a API y worker según [`.env.example`](../../.env.example). Usa `API_MONGO_URI` y `WORKER_MONGO_URI` con TLS verificado y credenciales SCRAM de mínimo privilegio; el Mongo de desarrollo no satisface `live`.
 - **Volver al chat:** `BUSINESS_CHAT_PHONE` es opcional y designa el **teléfono público internacional del negocio**, no el ID del número en Kapso ni el teléfono de la operadora o del paciente. Si está configurado, tras el canje aparece **Volver al chat de WhatsApp del negocio**. Si no, cierra la página y vuelve a la conversación original. La cookie permanece en el navegador y no viaja en el enlace de vuelta.
 - **Kapso:** webhook del número, formato `kapso`, versión `v2`, sin buffering, evento `whatsapp.message.received`, destino `https://TU-ORIGEN/webhooks/kapso`. El proxy sirve `/acceso`, sus recursos y las tres rutas `/auth/*` anteriores en el mismo origen; enruta el webhook y restringe la salud según la operación del entorno. No publiques Mongo ni el worker ni añadas rutas operativas al proxy.
 - **Prueba real de un chat sin portal:** sigue [plantillas](prueba-plantillas.md#2-verlas-en-whatsapp-de-verdad). Para solo autenticar y consultar Ayuda/Uso no necesitas paciente ni plantillas aprobadas: «Entrar» abre la conversación de la operadora y el worker responde con texto.
 
-No se da de alta al primer remitente como dueño ni se verifica titularidad bancaria. Para cambiar o retirar un número, actualiza la lista privada y reaplica en API y worker. Consulta [modelos e índices](modelos.md) y [cuotas, proxy e incidentes](../SECURITY.md#operación-de-acceso).
+No se da de alta al primer remitente como dueño ni se verifica titularidad bancaria. Para cambiar o retirar un número, actualiza la lista privada y reaplica en API y worker. Consulta [modelos e índices](modelos.md) y [cuotas, proxy e incidentes](../../SECURITY.md#operación-de-acceso).

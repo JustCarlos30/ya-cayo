@@ -1,6 +1,8 @@
 # 0015 · Conexiones OAuth por empresa, solo lectura
 
-- **Estado:** vigente (9 dic 2026); implementada en [`use-cases/connections.ts`](../../packages/application/src/use-cases/connections.ts). Amplía [0014](0014-asistente-multiaccion.md).
+> 🛠️ **Referencia técnica** · [Índice técnico](../README.md) · Explicación sin tecnicismos: [guía](../../guia/03-asistente.md)
+
+- **Estado:** vigente (9 dic 2026); implementada en [`use-cases/connections.ts`](../../../packages/application/src/use-cases/connections.ts). Amplía [0014](0014-asistente-multiaccion.md).
 - **Vistas:** acceso · datos
 
 ## Contexto
@@ -29,7 +31,7 @@ La infraestructura en AWS fija una restricción: **la aplicación no llama a AWS
 
 ### 3. Cómo se guarda el token
 
-- Se cifra con un **sealed box**: X25519 efímero + HKDF-SHA256 + AES-256-GCM ([`adapter-cipher`](../../packages/adapters/cipher/README.md)). El **AAD** es `encorto.oauth.v1|empresa|modo|proveedor`, así que un ciphertext copiado al documento de otra empresa no se descifra.
+- Se cifra con un **sealed box**: X25519 efímero + HKDF-SHA256 + AES-256-GCM ([`adapter-cipher`](../../../packages/adapters/cipher/README.md)). El **AAD** es `encorto.oauth.v1|empresa|modo|proveedor`, así que un ciphertext copiado al documento de otra empresa no se descifra.
 - **La API solo cifra:** recibe solo la llave pública (`OAUTH_TOKEN_PUBLIC_KEY`, que no es secreta) y se niega a arrancar si le llega la privada. **El worker** también tiene la privada (`worker-oauth-token-key`). Una API comprometida no puede leer tokens.
 - Cada ciphertext lleva la huella de la llave (`x25519:…`). Para rotar hay que desplegar un par nuevo y pedir a cada empresa que vuelva a `Conectar`.
 - El access token no se persiste: el worker lo pide con el refresh token, lo usa y lo descarta. Si el proveedor rota el refresh token, el worker lo vuelve a cifrar.

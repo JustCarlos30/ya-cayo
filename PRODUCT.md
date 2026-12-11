@@ -50,7 +50,7 @@ Refinement lens (user research «Landing humana — referencias de diseño», 8 
 
 ## Evidence on Hand
 
-- Docs: `README.md`, `docs/dudas-hackaton.md`, `docs/acceso-empresa.md`, `docs/prueba-plantillas.md`, `docs/architecture.md`, `docs/integrations/*`.
+- Docs: `README.md`, `docs/guia/*` (para personas), `docs/tecnico/dudas-hackaton.md`, `docs/tecnico/acceso-empresa.md`, `docs/tecnico/prueba-plantillas.md`, `docs/tecnico/architecture.md`, `docs/tecnico/integrations/*`.
 - Real bot texts in `apps/` and `packages/` (access invitation, template acceptance, last reply, session closed).
 - Absent and must not be fabricated: real verified payments, customers, testimonials, metrics, pricing, prizes or hackathon dates beyond the docs, a public demo URL or video.
 

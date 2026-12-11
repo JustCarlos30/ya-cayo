@@ -1,5 +1,7 @@
 # Probar dos plantillas en un mismo chat
 
+> 🛠️ **Referencia técnica** · [Índice técnico](README.md) · Explicación sin tecnicismos: [guía](../guia/07-demo-hackaton.md)
+
 **Decisión de producto:** la web de empresa solo autentica; las pruebas se piden y consultan por WhatsApp. `recordatorio` y `confirmacion` son plantillas de **cita**, sin importes, variables ni cobros. El worker fija un único destinatario en `KAPSO_TEST_TO`; la operadora no elige paciente por HTTP ni desde un portal.
 
 ## Recorrido del usuario
@@ -35,7 +37,7 @@ El runner crea **un solo stack aislado** API + worker + Mongo para los tres reco
 
 ## 2. Verlas en WhatsApp de verdad
 
-1. Conecta un número **de producción** en Kapso y registra dos plantillas de texto sin variables. Espera a ver ambas `APPROVED` en el idioma elegido. El catálogo local está en [`packages/domain/src/index.ts`](../packages/domain/src/index.ts); `preview` muestra esos ejemplos, mientras WhatsApp envía lo aprobado por Meta. El [sandbox de Kapso](https://docs.kapso.ai/docs/how-to/whatsapp/use-sandbox-for-testing.md) no envía plantillas.
+1. Conecta un número **de producción** en Kapso y registra dos plantillas de texto sin variables. Espera a ver ambas `APPROVED` en el idioma elegido. El catálogo local está en [`packages/domain/src/index.ts`](../../packages/domain/src/index.ts); `preview` muestra esos ejemplos, mientras WhatsApp envía lo aprobado por Meta. El [sandbox de Kapso](https://docs.kapso.ai/docs/how-to/whatsapp/use-sandbox-for-testing.md) no envía plantillas.
 2. Configura privadamente el [acceso de empresa](acceso-empresa.md#probar-y-conectar), incluido `live`, HTTPS, Mongo con TLS/SCRAM, operadoras y firma del webhook. Añade `KAPSO_TEST_TO` (un paciente de prueba consentido, internacional y distinto de las operadoras), `KAPSO_TEMPLATE_LANGUAGE`, `KAPSO_TEMPLATE_RECORDATORIO` y `KAPSO_TEMPLATE_CONFIRMACION` con los nombres exactos aprobados. `BUSINESS_CHAT_PHONE`, opcional para volver, es el teléfono público del negocio; no es ni el ID de Kapso ni el paciente. Aplica las variables a API y worker y ejecuta `docker compose up --build --wait` en ese despliegue.
 3. Desde el WhatsApp **de la operadora preautorizada**, escribe `Entrar`, abre el enlace y pulsa **Entrar**. Vuelve al mismo chat por el enlace de vuelta si aparece, o manualmente. No copies la cookie ni el enlace al paciente. La web solo debe confirmar el acceso y permitir cerrar sesión; no hay botones de envío ni métricas.
 4. Envía `Ayuda`, espera la lista y envía `Uso`. Guarda privadamente la referencia inicial de **solicitudes, aceptadas por Kapso y respuestas únicas**. Envía `Recordatorio` y espera su resultado. Comprueba en el teléfono del paciente que llegó antes de enviar `Confirmación`; luego comprueba la segunda recepción. Cada mensaje nuevo es una solicitud nueva; no repitas a ciegas.

@@ -1,5 +1,7 @@
 # Probar los flujos de WhatsApp
 
+> 🛠️ **Referencia técnica** · [Índice técnico](README.md) · Explicación sin tecnicismos: [guía](../guia/02-como-funciona.md)
+
 La operación ocurre en WhatsApp. El navegador únicamente canjea el enlace de
 `Entrar`. No hay portal operativo. Primero autentica una operadora autorizada;
 los comandos recibidos antes del acceso no se ejecutan retroactivamente.
@@ -23,8 +25,8 @@ reiniciar el worker requiere comenzar una prueba nueva; no representa dinero.
 
 ## Configuración live
 
-Variables en [`.env.example`](../.env.example), distribución en
-[`compose.yaml`](../compose.yaml) y despliegue en [AWS](aws.md).
+Variables en [`.env.example`](../../.env.example), distribución en
+[`compose.yaml`](../../compose.yaml) y despliegue en [AWS](aws.md).
 
 - `PAYMENTS_ENABLED=1`, `BUSINESS_ID` y acceso de operadoras configurado.
 - `PEY_API_KEY_ID` y `PEY_BANK_ACCOUNT_ID`: IDs ULID de 26 caracteres. La cuenta
