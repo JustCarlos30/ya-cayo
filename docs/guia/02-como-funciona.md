@@ -47,8 +47,8 @@ No hay contraseñas ni enlaces mágicos. **Tu número de WhatsApp es tu cuenta**
 
 1. En WhatsApp escribe **Vincular Google** (o pídeselo al asistente con tus palabras).
 2. Te llega un enlace que sirve **una vez** y vence en **10 minutos**. Ábrelo y elige tu cuenta de Google.
-3. El bot te pregunta en WhatsApp: «¿Vinculo tu Google a\*\*\*@gmail.com?». Solo con tu **Sí vincular** queda activa.
-4. Desde entonces, **Entrar con Google** en `/panel` abre tu panel directo. **Desvincular Google** la quita.
+3. Tu pantalla muestra un código de 4 dígitos y el bot te pregunta en WhatsApp: «¿Vinculo tu Google a\*\*\*@gmail.com? Código: …». Responde **Sí vincular** solo si el código es el mismo.
+4. Desde entonces, **Entrar con Google** en `/panel` abre tu panel directo. **Desvincular Google** la quita y cierra la web que esté abierta con esa cuenta.
 
 ```mermaid
 sequenceDiagram
@@ -73,7 +73,7 @@ sequenceDiagram
     S->>P: Panel abierto (su consultorio)
 ```
 
-> Aunque alguien intercepte el enlace de **Vincular Google**, no le sirve: la vinculación solo se activa con tu **Sí** desde tu WhatsApp, y el mensaje te muestra qué cuenta de Google intentó vincularse.
+> Aunque alguien intercepte el enlace de **Vincular Google**, no le sirve: la vinculación solo se activa con tu **Sí** desde tu WhatsApp, el mensaje te muestra qué cuenta de Google intentó vincularse y su código no coincide con el de tu pantalla. Si pides otro enlace, el anterior deja de servir, y el botón de un mensaje viejo no vincula nada.
 
 Solo los números autorizados del consultorio pueden entrar. Un mensaje enviado **antes** de iniciar sesión no se ejecuta después: el bot pide repetirlo.
 

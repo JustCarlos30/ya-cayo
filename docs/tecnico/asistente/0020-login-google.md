@@ -48,16 +48,24 @@ WhatsApp:
 
 1. «Vincular Google» (comando o pedido al asistente, como «Conectar
    calendario») → enlace `/vincular#token` de **un uso**, vence en **10 min**;
-   solo se guarda su hash.
+   solo se guarda su hash. **Solo el último enlace emitido a la operadora
+   sirve:** uno anterior, aunque no haya vencido, ya no arranca.
 2. La página borra el fragmento y llama a `/login/start {token}`, que consume el
    enlace y amarra la operadora al login.
-3. Tras Google, la vinculación queda **pendiente** (10 min) y el worker le
-   escribe por WhatsApp «¿Vinculo tu Google a\*\*\*@gmail.com?» con botones
-   **Sí vincular / No** (`google_si` / `google_no`, distintos del Sí/No de los
-   planes). El aviso sale una sola vez (`promptClaimedAt`).
+3. Tras Google, la vinculación queda **pendiente** (10 min) y el panel muestra
+   un **código de 4 dígitos** (`/panel#login=revisa-whatsapp&codigo=NNNN`). El
+   worker le escribe por WhatsApp «¿Vinculo tu Google a\*\*\*@gmail.com?
+   Código: NNNN» con botones **Sí vincular / No**
+   (`google_si:<id>` / `google_no:<id>`, distintos del Sí/No de los planes y
+   **atados a esa confirmación**). El aviso sale una sola vez
+   (`promptClaimedAt`).
 4. Solo su **Sí vincular**, con la sesión del chat vigente, la activa. Un enlace
-   interceptado nunca basta: el atacante se queda en «pendiente» y la operadora
-   ve qué correo intentó vincularse.
+   interceptado nunca basta: el atacante se queda en «pendiente», la operadora
+   ve qué correo intentó vincularse y el código no coincide con el de su
+   pantalla. El botón de una confirmación ya reemplazada **no activa la nueva**:
+   responde que por seguridad no vinculó nada y rechaza la pendiente. Un «Sí
+   vincular» escrito (sin id) hace lo mismo si hay más de una confirmación
+   enviada y vigente.
 
 Reglas, impuestas por índices únicos parciales (`status: "active"`):
 **una identidad Google = una operadora**, y **una operadora = una identidad
@@ -69,7 +77,14 @@ Una propuesta nueva reemplaza (`superseded`) la pendiente anterior.
 `/panel` sin sesión muestra **Entrar con Google**. Si el `sub` está vinculado y
 activo y la operadora sigue existiendo (fija o cuenta activa), se abre la sesión
 de siempre (`business_auth_requests`, cookie `__Host-yacayo-business`, 8 h,
-SameSite=Strict), revocable con **Salir**. Si no, `/panel#login=sin-vincular`
+SameSite=Strict), revocable con **Salir**. La sesión guarda el `sub` que la
+abrió (`webIdentity`) y en cada uso se exige que esa identidad siga activa para
+la misma operadora: **«Desvincular Google» o vincular otra cuenta cierra las
+sesiones web abiertas con la anterior** sin tocar la sesión del chat. Varias
+sesiones de la misma operadora pueden abrirse en el mismo minuto (dos
+navegadores, «Entrar» y luego Google, Salir y volver): no usan la reserva por
+minuto de las solicitudes de enlace. Si abrir la sesión falla tras Google, el
+regreso manda a `/panel#login=error` en vez de un 500. Si no, `/panel#login=sin-vincular`
 explica que primero escriba «Vincular Google». Los motivos viajan en el
 fragmento y el front solo muestra textos de una lista fija (`textContent`).
 
@@ -114,6 +129,10 @@ vincular). Ver `infra/aws/atlas/users.tf`.
   `infra/aws/atlas` (permisos nuevos) e `infra/aws/foundation` (rutas del ALB).
 - Sin cliente OAuth configurado no hay web para operadoras: el chat sigue
   completo.
+- Si faltan los permisos de Atlas de estas colecciones (imágenes desplegadas
+  antes de aplicar `infra/aws/atlas`), el API y el worker arrancan igual con
+  Entrar con Google apagado («Web login unavailable; Google login off»):
+  «Vincular Google» contesta que no está activado y lo demás sigue.
 - Los métodos de enlace mágico de `BusinessAuthStore` (`queueLogin`,
   `issueLink`, `exchangeLink`…) quedan sin uso en el puerto y en Mongo; se
   retiran en un cambio aparte para no tocar sus pruebas de contrato.

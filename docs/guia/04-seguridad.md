@@ -27,7 +27,7 @@ WhatsApp (vía Kapso) y el proveedor de pagos (pey) **firman** cada aviso. Si la
 ### 3. Identidad sin contraseñas
 - Solo los **números autorizados** del consultorio pueden dar órdenes.
 - **Sin enlaces mágicos para entrar:** en el chat te reconoce tu número; en la web entras con **Google**. Solo pedimos tu correo verificado y te identificamos por el número interno de tu cuenta de Google, no por el correo. No guardamos contraseñas ni permisos de Google para entrar.
-- **Tu Google queda atado a tu WhatsApp:** se vincula con **Vincular Google** (enlace de un uso, 10 minutos) y **solo se activa con tu «Sí vincular»** en WhatsApp. Un enlace interceptado no basta. Una cuenta de Google sirve para una sola persona.
+- **Tu Google queda atado a tu WhatsApp:** se vincula con **Vincular Google** (enlace de un uso, 10 minutos) y **solo se activa con tu «Sí vincular»** en WhatsApp, con el mismo código que ves en tu pantalla. Un enlace interceptado no basta. Una cuenta de Google sirve para una sola persona. Al desvincularla, la web abierta con esa cuenta se cierra.
 - La sesión se revisa **al recibir** la orden, **antes de actuar** y **antes de responder**. Si se cerró a la mitad, se detiene.
 - **Salir** cierra la sesión en el chat y en la web al mismo tiempo.
 - En el panel, conectar Google usa la sesión web en vez de un enlace por WhatsApp, pero conserva el candado de siempre: el regreso de Google solo se acepta en el mismo navegador que lo pidió.
