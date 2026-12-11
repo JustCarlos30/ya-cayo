@@ -182,7 +182,6 @@ export function createOperatorChat(env, readPrivate) {
     usage,
     denied,
     absent,
-    readLink: () => readPrivate(operatorId, "link"),
   };
 }
 
